@@ -350,7 +350,8 @@ body.sheet #toast{bottom:auto;top:12%}
   .yearpill{padding:4px 10px;gap:6px}
   .yearpill b{font-size:16px}
   .yearpill span{display:none}
-  #stageCol{padding:8px;gap:8px}
+  #stageCol{padding:8px;gap:8px;justify-content:center}
+  #stageBox{flex:0 0 auto;aspect-ratio:var(--ar,16/9);max-height:100%;width:100%}
   #side{
     position:fixed;left:0;right:0;bottom:0;top:auto;max-height:72dvh;z-index:45;border-left:0;
     border-top:1px solid var(--line2);border-radius:18px 18px 0 0;transform:translateY(102%);
@@ -2296,6 +2297,7 @@ function applyRatio(ratio){
   const [w,h] = RATIO_DIMS[ratio];
   const cv = $('#stage');
   cv.width = w; cv.height = h;
+  document.getElementById('stageCol').style.setProperty('--ar', w+'/'+h);
   // CSS fit
   const box = $('#stageBox');
   const availW = box.clientWidth - 8, availH = box.clientHeight - 8;
