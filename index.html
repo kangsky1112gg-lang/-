@@ -1,0 +1,3011 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#02060e">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="J.A.R.V.I.S. AR/VR HUD — 카메라 스캔, 홀로그램, 전술 레이더를 하나의 화면에">
+<title>J.A.R.V.I.S. — AR / VR 비전 HUD</title>
+<style>
+/* ============================================================================
+   0. TOKENS & RESET
+   ========================================================================== */
+:root{
+  --bg:#02060e;
+  --bg-2:#04101d;
+  --cyan:#4fd1ff;
+  --cyan-2:#8be9ff;
+  --cyan-3:#22d3ee;
+  --deep:#0b7fa8;
+  --gold:#f5c76a;
+  --gold-2:#ffe3a6;
+  --ok:#5eead4;
+  --warn:#fbbf24;
+  --bad:#fb7185;
+  --txt:#d6f1ff;
+  --dim:rgba(180,225,255,.62);
+  --faint:rgba(160,210,245,.34);
+  --line:rgba(79,209,255,.28);
+  --line-2:rgba(79,209,255,.16);
+  --panel:linear-gradient(165deg,rgba(6,22,38,.90) 0%,rgba(3,12,24,.94) 100%);
+  --dock-h:132px;
+  --ret:210px;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;width:100%}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--sans);
+  font-size:14px;
+  line-height:1.35;
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;
+  user-select:none;
+}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,h3,h4,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+canvas{display:block}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.mono{font-family:var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============================================================================
+   1. STAGE / VIEW LAYER
+   ========================================================================== */
+#stage{
+  position:fixed;inset:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 42%,#062238 0%,#030b16 55%,#000206 100%);
+  isolation:isolate;
+}
+#views{position:absolute;inset:0;z-index:1;background:#01050b}
+.view{position:absolute;inset:0;overflow:hidden}
+.view>canvas{width:100%;height:100%;display:block}
+#cam,#photo{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0}
+#ana{position:absolute;width:160px;height:120px;opacity:0;pointer-events:none;left:0;top:0}
+
+/* VR split */
+body.vr #views{display:grid;grid-template-columns:1fr 1fr;gap:0;background:#000}
+body.vr .view{position:relative;inset:auto;border-right:1px solid rgba(0,0,0,.9)}
+body.vr .view:last-child{border-right:0}
+body.vr #viewMain{display:none}
+body.vr #frame,body.vr #topbar,body.vr #dock,body.vr #telemetry,
+body.vr .panel,body.vr #banner,body.vr #toasts{display:none!important}
+body.vr #reticleWrap{display:none}
+.eye{display:none}
+body.vr .eye{display:block}
+.reticle-eye{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(40vw,230px);height:min(40vw,230px);pointer-events:auto}
+.reticle-eye .rwrap{width:100%;height:100%}
+#vrExit{display:none}
+body.vr #vrExit{
+  display:inline-flex;position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));
+  transform:translateX(-50%);z-index:80;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:999px;
+  border:1px solid rgba(245,199,106,.55);background:rgba(6,18,30,.82);
+  color:var(--gold-2);font-family:var(--mono);font-size:9px;letter-spacing:.18em;
+  backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.5);
+}
+
+/* ============================================================================
+   2. FX OVERLAYS
+   ========================================================================== */
+.fx{position:absolute;inset:0;pointer-events:none}
+#fxShade{
+  z-index:2;
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 48%,transparent 30%,rgba(1,4,10,.35) 72%,rgba(1,3,8,.92) 100%),
+    linear-gradient(180deg,rgba(2,8,16,.55),transparent 18%,transparent 80%,rgba(2,8,16,.7));
+}
+#fxScan{
+  z-index:3;opacity:.5;mix-blend-mode:screen;
+  background:repeating-linear-gradient(180deg,rgba(120,220,255,.055) 0 1px,transparent 1px 3px);
+}
+#fxGrid{
+  z-index:4;opacity:0;transition:opacity .25s ease;
+  background:
+    repeating-linear-gradient(0deg,rgba(79,209,255,.10) 0 1px,transparent 1px 44px),
+    repeating-linear-gradient(90deg,rgba(79,209,255,.10) 0 1px,transparent 1px 44px),
+    repeating-linear-gradient(0deg,rgba(245,199,106,.09) 0 1px,transparent 1px 220px),
+    repeating-linear-gradient(90deg,rgba(245,199,106,.09) 0 1px,transparent 1px 220px);
+}
+body.grid #fxGrid{opacity:1}
+#sweepLine{
+  z-index:5;height:2px;top:0;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(79,209,255,.9),#fff,rgba(79,209,255,.9),transparent);
+  box-shadow:0 0 18px rgba(79,209,255,.7);
+}
+body.scanning #sweepLine{animation:sweepDown .62s cubic-bezier(.4,0,.2,1) 1}
+@keyframes sweepDown{
+  0%{opacity:0;transform:translateY(8vh)}
+  15%{opacity:.95}
+  85%{opacity:.95}
+  100%{opacity:0;transform:translateY(92vh)}
+}
+body.vr #fxShade{background:radial-gradient(ellipse 60% 50% at 50% 50%,transparent 35%,rgba(0,0,0,.75) 100%)}
+
+/* ============================================================================
+   3. VISOR FRAME
+   ========================================================================== */
+#frame{position:absolute;inset:0;z-index:6;pointer-events:none}
+.frame-corner{position:absolute;width:44px;height:44px;border:2px solid rgba(79,209,255,.62);filter:drop-shadow(0 0 6px rgba(79,209,255,.5))}
+.frame-corner::after{content:"";position:absolute;inset:6px;border:1px solid rgba(79,209,255,.18)}
+.fc-tl{top:10px;left:10px;border-right:0;border-bottom:0;border-radius:2px 0 0 0}
+.fc-tr{top:10px;right:10px;border-left:0;border-bottom:0;border-radius:0 2px 0 0}
+.fc-bl{bottom:10px;left:10px;border-right:0;border-top:0;border-radius:0 0 0 2px}
+.fc-br{bottom:10px;right:10px;border-left:0;border-top:0;border-radius:0 0 2px 0}
+
+.hex{position:absolute;width:150px;height:150px;color:rgba(79,209,255,.55);opacity:.5;pointer-events:none}
+.hex svg{width:100%;height:100%;overflow:visible}
+.hex-tl{top:22px;left:22px;-webkit-mask-image:radial-gradient(circle at 0% 0%,#000 18%,transparent 74%);mask-image:radial-gradient(circle at 0% 0%,#000 18%,transparent 74%)}
+.hex-tr{top:22px;right:22px;-webkit-mask-image:radial-gradient(circle at 100% 0%,#000 18%,transparent 74%);mask-image:radial-gradient(circle at 100% 0%,#000 18%,transparent 74%)}
+.hex-bl{bottom:22px;left:22px;-webkit-mask-image:radial-gradient(circle at 0% 100%,#000 18%,transparent 74%);mask-image:radial-gradient(circle at 0% 100%,#000 18%,transparent 74%)}
+.hex-br{bottom:22px;right:22px;-webkit-mask-image:radial-gradient(circle at 100% 100%,#000 18%,transparent 74%);mask-image:radial-gradient(circle at 100% 100%,#000 18%,transparent 74%)}
+
+.rail{position:absolute;top:26%;bottom:26%;width:9px;opacity:.7}
+.rail::before{content:"";position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(79,209,255,.5) 12%,rgba(79,209,255,.5) 88%,transparent)}
+.rail::after{content:"";position:absolute;top:0;bottom:0;left:4px;right:0;
+  background:repeating-linear-gradient(180deg,rgba(79,209,255,.55) 0 1px,transparent 1px 14px);
+  opacity:.7}
+.rail-l{left:24px}
+.rail-r{right:24px;transform:scaleX(-1)}
+
+#ringFrame{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(96vmin,94vh);height:min(96vmin,94vh);
+  z-index:5;pointer-events:none;opacity:.9;
+}
+#ringFrame .rf-a{fill:none;stroke:rgba(79,209,255,.16);stroke-width:1}
+#ringFrame .rf-b{fill:none;stroke:rgba(79,209,255,.34);stroke-width:1;stroke-dasharray:2 11}
+#ringFrame .rf-c{fill:none;stroke:rgba(79,209,255,.10);stroke-width:14}
+#ringFrame .rf-gold{fill:none;stroke:rgba(245,199,106,.62);stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(245,199,106,.45))}
+#ringFrame .rf-tick{stroke:rgba(139,233,255,.55);stroke-width:2}
+#ringFrame .rf-tick-gold{stroke:rgba(245,199,106,.75);stroke-width:2}
+.rf-spin{transform-box:view-box;transform-origin:400px 400px;animation:spin 90s linear infinite}
+.rf-spin.rev{animation-duration:140s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============================================================================
+   4. RETICLE
+   ========================================================================== */
+#reticleWrap{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;
+  pointer-events:none;
+}
+.rwrap{
+  position:relative;width:var(--ret);height:var(--ret);
+  pointer-events:auto;cursor:pointer;border-radius:50%;
+  transition:transform .18s ease;
+  touch-action:manipulation;
+}
+.rwrap:active{transform:scale(.965)}
+.rwrap:focus-visible{outline:1px solid var(--gold);outline-offset:6px}
+.rsvg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 0 7px rgba(79,209,255,.35))}
+.r-dash{fill:none;stroke:rgba(79,209,255,.34);stroke-width:1;stroke-dasharray:2 8}
+.r-ticks{fill:none;stroke:rgba(139,233,255,.55);stroke-width:5;stroke-dasharray:1.6 9.4}
+.r-thin{fill:none;stroke:rgba(139,233,255,.42);stroke-width:1}
+.r-arc{fill:none;stroke:rgba(245,199,106,.8);stroke-width:2.2;stroke-linecap:round}
+.r-track{fill:none;stroke:rgba(79,209,255,.16);stroke-width:3}
+.r-dwell{
+  fill:none;stroke:var(--gold);stroke-width:3.2;stroke-linecap:round;
+  transform:rotate(-90deg);transform-box:view-box;transform-origin:120px 120px;
+  transition:stroke-dashoffset .08s linear;
+  filter:drop-shadow(0 0 7px rgba(245,199,106,.85));
+}
+.r-cross{stroke:rgba(139,233,255,.75);stroke-width:1.4}
+.r-dot{fill:var(--cyan-2);filter:drop-shadow(0 0 6px rgba(139,233,255,.95))}
+.r-brk{fill:none;stroke:rgba(79,209,255,.85);stroke-width:2;stroke-linecap:square}
+.r-spin{transform-box:view-box;transform-origin:120px 120px;animation:spin var(--dur,30s) linear infinite}
+.r-spin.rev{animation-direction:reverse}
+body.scanning .r-dwell{stroke:#fff}
+body.scanning .r-brk{stroke:var(--gold)}
+body.scanning .r-ticks{stroke:rgba(245,199,106,.8)}
+body.scanning .rwrap{transform:scale(1.03)}
+
+#reticleMeta{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#reticleState{
+  font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(214,241,255,.82);background:rgba(2,10,20,.55);
+  border:1px solid rgba(79,209,255,.22);border-radius:999px;padding:3px 10px;
+  backdrop-filter:blur(4px);white-space:nowrap;
+}
+#reticleTarget{
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:rgba(245,199,106,.85);
+  opacity:0;transition:opacity .2s ease;white-space:nowrap;
+}
+body.has-target #reticleTarget{opacity:1}
+.eye-badge{display:none}
+body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:rgba(139,233,255,.5)}
+
+/* ============================================================================
+   5. TOP BAR
+   ========================================================================== */
+#topbar{
+  position:absolute;top:0;left:0;right:0;z-index:34;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:calc(12px + env(safe-area-inset-top)) 20px 0;
+  pointer-events:none;
+}
+.tb-group{display:flex;align-items:center;gap:10px;pointer-events:auto}
+.tb-brand{display:flex;flex-direction:column;gap:2px;padding-top:2px}
+.tb-brand-row{display:flex;align-items:center;gap:7px}
+.tb-name{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.22em;color:#eafaff;text-shadow:0 0 12px rgba(79,209,255,.55)}
+.tb-sub{font-family:var(--mono);font-size:8px;letter-spacing:.26em;color:rgba(139,233,255,.55)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+
+.dial{
+  position:relative;width:52px;height:52px;flex:0 0 auto;
+  display:grid;place-items:center;
+}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:2.5;stroke-linecap:round}
+.dial .track{stroke:rgba(79,209,255,.16)}
+.dial .val{stroke:var(--cyan);filter:drop-shadow(0 0 4px rgba(79,209,255,.8));transition:stroke-dashoffset .4s ease}
+.dial.gold .val{stroke:var(--gold);filter:drop-shadow(0 0 4px rgba(245,199,106,.7))}
+.dial-txt{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.05;text-align:center}
+.dial-k{font-family:var(--mono);font-size:7px;letter-spacing:.16em;color:rgba(139,233,255,.6)}
+.dial-v{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em;color:#eafaff}
+.tb-right{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+#clockDate{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:rgba(139,233,255,.7)}
+#clockTime{font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:.1em;color:#eafaff;text-shadow:0 0 14px rgba(79,209,255,.5)}
+.tb-mode{font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:rgba(245,199,106,.75)}
+
+/* ============================================================================
+   6. PANELS
+   ========================================================================== */
+.panel{
+  position:absolute;z-index:30;width:300px;
+  display:none;flex-direction:column;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:0 22px 50px rgba(0,0,0,.62),0 0 0 1px rgba(2,10,20,.7) inset,0 0 26px rgba(34,140,190,.10);
+  backdrop-filter:blur(14px) saturate(1.1);
+  overflow:hidden;
+}
+.panel.open{display:flex}
+.panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:11px;
+  background:
+    linear-gradient(90deg,rgba(79,209,255,.55),transparent 34%) top left/70px 1px no-repeat,
+    linear-gradient(180deg,rgba(79,209,255,.55),transparent 60%) top left/1px 60px no-repeat,
+    linear-gradient(270deg,rgba(245,199,106,.5),transparent 34%) bottom right/70px 1px no-repeat,
+    linear-gradient(0deg,rgba(245,199,106,.5),transparent 60%) bottom right/1px 60px no-repeat;
+}
+.p-head{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 9px 7px 11px;
+  border-bottom:1px solid var(--line-2);
+  background:linear-gradient(180deg,rgba(12,40,64,.55),rgba(6,20,34,.15));
+  cursor:grab;touch-action:none;flex:0 0 auto;
+}
+.p-head:active{cursor:grabbing}
+.p-tag{font-family:var(--mono);font-size:8px;letter-spacing:.16em;color:#03121f;background:var(--cyan);border-radius:3px;padding:2px 5px;font-weight:700}
+.p-tag.gold{background:var(--gold)}
+.p-title{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:#dff6ff;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p-close{width:24px;height:24px;margin-left:auto;display:grid;place-items:center;color:rgba(180,225,255,.7);border-radius:5px}
+.p-close:hover,.p-close:active{color:#fff;background:rgba(79,209,255,.14)}
+.p-body{padding:9px 11px 11px;overflow:auto;overscroll-behavior:contain;flex:1 1 auto;min-height:0}
+.p-foot{position:sticky;bottom:-11px;z-index:2;margin:6px -11px -11px;padding:6px 11px 9px;background:linear-gradient(180deg,rgba(3,12,24,0) 0%,rgba(3,12,24,.96) 38%)}
+.p-foot .btn-row{margin-top:0}
+.p-foot .btn-row+.btn-row{margin-top:5px}
+.p-body::-webkit-scrollbar{width:4px}
+.p-body::-webkit-scrollbar-thumb{background:rgba(79,209,255,.35);border-radius:99px}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;font-size:11px}
+.row+.row{border-top:1px solid rgba(79,209,255,.07)}
+.row-k{color:rgba(180,225,255,.66);font-size:10.5px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.row-v{font-family:var(--mono);font-size:10.5px;color:var(--cyan-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-v.gold{color:var(--gold-2)}
+.row-v.ok{color:var(--ok)}
+.row-v.warn{color:var(--warn)}
+.bar{position:relative;height:3px;border-radius:2px;background:rgba(79,209,255,.14);overflow:hidden;margin-top:3px}
+.bar>i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--deep),var(--cyan));box-shadow:0 0 8px rgba(79,209,255,.7);transition:width .25s ease}
+.bar.gold>i{background:linear-gradient(90deg,#a9752a,var(--gold));box-shadow:0 0 8px rgba(245,199,106,.6)}
+
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  border:1px solid rgba(79,209,255,.3);border-radius:999px;padding:3px 8px;
+  color:rgba(200,240,255,.85);background:rgba(6,24,40,.6);
+}
+.chip.live{border-color:rgba(94,234,212,.55);color:#a7f3e6}
+.chip.gold{border-color:rgba(245,199,106,.45);color:var(--gold-2)}
+.chip .dot{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+
+.btn-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mini{
+  flex:1 1 auto;min-width:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:6px 8px;border-radius:7px;
+  border:1px solid rgba(79,209,255,.26);
+  background:linear-gradient(180deg,rgba(14,44,68,.7),rgba(6,20,34,.7));
+  color:rgba(214,241,255,.88);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;
+  transition:background .15s,border-color .15s,color .15s,transform .1s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mini:hover{border-color:rgba(139,233,255,.6);color:#fff}
+.mini:active{transform:scale(.97)}
+.mini.on{background:linear-gradient(180deg,rgba(79,209,255,.92),rgba(34,150,200,.85));color:#02121d;font-weight:700;border-color:var(--cyan-2)}
+.mini.gold.on{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#1d1303}
+.mini.gold{border-color:rgba(245,199,106,.42);color:var(--gold-2)}
+
+/* Telemetry strip */
+#telemetry{left:16px;top:74px;width:236px}
+#telemetry .p-body{padding-bottom:8px}
+.tl-mini{display:flex;gap:5px;margin-top:7px}
+.tl-mini>div{flex:1;border:1px solid var(--line-2);border-radius:6px;padding:4px 5px;background:rgba(4,16,28,.55)}
+.tl-mini b{display:block;font-family:var(--mono);font-size:11px;color:var(--cyan-2);font-weight:600}
+.tl-mini span{font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;color:rgba(139,233,255,.55)}
+#tLog{font-family:var(--mono);font-size:8.5px;line-height:1.5;color:rgba(139,233,255,.5);margin-top:7px;min-height:26px}
+#tLog div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tLog div:last-child{color:rgba(214,241,255,.82)}
+
+/* Holo */
+#holoPanel{left:16px;bottom:calc(var(--dock-h) + 16px);width:318px}
+#holoCanvasWrap{position:relative;border:1px solid rgba(79,209,255,.2);border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 46%,rgba(22,90,120,.5),rgba(2,9,18,.96) 74%)}
+#holoCanvas{width:100%;height:clamp(104px,16vh,170px);touch-action:none;cursor:grab}
+#holoCanvas:active{cursor:grabbing}
+.holo-hint{position:absolute;left:7px;bottom:5px;font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;color:rgba(139,233,255,.45);pointer-events:none}
+.holo-zoom{position:absolute;right:7px;bottom:5px;font-family:var(--mono);font-size:8px;color:rgba(245,199,106,.8);pointer-events:none}
+
+/* Radar */
+#radarPanel{right:16px;top:74px;width:306px}
+#radarWrap{position:relative;border:1px solid rgba(79,209,255,.2);border-radius:8px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(9,44,66,.85),rgba(2,8,16,.98) 78%)}
+#radarCanvas{width:100%;height:clamp(116px,15vh,175px);touch-action:none;cursor:crosshair}
+.rd-metrics{display:flex;gap:5px;margin-top:7px}
+.rd-metrics>div{flex:1;border:1px solid var(--line-2);border-radius:6px;padding:4px 5px;background:rgba(4,16,28,.55);min-width:0}
+.rd-metrics span{display:block;font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;color:rgba(139,233,255,.55)}
+.rd-metrics b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--cyan-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-metrics b.gold{color:var(--gold-2)}
+
+/* Scan card */
+#scanPanel{right:16px;bottom:calc(var(--dock-h) + 16px);width:372px}
+#scanPanel .btn-row{position:sticky;bottom:0;margin-top:8px;padding:8px 0 1px;background:linear-gradient(180deg,rgba(3,12,24,0),rgba(3,12,24,.96) 45%)}
+#scNotes{max-height:52px;overflow:auto}
+#scNotes li{line-height:1.45}
+#scGrid .row{padding:1.5px 0}
+#scMeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#scTitle{font-size:14px;font-weight:700;color:#eafaff;letter-spacing:-.01em;line-height:1.3}
+#scSummary{font-size:11px;line-height:1.5;color:rgba(214,241,255,.88);margin-top:5px}
+#scGrid{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin-top:6px;border-top:1px solid rgba(79,209,255,.12);padding-top:4px}
+#scGrid .row{padding:2px 0;border:0}
+#scNotes{margin-top:7px;display:flex;flex-direction:column;gap:4px}
+#scNotes li{font-size:10.5px;line-height:1.5;color:rgba(180,225,255,.72);padding-left:11px;position:relative}
+#scNotes li::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;background:var(--gold);border-radius:1px;transform:rotate(45deg)}
+.swatch{width:11px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.35);display:inline-block;vertical-align:-1px;margin-right:4px}
+
+/* Help */
+#helpPanel{z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:min(80vh,640px)}
+#helpPanel .p-body{padding:12px 14px 16px}
+#helpPanel h4{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--gold);margin:12px 0 5px}
+#helpPanel h4:first-child{margin-top:0}
+#helpPanel li{font-size:11.5px;line-height:1.7;color:rgba(214,241,255,.8);display:block;margin-bottom:2px}
+#helpPanel li b{color:var(--cyan-2);font-weight:600;font-family:var(--mono);font-size:10px;letter-spacing:.02em;margin-right:5px;white-space:nowrap}
+.scrim{position:absolute;inset:0;z-index:55;background:rgba(1,5,11,.6);backdrop-filter:blur(2px);display:none}
+.scrim.open{display:block}
+
+/* ============================================================================
+   7. DOCK
+   ========================================================================== */
+#dock{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  z-index:40;width:min(880px,calc(100vw - 14px));
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  pointer-events:none;
+}
+.dock-shell{
+  pointer-events:auto;width:100%;
+  border:1px solid rgba(79,209,255,.22);border-radius:14px;
+  background:linear-gradient(180deg,rgba(5,20,34,.86),rgba(2,9,17,.92));
+  box-shadow:0 -8px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(139,233,255,.08);
+  backdrop-filter:blur(14px);
+  padding:6px;
+}
+.dock-row{display:flex;gap:5px;align-items:stretch;justify-content:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.dock-row::-webkit-scrollbar{display:none}
+.dock-row+.dock-row{margin-top:5px;padding-top:5px;border-top:1px solid rgba(79,209,255,.1)}
+.dbtn{
+  flex:0 0 auto;min-width:58px;height:44px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:3px 7px;border-radius:9px;
+  border:1px solid rgba(79,209,255,.2);
+  background:linear-gradient(180deg,rgba(12,38,58,.55),rgba(4,14,26,.6));
+  color:rgba(200,240,255,.82);
+  transition:background .15s,border-color .15s,color .15s,transform .1s;
+}
+.dbtn .icon{width:17px;height:17px}
+.dbtn span{font-size:9px;letter-spacing:.02em;white-space:nowrap}
+.dbtn:hover{border-color:rgba(139,233,255,.5);color:#fff}
+.dbtn:active{transform:scale(.95)}
+.dbtn.on{background:linear-gradient(180deg,rgba(79,209,255,.95),rgba(26,140,190,.9));border-color:var(--cyan-2);color:#02131f;font-weight:600;box-shadow:0 0 16px rgba(79,209,255,.35)}
+.dbtn.gold.on{background:linear-gradient(180deg,var(--gold-2),var(--gold));border-color:#ffe9b8;color:#221604}
+.dbtn.primary{border-color:rgba(245,199,106,.5);color:var(--gold-2)}
+
+#voiceBar{
+  pointer-events:auto;display:flex;align-items:center;gap:5px;
+  width:100%;padding:4px 6px;
+  border:1px solid rgba(79,209,255,.16);border-radius:11px;
+  background:rgba(3,13,24,.8);backdrop-filter:blur(10px);
+}
+#voiceBtn{
+  flex:0 0 auto;width:32px;height:30px;display:grid;place-items:center;border-radius:8px;
+  border:1px solid rgba(79,209,255,.3);color:rgba(139,233,255,.85);background:rgba(8,28,44,.7);
+}
+#voiceBtn.listening{border-color:var(--gold);color:var(--gold-2);background:rgba(70,48,10,.55);animation:wakePulse 1.6s ease-in-out infinite}
+@keyframes wakePulse{0%,100%{box-shadow:0 0 0 0 rgba(245,199,106,.5)}50%{box-shadow:0 0 0 5px rgba(245,199,106,0)}}
+#voiceBtn.off{opacity:.45}
+#cmdIn{
+  flex:1 1 auto;min-width:0;height:30px;
+  background:transparent;border:0;outline:0;
+  font-size:11.5px;color:#eafaff;padding:0 4px;
+}
+#cmdIn::placeholder{color:rgba(139,233,255,.42)}
+#cmdGo{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:#02131f;background:var(--cyan);border:1px solid var(--cyan-2)}
+#cmdGo .icon{width:15px;height:15px}
+#cmdHint{
+  flex:0 0 auto;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:rgba(139,233,255,.4);
+  padding-right:2px;white-space:nowrap;
+}
+
+/* ============================================================================
+   8. TOASTS / BANNER / TORCH / BOOT
+   ========================================================================== */
+#toasts{
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--dock-h) + 24px);z-index:70;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  pointer-events:none;width:min(430px,calc(100vw - 30px));
+}
+.toast{
+  max-width:100%;
+  font-size:11px;line-height:1.4;
+  padding:6px 12px;border-radius:999px;
+  background:rgba(4,18,32,.92);border:1px solid rgba(79,209,255,.35);
+  color:#dff6ff;box-shadow:0 8px 24px rgba(0,0,0,.55);
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;
+  text-align:center;
+}
+.toast.in{opacity:1;transform:translateY(0)}
+.toast.warn{border-color:rgba(251,191,36,.55);color:#ffe9b0}
+.toast.bad{border-color:rgba(251,113,133,.55);color:#ffd6dd}
+
+#banner{
+  position:absolute;left:50%;transform:translateX(-50%);
+  top:calc(74px + env(safe-area-inset-top));z-index:36;
+  width:min(460px,calc(100vw - 20px));
+  display:none;gap:6px;flex-direction:column;
+  padding:9px 11px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(30,22,6,.92),rgba(10,14,20,.94));
+  border:1px solid rgba(245,199,106,.45);
+  box-shadow:0 14px 30px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);
+}
+#banner.open{display:flex}
+#banner b{font-size:11.5px;color:#ffe3a6}
+#banner p{font-size:10.5px;line-height:1.5;color:rgba(214,241,255,.75)}
+#banner .btn-row{margin-top:2px}
+
+#torch{
+  position:fixed;inset:0;z-index:90;display:none;
+  background:#fff;color:#0a1a26;
+  align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  text-align:center;padding:24px;
+}
+#torch.open{display:flex}
+#torch b{font-family:var(--mono);font-size:13px;letter-spacing:.2em}
+#torch small{font-size:11px;opacity:.65}
+#torchExit{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;padding:9px 18px;border-radius:999px;background:#0a1a26;color:#eafaff}
+
+#boot{
+  position:fixed;inset:0;z-index:95;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 50%,#04121f,#000206 80%);
+  transition:opacity .5s ease;
+}
+#boot.done{opacity:0;pointer-events:none}
+.boot-box{width:min(360px,86vw);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--cyan-2)}
+.boot-logo{font-size:22px;font-weight:700;letter-spacing:.34em;color:#eafaff;text-shadow:0 0 22px rgba(79,209,255,.65);margin-bottom:4px}
+.boot-sub{font-size:8.5px;letter-spacing:.24em;color:rgba(139,233,255,.5);margin-bottom:16px}
+#bootLines{height:112px;overflow:hidden;display:flex;flex-direction:column;gap:3px}
+#bootLines div{opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;color:rgba(180,225,255,.75)}
+#bootLines div.in{opacity:1;transform:none}
+#bootLines i{font-style:normal;color:var(--ok)}
+.boot-bar{height:2px;background:rgba(79,209,255,.18);margin-top:12px;overflow:hidden;border-radius:2px}
+.boot-bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--cyan-2));box-shadow:0 0 10px rgba(79,209,255,.8);transition:width .18s linear}
+.boot-hint{margin-top:9px;font-size:8px;letter-spacing:.18em;color:rgba(139,233,255,.32)}
+
+/* Desktop corner layout: keep columns from colliding */
+@media (min-width:821px){
+  #telemetry{max-height:calc(48vh - 84px)}
+  #radarPanel{max-height:calc(48vh - 84px)}
+  #holoPanel{max-height:max(200px,calc(100vh - var(--dock-h) - 416px))}
+  #scanPanel{max-height:max(200px,calc(100vh - var(--dock-h) - 416px))}
+  #scanPanel .p-body{max-height:none}
+}
+
+/* ============================================================================
+   9. RESPONSIVE
+   ========================================================================== */
+@media (max-width:900px){
+  .hex{width:110px;height:110px;opacity:.36}
+  .rail{display:none}
+  #topbar{padding-left:14px;padding-right:14px}
+  .tb-mode{display:none}
+}
+@media (max-width:820px), (max-height:560px){
+  :root{--ret:164px;--dock-h:150px}
+  #topbar{padding-top:calc(8px + env(safe-area-inset-top))}
+  .dial{width:44px;height:44px}
+  .dial-k{font-size:6px}
+  .dial-v{font-size:9px}
+  #clockTime{font-size:15px}
+  .frame-corner{width:30px;height:30px}
+  .hex{width:92px;height:92px;opacity:.3}
+
+  #telemetry{left:8px!important;right:auto!important;top:calc(60px + env(safe-area-inset-top))!important;bottom:auto!important;width:120px;border-radius:9px}
+  #telemetry .p-head{padding:5px 6px}
+  #telemetry .p-tag{font-size:6.5px;padding:1px 3px}
+  #telemetry .p-title{font-size:7.5px;letter-spacing:.08em}
+  #telemetry .p-body{padding:5px 7px 7px}
+  #telemetry .row{font-size:9px;padding:2px 0;gap:4px}
+  #telemetry .row-k{font-size:8px;gap:2px}
+  #telemetry .row-v{font-size:8.5px}
+  #telemetry .tl-mini{gap:3px;margin-top:5px}
+  #telemetry .tl-mini>div{padding:3px}
+  #telemetry .tl-mini b{font-size:9px}
+  #telemetry .tl-mini span{font-size:6px}
+  #tLog{display:none}
+  #telemetry .bar{height:2px}
+
+  .panel:not(#telemetry):not(#helpPanel){
+    left:8px!important;right:8px!important;top:auto!important;
+    bottom:calc(var(--dock-h) + 10px);width:auto;
+    max-height:min(54vh,calc(100dvh - var(--dock-h) - 74px));
+    transform:none!important;
+  }
+  #holoPanel,#radarPanel,#scanPanel{max-height:min(56vh,calc(100dvh - var(--dock-h) - 70px))}
+  #holoCanvas{height:150px}
+  #radarCanvas{height:164px}
+  #helpPanel{top:50%!important;bottom:auto!important;left:8px!important;right:8px!important;transform:translateY(-50%)!important;max-height:76vh}
+
+  #dock{width:calc(100vw - 10px);bottom:calc(6px + env(safe-area-inset-bottom))}
+  .dock-shell{padding:5px;border-radius:12px}
+  .dock-row{justify-content:stretch;padding:0 1px;overflow:visible}
+  .dbtn{flex:1 1 0;min-width:0;height:42px;padding:2px 1px}
+  .dbtn .icon{width:15px;height:15px}
+  .dbtn span{font-size:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #voiceBar{padding:3px 4px}
+  #cmdHint{display:none}
+  .tb-name{font-size:10.5px;letter-spacing:.16em}
+  #telemetry .opt-hide{display:none}
+  body.sheet-open #telemetry{display:none}
+  #reticleState{font-size:x-small}
+  #toasts{bottom:calc(var(--dock-h) + 16px);width:calc(100vw - 24px)}
+  #banner{top:auto;bottom:calc(var(--dock-h) + 10px);width:calc(100vw - 16px)}
+}
+@media (max-width:480px){
+  :root{--ret:146px}
+  .tb-sub{display:none}
+  #topbar .dial{display:none}
+  .tb-name{font-size:10px}
+  #clockTime{font-size:15px}
+  #clockDate{font-size:8px}
+  #reticleState{font-size:9px;padding:2px 8px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  :root{--ret:126px;--dock-h:96px}
+  #topbar{padding-top:6px}
+  #reticleWrap{top:41%}
+  .dbtn{height:36px;min-width:46px}
+  #voiceBar{padding:2px 4px}
+  .panel{max-height:60vh}
+  #telemetry{top:56px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-scan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2"/><path d="M12 2v3.4M12 18.6V22M2 12h3.4M18.6 12H22"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="2.4"/><path d="M8.4 6.5 10 3.4h4l1.6 3.1"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.4"/><circle cx="8.6" cy="9.4" r="1.8"/><path d="m3.6 17.6 5-5 4 4 3-3 4.8 4.6"/></symbol>
+  <symbol id="i-vr" viewBox="0 0 24 24"><path d="M2.6 8.2h5l1.9 3h5l1.9-3h5v8.4h-4.6l-2-3.2H9.1l-2 3.2H2.6z"/><path d="M8.6 12.6h.01M15.4 12.6h.01"/></symbol>
+  <symbol id="i-holo" viewBox="0 0 24 24"><path d="M12 2.4 20.4 7v10L12 21.6 3.6 17V7z"/><path d="M3.6 7 12 11.6 20.4 7M12 11.6V21.6"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><path d="M12 12 19 6.4"/><path d="M12 3v2.2M21 12h-2.2M12 21v-2.2M3 12h2.2"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M9 2.6h6v3.2l-1.8 2.6v12.9h-2.4V8.4L9 5.8z"/><path d="M10.8 12.6h2.4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1.6"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.4h3.2L12 5.4v13.2L7.2 14.6H4z"/><path d="M15.4 9a4.4 4.4 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.4h3.2L12 5.4v13.2L7.2 14.6H4z"/><path d="m16 9.6 4.4 4.8M20.4 9.6 16 14.4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.2 12a7.8 7.8 0 1 0 2.6-5.8"/><path d="M3.6 4.2v4.4h4.4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="10.4" rx="3"/><path d="M5 11.2a7 7 0 0 0 14 0M12 18.2v3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.6 20.4 21 12 3.6 3.6 6.4 12z"/><path d="M6.4 12H21"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.2 12S6 5.4 12 5.4 21.8 12 21.8 12 18 18.6 12 18.6 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.4l3.4 2"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.4" y="8" width="17" height="8" rx="2"/><path d="M21.4 11v2"/><path d="M5.6 10.4h6.8v3.2H5.6z"/></symbol>
+</svg>
+
+<div id="stage">
+  <!-- live video / uploaded photo / analysis buffer (hidden) -->
+  <video id="cam" playsinline webkit-playsinline muted autoplay aria-hidden="true"></video>
+  <img id="photo" alt="" aria-hidden="true">
+  <canvas id="ana" width="160" height="120" aria-hidden="true"></canvas>
+  <input id="fileIn" type="file" accept="image/*" hidden>
+
+  <!-- scene views (VR rebuilds this) -->
+  <div id="views">
+    <div class="view" id="viewMain"><canvas id="sceneMain" aria-hidden="true"></canvas></div>
+  </div>
+
+  <!-- overlays -->
+  <div id="fxShade" class="fx"></div>
+  <div id="fxScan" class="fx"></div>
+  <div id="fxGrid" class="fx"></div>
+  <div id="sweepLine" class="fx"></div>
+
+  <!-- visor frame -->
+  <div id="frame" aria-hidden="true">
+    <div class="frame-corner fc-tl"></div>
+    <div class="frame-corner fc-tr"></div>
+    <div class="frame-corner fc-bl"></div>
+    <div class="frame-corner fc-br"></div>
+    <div class="hex hex-tl" data-hex></div>
+    <div class="hex hex-tr" data-hex></div>
+    <div class="hex hex-bl" data-hex></div>
+    <div class="hex hex-br" data-hex></div>
+    <div class="rail rail-l"></div>
+    <div class="rail rail-r"></div>
+    <svg id="ringFrame" viewBox="0 0 800 800" fill="none">
+      <circle class="rf-c" cx="400" cy="400" r="392"></circle>
+      <circle class="rf-a" cx="400" cy="400" r="386"></circle>
+      <g class="rf-spin"><circle class="rf-b" cx="400" cy="400" r="370"></circle></g>
+      <g class="rf-spin rev"><circle class="rf-b" cx="400" cy="400" r="352" stroke-dasharray="1 26"></circle></g>
+      <path class="rf-gold" d="M400 30A370 370 0 0 1 770 400"></path>
+      <path class="rf-gold" d="M400 770A370 370 0 0 1 30 400" opacity=".55"></path>
+      <path class="rf-a" d="M400 118A282 282 0 0 1 682 400" stroke-opacity=".5"></path>
+      <path class="rf-a" d="M400 682A282 282 0 0 1 118 400" stroke-opacity=".5"></path>
+      <g class="rf-tick">
+        <path d="M400 26v20M400 754v20M26 400h20M754 400h20"></path>
+        <path class="rf-tick-gold" d="M400 60v12M400 728v12M60 400h12M728 400h12"></path>
+      </g>
+      <g class="rf-tick" stroke-opacity=".3">
+        <path d="M400 96v8M400 696v8M96 400h8M696 400h8"></path>
+      </g>
+    </svg>
+  </div>
+
+  <!-- reticle -->
+  <div id="reticleWrap">
+    <div id="reticleHost"></div>
+    <div id="reticleMeta">
+      <span id="reticleState">응시 자동 스캔 · 1.1s</span>
+      <span id="reticleTarget">TGT-00 · 대기</span>
+    </div>
+  </div>
+
+  <!-- top bar -->
+  <header id="topbar">
+    <div class="tb-group">
+      <div class="tb-brand">
+        <div class="tb-brand-row"><span class="live-dot"></span><span class="tb-name">J.A.R.V.I.S.</span></div>
+        <span class="tb-sub">VISION SUIT OS · MK III</span>
+      </div>
+    </div>
+    <div class="tb-group">
+      <div class="dial" id="modeDial" title="현재 모드">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="track" cx="26" cy="26" r="22"></circle><circle class="val" id="modeRing" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="46"></circle></svg>
+        <span class="dial-txt"><span class="dial-k">MODE</span><span class="dial-v" id="modeText">SCAN</span></span>
+      </div>
+      <div class="dial gold" id="pwrDial" title="배터리">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle class="track" cx="26" cy="26" r="22"></circle><circle class="val" id="pwrRing" cx="26" cy="26" r="22" stroke-dasharray="138.2" stroke-dashoffset="18"></circle></svg>
+        <span class="dial-txt"><span class="dial-k">PWR</span><span class="dial-v" id="pwrText">87%</span></span>
+      </div>
+    </div>
+    <div class="tb-group tb-right">
+      <span class="tb-mode" id="tbMode">AR · 1안</span>
+      <span id="clockDate">2026.11.28 SAT</span>
+      <span id="clockTime" class="mono">00:00:00</span>
+    </div>
+  </header>
+
+  <!-- left optical telemetry -->
+  <aside id="telemetry" class="panel open" aria-label="광학 텔레메트리">
+    <div class="p-head" data-drag>
+      <span class="p-tag">OPTIC</span>
+      <span class="p-title">TELEMETRY</span>
+      <button class="p-close" data-act="panel-close" data-target="telemetry" aria-label="텔레메트리 닫기"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="p-body">
+      <div class="row"><span class="row-k">소스 SOURCE</span><span class="row-v" id="tSource">SIM</span></div>
+      <div class="row"><span class="row-k">조도 LUMA</span><span class="row-v" id="tLuma">--</span></div>
+      <div class="row" style="display:block;padding-bottom:4px">
+        <div class="row" style="border:0;padding:0"><span class="row-k">대비 CONTRAST</span><span class="row-v" id="tContrast">--</span></div>
+        <div class="bar"><i id="tContrastBar"></i></div>
+      </div>
+      <div class="row opt-hide"><span class="row-k">색조 TONE</span><span class="row-v" id="tTone">--</span></div>
+      <div class="row" style="display:block;padding-bottom:4px">
+        <div class="row" style="border:0;padding:0"><span class="row-k">응시 GAZE</span><span class="row-v gold" id="tGaze">1.1s AUTO</span></div>
+        <div class="bar gold"><i id="tGazeBar"></i></div>
+      </div>
+      <div class="row"><span class="row-k">음성 VOICE</span><span class="row-v" id="tVoice">IDLE</span></div>
+      <div class="tl-mini opt-hide">
+        <div><b id="tMotion">--</b><span>MOTION</span></div>
+        <div><b id="tEdge">--</b><span>EDGE</span></div>
+        <div><b id="tConf">--</b><span>CONF</span></div>
+      </div>
+      <div id="tLog" aria-hidden="true"></div>
+    </div>
+  </aside>
+
+  <!-- 3D hologram -->
+  <section id="holoPanel" class="panel" aria-label="3D 홀로그램 뷰어">
+    <div class="p-head" data-drag>
+      <span class="p-tag gold">3D</span>
+      <span class="p-title" id="holoTitle">HOLOGRAM · HELMET</span>
+      <button class="p-close" data-act="panel-close" data-target="holo" aria-label="홀로그램 닫기"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="p-body">
+      <div id="holoCanvasWrap">
+        <canvas id="holoCanvas"></canvas>
+        <span class="holo-hint">드래그 회전 · 휠/핀치 확대</span>
+        <span class="holo-zoom" id="holoZoom">1.00x</span>
+      </div>
+      <div class="p-foot">
+        <div class="btn-row">
+          <button class="mini" data-act="holo-model" data-model="helmet">헬멧</button>
+          <button class="mini" data-act="holo-model" data-model="reactor">아크 리액터</button>
+          <button class="mini" data-act="holo-model" data-model="cube">택티컬 큐브</button>
+        </div>
+        <div class="btn-row">
+          <button class="mini on" id="holoSpinBtn" data-act="holo-spin">자동 회전</button>
+          <button class="mini gold" data-act="holo-reset">시점 초기화</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- radar -->
+  <section id="radarPanel" class="panel" aria-label="전술 레이더">
+    <div class="p-head" data-drag>
+      <span class="p-tag gold">TAC</span>
+      <span class="p-title">RADAR · WAYPOINT</span>
+      <button class="p-close" data-act="panel-close" data-target="radar" aria-label="레이더 닫기"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="p-body">
+      <div id="radarWrap">
+        <canvas id="radarCanvas"></canvas>
+      </div>
+      <div class="rd-metrics">
+        <div><span>DIST</span><b id="rdDist">--</b></div>
+        <div><span>BEARING</span><b id="rdBrg" class="gold">--</b></div>
+        <div><span>ETA</span><b id="rdEta">--</b></div>
+      </div>
+      <div class="btn-row">
+        <button class="mini" data-act="rd-preset" data-bearing="12" data-dist="220">북측 출구</button>
+        <button class="mini" data-act="rd-preset" data-bearing="84" data-dist="300">동측 코너</button>
+        <button class="mini" data-act="rd-preset" data-bearing="172" data-dist="90">집결지</button>
+        <button class="mini gold" data-act="rd-clear">경로 지우기</button>
+      </div>
+      <div class="row" style="margin-top:6px"><span class="row-k">상태 STATUS</span><span class="row-v" id="rdState">목적지 없음</span></div>
+    </div>
+  </section>
+
+  <!-- scan result -->
+  <section id="scanPanel" class="panel" aria-label="스캔 결과">
+    <div class="p-head" data-drag>
+      <span class="p-tag">SCAN</span>
+      <span class="p-title">RESULT</span>
+      <button class="p-close" data-act="panel-close" data-target="scan" aria-label="스캔 결과 닫기"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="p-body">
+      <div id="scMeta">
+        <span class="chip" id="scSource">SIM</span>
+        <span class="chip gold" id="scConf">신뢰도 --</span>
+        <span class="chip" id="scTime">--:--:--</span>
+      </div>
+      <h3 id="scTitle">아직 스캔하지 않았습니다</h3>
+      <p id="scSummary">조준경을 1.1초 응시하거나 화면을 탭하면, 지금 보이는 화면의 밝기·대비·색조·윤곽·움직임을 실제 픽셀로 분석합니다.</p>
+      <div id="scGrid">
+        <div class="row"><span class="row-k">조도</span><span class="row-v" id="scLuma">--</span></div>
+        <div class="row"><span class="row-k">대비</span><span class="row-v" id="scContrast">--</span></div>
+        <div class="row"><span class="row-k">색조</span><span class="row-v" id="scTone">--</span></div>
+        <div class="row"><span class="row-k">윤곽</span><span class="row-v" id="scEdge">--</span></div>
+        <div class="row"><span class="row-k">움직임</span><span class="row-v" id="scMotion">--</span></div>
+        <div class="row"><span class="row-k">채도</span><span class="row-v" id="scSat">--</span></div>
+      </div>
+      <ul id="scNotes"></ul>
+      <div class="btn-row">
+        <button class="mini gold" id="scRead" data-act="scan-read">🔊 음성으로 읽기</button>
+        <button class="mini" data-act="panel-close" data-target="scan">닫기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- help -->
+  <div class="scrim" id="scrim" data-act="panel-close" data-target="help"></div>
+  <section id="helpPanel" class="panel" aria-label="도움말">
+    <div class="p-head" data-drag>
+      <span class="p-tag gold">?</span>
+      <span class="p-title">SYSTEM GUIDE</span>
+      <button class="p-close" data-act="panel-close" data-target="help" aria-label="도움말 닫기"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="p-body">
+      <h4>시작하기</h4>
+      <ul>
+        <li><b>스캔</b>중앙 조준경을 탭하거나 1.1초 응시하면 화면을 분석합니다.</li>
+        <li><b>카메라</b>후면 카메라를 연결하고, 다시 누르면 전면으로 전환합니다.</li>
+        <li><b>사진</b>카메라 권한이 없어도 사진 한 장으로 모든 스캔 기능을 시험할 수 있습니다.</li>
+      </ul>
+      <h4>화면 모드</h4>
+      <ul>
+        <li><b>VR</b>1안 AR 화면과 2안 스테레오(좌우 분할) 화면을 전환합니다.</li>
+        <li><b>홀로그램</b>헬멧·아크 리액터·택티컬 큐브를 3D 와이어프레임으로 띄웁니다. 드래그로 회전, 휠·핀치로 확대합니다.</li>
+        <li><b>레이더</b>지도를 탭해 목적지를 찍으면 거리·방위·예상 도착 시간을 계산합니다.</li>
+      </ul>
+      <h4>음성</h4>
+      <ul>
+        <li><b>🎙</b>마이크 버튼을 누르면 "자비스"로 깨운 뒤 스캔·지도·홀로그램·플래시·VR·음소거를 말할 수 있습니다.</li>
+        <li><b>⌨</b>아래 입력창에 같은 명령을 직접 입력해도 됩니다. 예: "스캔", "레이더", "플래시 켜".</li>
+      </ul>
+      <h4>키보드</h4>
+      <ul>
+        <li><b>Space</b>스캔 · <b>V</b> VR · <b>H</b> 홀로그램 · <b>R</b> 레이더 · <b>G</b> 격자 · <b>T</b> 조명 · <b>M</b> 음소거 · <b>Esc</b> 패널 닫기</li>
+      </ul>
+      <h4>참고</h4>
+      <ul>
+        <li>실시간 카메라는 HTTPS 또는 localhost에서만 열립니다. 파일로 열었을 때는 시뮬레이션 화면과 사진 업로드를 사용하세요.</li>
+        <li>화면 조명은 카메라 플래시가 아니라 화면 전체를 흰색으로 밝히는 방식입니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- camera fallback banner -->
+  <div id="banner" role="status">
+    <b id="bannerTitle">카메라를 열 수 없습니다</b>
+    <p id="bannerText">시뮬레이션 화면으로 계속 진행합니다. 사진을 불러오면 실제 이미지로 스캔할 수 있습니다.</p>
+    <div class="btn-row">
+      <button class="mini gold" data-act="cam">다시 시도</button>
+      <button class="mini" data-act="upload">사진 불러오기</button>
+      <button class="mini" data-act="banner-close">닫기</button>
+    </div>
+  </div>
+
+  <!-- VR exit -->
+  <button id="vrExit" type="button" data-act="vr" aria-label="VR 종료">EXIT VR · 1안 복귀</button>
+
+  <!-- dock -->
+  <nav id="dock" aria-label="제어 도크">
+    <div class="dock-shell">
+      <div class="dock-row">
+        <button class="dbtn primary" data-act="scan" aria-label="스캔"><svg class="icon"><use href="#i-scan"/></svg><span>스캔</span></button>
+        <button class="dbtn" data-act="cam" id="camBtn" aria-label="카메라"><svg class="icon"><use href="#i-cam"/></svg><span>카메라</span></button>
+        <button class="dbtn" data-act="upload" aria-label="사진 불러오기"><svg class="icon"><use href="#i-photo"/></svg><span>사진</span></button>
+        <button class="dbtn" data-act="vr" id="vrBtn" aria-label="VR 모드"><svg class="icon"><use href="#i-vr"/></svg><span>VR</span></button>
+        <button class="dbtn gold" data-act="panel" data-target="holo" id="holoBtn" aria-label="홀로그램"><svg class="icon"><use href="#i-holo"/></svg><span>홀로그램</span></button>
+        <button class="dbtn" data-act="panel" data-target="radar" id="radarBtn" aria-label="레이더"><svg class="icon"><use href="#i-radar"/></svg><span>레이더</span></button>
+        <button class="dbtn" data-act="panel" data-target="telemetry" id="telemBtn" aria-label="텔레메트리"><svg class="icon"><use href="#i-eye"/></svg><span>텔레메트리</span></button>
+      </div>
+      <div class="dock-row">
+        <button class="dbtn" data-act="gaze" id="gazeBtn" aria-label="자동 응시 스캔"><svg class="icon"><use href="#i-eye"/></svg><span>자동응시</span></button>
+        <button class="dbtn" data-act="dwell" id="dwellBtn" aria-label="응시 시간"><svg class="icon"><use href="#i-clock"/></svg><span>1.1s</span></button>
+        <button class="dbtn" data-act="torch" id="torchBtn" aria-label="화면 조명"><svg class="icon"><use href="#i-torch"/></svg><span>조명</span></button>
+        <button class="dbtn" data-act="grid" id="gridBtn" aria-label="격자"><svg class="icon"><use href="#i-grid"/></svg><span>격자</span></button>
+        <button class="dbtn" data-act="mute" id="muteBtn" aria-label="소리"><svg class="icon"><use href="#i-sound"/></svg><span>소리</span></button>
+        <button class="dbtn" data-act="reset" aria-label="배치 초기화"><svg class="icon"><use href="#i-reset"/></svg><span>배치</span></button>
+        <button class="dbtn" data-act="panel" data-target="help" aria-label="도움말"><svg class="icon"><use href="#i-help"/></svg><span>도움말</span></button>
+      </div>
+    </div>
+    <form id="voiceBar" autocomplete="off" onsubmit="return false">
+      <button type="button" id="voiceBtn" data-act="voice" aria-label="음성 명령"><svg class="icon"><use href="#i-mic"/></svg></button>
+      <input id="cmdIn" type="text" enterkeyhint="send" placeholder="명령 입력 · 예) 스캔, 레이더, 플래시, VR" aria-label="빠른 명령">
+      <span id="cmdHint">자비스</span>
+      <button type="submit" id="cmdGo" aria-label="명령 실행"><svg class="icon"><use href="#i-send"/></svg></button>
+    </form>
+  </nav>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- torch -->
+  <div id="torch" role="dialog" aria-label="화면 조명">
+    <b>J.A.R.V.I.S. TORCH</b>
+    <small>화면 조명이 켜졌습니다 · 아무 곳이나 눌러 복귀</small>
+    <button id="torchExit" data-act="torch">복귀 ×</button>
+  </div>
+
+  <!-- boot -->
+  <div id="boot">
+    <div class="boot-box">
+      <div class="boot-logo">J.A.R.V.I.S.</div>
+      <div class="boot-sub">VISION SUIT OS · INITIALIZING</div>
+      <div id="bootLines"></div>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+      <div class="boot-hint">TAP TO SKIP</div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     0. HELPERS
+     ========================================================================== */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var UNAME = '시현';
+
+  var store = {
+    get: function (k, d) {
+      try { var v = localStorage.getItem('jrv3.' + k); return v === null ? d : JSON.parse(v); }
+      catch (e) { return d; }
+    },
+    set: function (k, v) {
+      try { localStorage.setItem('jrv3.' + k, JSON.stringify(v)); } catch (e) {}
+    },
+    del: function (k) { try { localStorage.removeItem('jrv3.' + k); } catch (e) {} }
+  };
+
+  var state = {
+    source: 'sim',
+    facing: 'environment',
+    vr: false,
+    muted: store.get('muted', false),
+    grid: store.get('grid', false),
+    autoGaze: store.get('autoGaze', true),
+    dwellMs: store.get('dwellMs', 1100),
+    scanning: false,
+    torch: false,
+    listening: false,
+    awake: false,
+    camReady: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+    photoReady: false,
+    scan: null,
+    holoModel: store.get('holoModel', 'helmet'),
+    holoSpin: true,
+    mode: 'SCAN'
+  };
+
+  /* ==========================================================================
+     1. AUDIO (Web Audio synth)
+     ========================================================================== */
+  var SFX = (function () {
+    var ctx = null;
+    var muted = false;
+    var unlocked = false;
+    function ac() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { ctx = new AC(); } catch (e) { ctx = null; }
+      }
+      if (ctx && ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+      return ctx;
+    }
+    function tone(f, f2, dur, vol, type) {
+      if (muted || !unlocked) return;
+      var c = ac(); if (!c) return;
+      try {
+        var t0 = c.currentTime + 0.001;
+        var osc = c.createOscillator();
+        var g = c.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(f, t0);
+        if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.05);
+      } catch (e) {}
+    }
+    function noise(dur, freq, vol) {
+      if (muted || !unlocked) return;
+      var c = ac(); if (!c) return;
+      try {
+        var len = Math.floor(c.sampleRate * dur);
+        var buf = c.createBuffer(1, len, c.sampleRate);
+        var d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var env = Math.pow(1 - i / len, 1.8);
+          d[i] = (Math.random() * 2 - 1) * env;
+        }
+        var src = c.createBufferSource(); src.buffer = buf;
+        var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq || 900; bp.Q.value = 1.4;
+        var g = c.createGain(); g.gain.value = vol || 0.06;
+        src.connect(bp); bp.connect(g); g.connect(c.destination);
+        src.start();
+      } catch (e) {}
+    }
+    return {
+      click: function () { tone(720, 1080, 0.07, 0.05, 'square'); },
+      tick: function () { tone(1500, 1200, 0.035, 0.025, 'square'); },
+      chime: function () { tone(660, 660, 0.3, 0.05); setTimeout(function () { tone(990, 990, 0.38, 0.04); }, 90); },
+      lock: function () { tone(480, 1240, 0.15, 0.055, 'sawtooth'); setTimeout(function () { tone(1500, 1500, 0.1, 0.035, 'sine'); }, 110); },
+      wake: function () { tone(280, 880, 0.24, 0.05); },
+      err: function () { tone(240, 150, 0.22, 0.05, 'square'); },
+      sweep: function () { noise(0.55, 1100, 0.05); tone(320, 1900, 0.5, 0.02); },
+      setMuted: function (v) { muted = !!v; },
+      unlock: function () { unlocked = true; }
+    };
+  })();
+  SFX.setMuted(state.muted);
+
+  /* ==========================================================================
+     2. SPEECH (TTS)
+     ========================================================================== */
+  var koVoice = null;
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        if (/ko/i.test(vs[i].lang)) { koVoice = vs[i]; break; }
+      }
+    } catch (e) {}
+  }
+  if ('speechSynthesis' in window) {
+    pickVoice();
+    window.speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  var speakingUntil = 0;
+  function say(text) {
+    if (!('speechSynthesis' in window)) return false;
+    if (state.muted) return false;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'ko-KR';
+      u.rate = 0.97;
+      u.pitch = 0.92;
+      if (koVoice) u.voice = koVoice;
+      speakingUntil = Date.now() + Math.min(16000, String(text).length * 130 + 700);
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ==========================================================================
+     3. TOASTS / LOG
+     ========================================================================== */
+  var toastBox = $('#toasts');
+  function placeToasts() {
+    if (!toastBox) return;
+    var base = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--dock-h')) || 150;
+    var bottom = base + 16;
+    if (isMobile()) {
+      var names = ['scan', 'holo', 'radar', 'help'];
+      for (var i = 0; i < names.length; i++) {
+        var el = panelEl(names[i]);
+        if (el && el.classList.contains('open')) {
+          var r = el.getBoundingClientRect();
+          if (r.height > 0) bottom = Math.max(bottom, window.innerHeight - r.top + 8);
+        }
+      }
+    }
+    toastBox.style.bottom = Math.round(bottom) + 'px';
+  }
+  function toast(msg, kind) {
+    if (!toastBox) return;
+    placeToasts();
+    var el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+    toastBox.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('in'); });
+    setTimeout(function () {
+      el.classList.remove('in');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+    }, 2600);
+    while (toastBox.children.length > 3) { toastBox.removeChild(toastBox.firstChild); }
+  }
+  function log(msg) {
+    var box = $('#tLog');
+    if (!box) return;
+    var d = document.createElement('div');
+    d.textContent = '› ' + msg;
+    box.appendChild(d);
+    while (box.children.length > 3) box.removeChild(box.firstChild);
+  }
+
+  /* ==========================================================================
+     4. FRAME DECOR — hex meshes + reticle
+     ========================================================================== */
+  function buildHexMeshes() {
+    var R = 17, dx = R * 1.732, dy = R * 1.5;
+    var hosts = $$('[data-hex]');
+    hosts.forEach(function (host) {
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 150 150');
+      for (var row = -2; row <= 6; row++) {
+        for (var col = -2; col <= 6; col++) {
+          var cx = col * dx + (row % 2 ? dx / 2 : 0);
+          var cy = row * dy;
+          if (cx < -20 || cx > 170 || cy < -20 || cy > 170) continue;
+          var pts = [];
+          for (var k = 0; k < 6; k++) {
+            var a = Math.PI / 180 * (60 * k - 30);
+            pts.push([(cx + R * 0.94 * Math.cos(a)).toFixed(1), (cy + R * 0.94 * Math.sin(a)).toFixed(1)]);
+          }
+          var poly = document.createElementNS(svgNS, 'polygon');
+          poly.setAttribute('points', pts.map(function (p) { return p.join(','); }).join(' '));
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', 'currentColor');
+          poly.setAttribute('stroke-width', '0.7');
+          poly.setAttribute('stroke-opacity', (0.25 + Math.random() * 0.45).toFixed(2));
+          svg.appendChild(poly);
+        }
+      }
+      host.appendChild(svg);
+    });
+  }
+
+  function reticleSVG() {
+    return '' +
+      '<button class="rwrap" type="button" data-act="scan" aria-label="스캔 실행">' +
+        '<svg class="rsvg" viewBox="0 0 240 240" aria-hidden="true">' +
+          '<g class="r-spin" style="--dur:38s"><circle class="r-dash" cx="120" cy="120" r="112"></circle></g>' +
+          '<g class="r-spin rev" style="--dur:56s"><circle class="r-ticks" cx="120" cy="120" r="103"></circle></g>' +
+          '<g class="r-spin" style="--dur:24s">' +
+            '<path class="r-arc" d="M120 20a100 100 0 0 1 86 50"></path>' +
+            '<path class="r-arc" d="M120 220a100 100 0 0 1 -86 -50" opacity=".6"></path>' +
+          '</g>' +
+          '<circle class="r-thin" cx="120" cy="120" r="83"></circle>' +
+          '<circle class="r-track" cx="120" cy="120" r="62"></circle>' +
+          '<circle class="r-dwell" cx="120" cy="120" r="62" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"></circle>' +
+          '<g class="r-cross">' +
+            '<path d="M120 44v14M120 182v14M44 120h14M182 120h14"></path>' +
+            '<path d="M120 104v32M104 120h32" stroke-opacity=".45"></path>' +
+          '</g>' +
+          '<circle class="r-dot" cx="120" cy="120" r="2.6"></circle>' +
+          '<g class="r-brk">' +
+            '<path d="M62 86V62h24M178 86V62h-24M62 154v24h24M178 154v24h-24"></path>' +
+          '</g>' +
+        '</svg>' +
+      '</button>';
+  }
+
+  function buildReticles() {
+    var host = $('#reticleHost');
+    if (host) host.innerHTML = reticleSVG();
+    var views = $('#views');
+    [-1, 1].forEach(function (sign) {
+      var d = document.createElement('div');
+      d.className = 'view eye';
+      d.setAttribute('data-eye', String(sign));
+      var c = document.createElement('canvas');
+      c.setAttribute('aria-hidden', 'true');
+      d.appendChild(c);
+      var rh = document.createElement('div');
+      rh.className = 'reticle-eye';
+      rh.innerHTML = reticleSVG();
+      d.appendChild(rh);
+      var b = document.createElement('span');
+      b.className = 'eye-badge';
+      b.textContent = sign < 0 ? 'L EYE' : 'R EYE';
+      d.appendChild(b);
+      views.appendChild(d);
+      addView(c, sign);
+    });
+  }
+
+  /* ==========================================================================
+     5. VIEWS & SCENE RENDERER
+     ========================================================================== */
+  var views = [];
+  function addView(canvas, eye) {
+    var v = { canvas: canvas, ctx: canvas.getContext('2d'), eye: eye || 0, w: 0, h: 0, dpr: 1 };
+    views.push(v);
+    return v;
+  }
+
+  var camVideo = $('#cam');
+  var photoImg = $('#photo');
+  var anaCanvas = $('#ana');
+  var anaCtx = anaCanvas ? anaCanvas.getContext('2d', { willReadFrequently: true }) : null;
+  var ANA_W = 160, ANA_H = 120;
+
+  var camStream = null;
+  var photoUrl = null;
+  var lastCamError = null;
+
+  function isVR() { return state.vr; }
+
+  function resizeViews(force) {
+    var dprCap = Math.min(window.devicePixelRatio || 1, 2);
+    for (var i = 0; i < views.length; i++) {
+      var v = views[i];
+      if (!v.canvas.isConnected) continue;
+      var visible = v.eye === 0 ? !isVR() : isVR();
+      if (!visible) continue;
+      var r = v.canvas.getBoundingClientRect();
+      var w = Math.max(1, Math.round(r.width));
+      var h = Math.max(1, Math.round(r.height));
+      var dpr = dprCap;
+      var W = Math.round(w * dpr);
+      var H = Math.round(h * dpr);
+      if (force || v.canvas.width !== W || v.canvas.height !== H) {
+        v.canvas.width = W;
+        v.canvas.height = H;
+      }
+      v.w = w; v.h = h; v.dpr = dpr;
+    }
+  }
+
+  function drawCover(ctx, media, w, h, mirror) {
+    var mw = media.videoWidth || media.naturalWidth || media.width || 0;
+    var mh = media.videoHeight || media.naturalHeight || media.height || 0;
+    if (!mw || !mh) return false;
+    var s = Math.max(w / mw, h / mh);
+    var dw = mw * s, dh = mh * s;
+    var dx = (w - dw) / 2, dy = (h - dh) / 2;
+    ctx.save();
+    if (mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+    try { ctx.drawImage(media, dx, dy, dw, dh); } catch (e) { ctx.restore(); return false; }
+    ctx.restore();
+    return true;
+  }
+
+  /* ---- deterministic simulation assets ---- */
+  var seed = 20261128;
+  function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+  var simStars = [];
+  var simDust = [];
+  var simCity = [];
+  var simTargets = [];
+  (function seedSim() {
+    var i;
+    for (i = 0; i < 90; i++) {
+      simStars.push({ x: rnd(), y: rnd() * 0.95, z: 0.3 + rnd() * 0.7, r: 0.6 + rnd() * 1.5, ph: rnd() * 6.28 });
+    }
+    for (i = 0; i < 40; i++) {
+      simDust.push({ x: rnd(), y: rnd(), r: 0.4 + rnd() * 1.5, a: 0.2 + rnd() * 0.6, sp: 0.4 + rnd() * 1.6, ph: rnd() * 6.28 });
+    }
+    for (i = 0; i < 9; i++) {
+      simCity.push({ x: rnd() * 0.98, w: 0.02 + rnd() * 0.05, h: 0.05 + rnd() * 0.17 });
+    }
+    simTargets = [
+      { x: 0.215, y: 0.36, s: 0.085, id: 'TGT-04', d: 126, ph: 0.4, gold: false },
+      { x: 0.775, y: 0.30, s: 0.065, id: 'TGT-07', d: 88, ph: 2.1, gold: true },
+      { x: 0.66, y: 0.70, s: 0.105, id: 'TGT-12', d: 214, ph: 4.2, gold: false }
+    ];
+  })();
+
+  function drawTargetBox(ctx, x, y, s, tg, t) {
+    var hw = s * 0.5, hh = s * 0.62;
+    var x0 = x - hw, x1 = x + hw, y0 = y - hh, y1 = y + hh;
+    var base = tg.gold ? 'rgba(245,199,106,' : 'rgba(79,209,255,';
+    var k = Math.min(s * 0.3, 13);
+    ctx.strokeStyle = base + '0.85)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + k); ctx.lineTo(x0, y0); ctx.lineTo(x0 + k, y0);
+    ctx.moveTo(x1 - k, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + k);
+    ctx.moveTo(x1, y1 - k); ctx.lineTo(x1, y1); ctx.lineTo(x1 - k, y1);
+    ctx.moveTo(x0 + k, y1); ctx.lineTo(x0, y1); ctx.lineTo(x0, y1 - k);
+    ctx.stroke();
+    ctx.strokeStyle = base + '0.22)';
+    ctx.beginPath();
+    ctx.moveTo(x, y0 + 3); ctx.lineTo(x, y1 - 3);
+    ctx.moveTo(x0 + 3, y); ctx.lineTo(x1 - 3, y);
+    ctx.stroke();
+    var sy = y0 + (((t * 0.32 + tg.ph) % 1) * (y1 - y0));
+    ctx.strokeStyle = base + '0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, sy); ctx.lineTo(x1, sy); ctx.stroke();
+    ctx.font = '9px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = base + '0.9)';
+    ctx.fillText(tg.id + ' · ' + tg.d + 'M', (x0 + x1) / 2, y0 - 6);
+    ctx.textAlign = 'left';
+  }
+
+  function drawSim(ctx, w, h, ts, shift) {
+    var t = ts * 0.001;
+    var hy = h * 0.575;
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#01040c');
+    g.addColorStop(0.34, '#04121f');
+    g.addColorStop(0.55, '#062435');
+    g.addColorStop(0.576, '#0b3b4f');
+    g.addColorStop(0.7, '#04121c');
+    g.addColorStop(1, '#010408');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    var rg = ctx.createRadialGradient(w * 0.5 + shift, hy, 0, w * 0.5 + shift, hy, Math.max(w, h) * 0.7);
+    rg.addColorStop(0, 'rgba(79,209,255,.24)');
+    rg.addColorStop(0.28, 'rgba(30,120,170,.10)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+
+    var i, s, x, y;
+    for (i = 0; i < simStars.length; i++) {
+      s = simStars[i];
+      x = ((s.x + t * 0.0035 * s.z + 1) % 1) * w + shift * s.z * 0.5;
+      y = s.y * hy * 0.94;
+      var a = 0.18 + 0.5 * Math.abs(Math.sin(t * 1.1 * s.z + s.ph));
+      ctx.fillStyle = 'rgba(196,240,255,' + a.toFixed(2) + ')';
+      ctx.fillRect(x, y, s.r, s.r);
+    }
+
+    ctx.fillStyle = 'rgba(2,9,16,.92)';
+    for (i = 0; i < simCity.length; i++) {
+      var b = simCity[i];
+      var bx = b.x * w + shift * 0.4;
+      var bw = b.w * w, bh = b.h * h;
+      var cg = ctx.createLinearGradient(0, hy - bh, 0, hy);
+      cg.addColorStop(0, 'rgba(10,42,60,.9)');
+      cg.addColorStop(1, 'rgba(2,9,16,.98)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(bx, hy - bh, bw, bh);
+      ctx.strokeStyle = 'rgba(79,209,255,.14)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(bx + 0.5, hy - bh + 0.5, Math.max(1, bw - 1), Math.max(1, bh - 1));
+      var rows = Math.floor(bh / 15);
+      var cols = Math.max(1, Math.floor(bw / 10));
+      ctx.fillStyle = 'rgba(139,233,255,.30)';
+      for (var rr = 0; rr < rows; rr++) {
+        for (var cc = 0; cc < cols; cc++) {
+          if ((rr * 7 + cc * 13 + i * 5) % 9 === 0) {
+            ctx.fillRect(bx + 3 + cc * 10, hy - bh + 6 + rr * 15, 2, 3);
+          }
+        }
+      }
+    }
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, hy, w, h - hy); ctx.clip();
+    ctx.strokeStyle = 'rgba(79,209,255,.14)';
+    ctx.lineWidth = 1;
+    for (i = -16; i <= 16; i++) {
+      x = w * 0.5 + i * (w / 17) + shift;
+      ctx.beginPath(); ctx.moveTo(w * 0.5 + shift, hy); ctx.lineTo(x, h * 1.02); ctx.stroke();
+    }
+    var phase = (t * 0.11) % 1;
+    for (i = 0; i < 20; i++) {
+      var p = (i + phase) / 20;
+      y = hy + Math.pow(p, 2.6) * (h - hy) * 1.02;
+      ctx.globalAlpha = 0.05 + 0.3 * p;
+      ctx.strokeStyle = 'rgba(79,209,255,1)';
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(139,233,255,.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, hy); ctx.lineTo(w, hy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(245,199,106,.16)';
+    ctx.beginPath(); ctx.moveTo(0, hy + 9); ctx.lineTo(w, hy + 9); ctx.stroke();
+
+    for (i = 0; i < simDust.length; i++) {
+      var d = simDust[i];
+      var dy = ((d.y - t * d.sp * 0.02) % 1 + 1) % 1;
+      var ddx = d.x * w + Math.sin(t * 0.4 + d.ph) * 9 + shift * (0.3 + d.sp * 0.4);
+      ctx.globalAlpha = 0.2 + 0.5 * d.a;
+      ctx.fillStyle = 'rgba(160,235,255,1)';
+      ctx.beginPath();
+      ctx.arc(ddx, dy * h, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (i = 0; i < simTargets.length; i++) {
+      var tg = simTargets[i];
+      var tx = (tg.x + Math.sin(t * 0.11 + tg.ph) * 0.007) * w + shift * 0.9;
+      var ty = tg.y * h + Math.cos(t * 0.13 + tg.ph) * h * 0.005;
+      var size = tg.s * Math.min(w, h) * (0.92 + 0.06 * Math.sin(t * 0.9 + tg.ph));
+      drawTargetBox(ctx, tx, ty, size, tg, t);
+    }
+
+    var bandY = ((t * 0.045) % 1) * h;
+    var bg = ctx.createLinearGradient(0, bandY - 60, 0, bandY + 60);
+    bg.addColorStop(0, 'rgba(79,209,255,0)');
+    bg.addColorStop(0.5, 'rgba(79,209,255,.055)');
+    bg.addColorStop(1, 'rgba(79,209,255,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, bandY - 60, w, 120);
+  }
+
+  function drawScene(v, ts) {
+    var ctx = v.ctx;
+    if (!ctx) return;
+    var w = v.w, h = v.h;
+    if (!w || !h) return;
+    ctx.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var shift = v.eye ? v.eye * w * 0.012 : 0;
+    var drawn = false;
+    if (state.source === 'cam') {
+      if (camVideo && camVideo.readyState >= 2 && camVideo.videoWidth) {
+        drawn = drawCover(ctx, camVideo, w, h, state.facing === 'user');
+      }
+    } else if (state.source === 'photo') {
+      if (photoImg && photoImg.complete && photoImg.naturalWidth) {
+        drawn = drawCover(ctx, photoImg, w, h, false);
+      }
+    }
+    if (!drawn) {
+      drawSim(ctx, w, h, ts, shift);
+    } else {
+      ctx.fillStyle = 'rgba(10,48,70,.12)';
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  /* ==========================================================================
+     6. PIXEL ANALYSIS
+     ========================================================================== */
+  var prevGray = null;
+
+  function activeSceneCanvas() {
+    for (var i = 0; i < views.length; i++) {
+      var v = views[i];
+      var visible = v.eye === 0 ? !state.vr : state.vr;
+      if (visible && v.canvas && v.canvas.width > 2 && v.canvas.height > 2) return v.canvas;
+    }
+    return $('#sceneMain');
+  }
+
+  function sampleScene() {
+    if (!anaCtx) return null;
+    var ok = false;
+    try {
+      anaCtx.setTransform(1, 0, 0, 1, 0, 0);
+      anaCtx.clearRect(0, 0, ANA_W, ANA_H);
+      if (state.source === 'cam' && camVideo && camVideo.readyState >= 2 && camVideo.videoWidth) {
+        ok = drawCover(anaCtx, camVideo, ANA_W, ANA_H, state.facing === 'user');
+      } else if (state.source === 'photo' && photoImg && photoImg.complete && photoImg.naturalWidth) {
+        ok = drawCover(anaCtx, photoImg, ANA_W, ANA_H, false);
+      } else {
+        var cv = activeSceneCanvas();
+        if (cv && cv.width > 2) { anaCtx.drawImage(cv, 0, 0, ANA_W, ANA_H); ok = true; }
+      }
+    } catch (e) { ok = false; }
+    if (!ok) return null;
+    var data;
+    try { data = anaCtx.getImageData(0, 0, ANA_W, ANA_H); } catch (e) { return null; }
+    return analyzePixels(data);
+  }
+
+  function analyzePixels(img) {
+    var p = img.data;
+    var n = ANA_W * ANA_H;
+    var sum = 0, sum2 = 0, rs = 0, gs = 0, bs = 0, satSum = 0;
+    var hueSin = 0, hueCos = 0, hueW = 0;
+    var gray = new Uint8Array(n);
+    var i, j, R, G, B, l, mx, mn, d, hdeg, wgt;
+    for (i = 0, j = 0; i < p.length; i += 4, j++) {
+      R = p[i]; G = p[i + 1]; B = p[i + 2];
+      rs += R; gs += G; bs += B;
+      l = 0.2126 * R + 0.7152 * G + 0.0722 * B;
+      gray[j] = l;
+      sum += l; sum2 += l * l;
+      mx = R > G ? (R > B ? R : B) : (G > B ? G : B);
+      mn = R < G ? (R < B ? R : B) : (G < B ? G : B);
+      d = mx - mn;
+      satSum += mx ? d / mx : 0;
+      if (mx > 24 && d > 8) {
+        if (mx === R) hdeg = 60 * (((G - B) / d) % 6);
+        else if (mx === G) hdeg = 60 * ((B - R) / d + 2);
+        else hdeg = 60 * ((R - G) / d + 4);
+        if (hdeg < 0) hdeg += 360;
+        wgt = d / 255;
+        hueSin += Math.sin(hdeg * Math.PI / 180) * wgt;
+        hueCos += Math.cos(hdeg * Math.PI / 180) * wgt;
+        hueW += wgt;
+      }
+    }
+    var luma = sum / n;
+    var variance = Math.max(0, sum2 / n - luma * luma);
+    var contrast = Math.sqrt(variance);
+
+    var edge = 0, cnt = 0, cenSum = 0, cenN = 0;
+    for (var yy = 1; yy < ANA_H - 1; yy += 2) {
+      for (var xx = 1; xx < ANA_W - 1; xx += 2) {
+        var idx = yy * ANA_W + xx;
+        var gx = gray[idx + 1] - gray[idx - 1];
+        var gy = gray[idx + ANA_W] - gray[idx - ANA_W];
+        if (Math.abs(gx) + Math.abs(gy) > 30) edge++;
+        cnt++;
+        if (xx > ANA_W * 0.35 && xx < ANA_W * 0.65 && yy > ANA_H * 0.35 && yy < ANA_H * 0.65) {
+          cenSum += gray[idx]; cenN++;
+        }
+      }
+    }
+    var edgeRatio = cnt ? edge / cnt : 0;
+
+    var motion = 0;
+    if (prevGray) {
+      var diff = 0;
+      for (var k = 0; k < n; k += 3) diff += Math.abs(gray[k] - prevGray[k]);
+      motion = diff / (n / 3);
+    }
+    prevGray = gray;
+
+    var hue = hueW > 0.001 ? ((Math.atan2(hueSin, hueCos) * 180 / Math.PI) + 360) % 360 : -1;
+    var sat = satSum / n;
+    var meanR = rs / n, meanG = gs / n, meanB = bs / n;
+
+    /* ---- naming ---- */
+    var toneName, warm;
+    if (sat < 0.1 || hue < 0) { toneName = '중성 회색'; warm = false; }
+    else if (hue < 16 || hue >= 340) { toneName = '붉은'; warm = true; }
+    else if (hue < 46) { toneName = '주황'; warm = true; }
+    else if (hue < 70) { toneName = '황금'; warm = true; }
+    else if (hue < 160) { toneName = '초록'; warm = false; }
+    else if (hue < 205) { toneName = '청록'; warm = false; }
+    else if (hue < 265) { toneName = '푸른'; warm = false; }
+    else { toneName = '보라'; warm = false; }
+
+    var brightName = luma < 42 ? '어두운' : luma < 100 ? '중간 밝기' : luma < 172 ? '밝은' : '매우 밝은';
+    var contrastName = contrast < 16 ? '낮은 대비' : contrast < 38 ? '보통 대비' : '높은 대비';
+    var edgeName = edgeRatio < 0.05 ? '단순한 화면' : edgeRatio < 0.16 ? '보통 밀도' : '복잡한 윤곽';
+    var motionName = motion < 1.2 ? '정지에 가까움' : motion < 4.5 ? '미세한 움직임' : '활발한 움직임';
+
+    var conf = Math.round(clamp(46 + edgeRatio * 130 + contrast * 0.55 + (luma > 26 ? 10 : 0), 52, 97));
+
+    var notes = [];
+    if (luma < 42) notes.push('어둡습니다 · 밝은 쪽으로 향하면 인식률이 올라갑니다');
+    else if (luma > 176) notes.push('과노출 구간 · 광원을 살짝 비켜 조준하세요');
+    else notes.push('노출 안정 · 중심 대상의 윤곽을 읽기 좋습니다');
+    if (sat < 0.1) notes.push('채도가 낮아 형태 중심으로 장면을 판단했습니다');
+    else notes.push((warm ? '따뜻한' : '차가운') + ' ' + toneName + ' 톤 · ' + (warm ? '목재·피부·백열광' : '금속·유리·형광') + ' 장면에서 흔합니다');
+
+    var srcLabel = state.source === 'cam' ? (state.facing === 'environment' ? '후면 카메라' : '전면 카메라')
+      : state.source === 'photo' ? '업로드 사진' : '시뮬레이션';
+
+    return {
+      luma: luma,
+      contrast: contrast,
+      sat: sat,
+      hue: hue,
+      toneName: toneName,
+      warm: warm,
+      brightName: brightName,
+      contrastName: contrastName,
+      edgeName: edgeName,
+      edgeRatio: edgeRatio,
+      motion: motion,
+      motionName: motionName,
+      conf: conf,
+      notes: notes,
+      srcLabel: srcLabel,
+      centerDelta: cenN ? (cenSum / cenN) - luma : 0,
+      meanR: meanR, meanG: meanG, meanB: meanB,
+      time: new Date()
+    };
+  }
+
+  /* ==========================================================================
+     7. SCAN FLOW
+     ========================================================================== */
+  var now = function () { return performance.now(); };
+  var dwellP = 0;
+  var coolUntil = 0;
+  var lastArcOff = -1;
+  var zTop = 30;
+  var engaged = false;
+  function nextZ() { zTop = zTop >= 50 ? 31 : zTop + 1; return zTop; }
+
+  function setReticleState(text) {
+    var el = $('#reticleState');
+    if (el) el.textContent = text;
+  }
+
+  function setSourceUI() {
+    var badge = $('#tSource');
+    if (badge) {
+      badge.textContent = state.source === 'cam'
+        ? (state.facing === 'environment' ? 'REAR CAM' : 'FRONT CAM')
+        : state.source === 'photo' ? 'PHOTO' : 'SIM';
+      badge.style.color = state.source === 'cam' ? 'var(--ok)' : state.source === 'photo' ? 'var(--gold-2)' : 'var(--cyan-2)';
+    }
+    var cb = $('#camBtn');
+    if (cb) cb.classList.toggle('on', state.source === 'cam');
+    syncDock();
+  }
+
+  function swatchColor(m) {
+    if (!m || m.hue < 0 || m.sat < 0.1) return '#8b98a5';
+    return 'hsl(' + Math.round(m.hue) + ',72%,58%)';
+  }
+
+  function renderScan(m) {
+    var el;
+    el = $('#scSource'); if (el) el.textContent = m.srcLabel;
+    el = $('#scConf'); if (el) el.textContent = '신뢰도 ' + m.conf + '%';
+    el = $('#scTime'); if (el) el.textContent = pad2(m.time.getHours()) + ':' + pad2(m.time.getMinutes()) + ':' + pad2(m.time.getSeconds());
+    el = $('#scTitle'); if (el) el.textContent = m.brightName + ' 장면 · ' + m.toneName + ' 톤';
+
+    var centerNote = m.centerDelta > 4 ? '중심 영역이 주변보다 밝고' : (m.centerDelta < -4 ? '중심 영역이 주변보다 어둡고' : '중심과 주변이 비슷한 밝기이고');
+    var summary = UNAME + ' 님, ' + centerNote + ', 조도 ' + Math.round(m.luma / 255 * 100) + '% · 대비 ' +
+      Math.round(clamp(m.contrast / 1.28, 0, 100)) + '% · 윤곽 밀도 ' + (m.edgeRatio * 100).toFixed(0) +
+      '%로 측정되었습니다. ' + m.motionName + ' 상태이며 ' + m.toneName + ' 계열이 우세합니다.';
+    el = $('#scSummary'); if (el) el.textContent = summary;
+
+    el = $('#scLuma'); if (el) el.textContent = Math.round(m.luma / 255 * 100) + '%';
+    el = $('#scContrast'); if (el) el.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
+    el = $('#scTone'); if (el) el.innerHTML = '<span class="swatch" style="background:' + swatchColor(m) + '"></span>' + m.toneName;
+    el = $('#scEdge'); if (el) el.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
+    el = $('#scMotion'); if (el) el.textContent = m.motion.toFixed(1);
+    el = $('#scSat'); if (el) el.textContent = Math.round(m.sat * 100) + '%';
+
+    var notes = $('#scNotes');
+    if (notes) {
+      notes.innerHTML = '';
+      m.notes.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        notes.appendChild(li);
+      });
+    }
+
+    var tgt = $('#reticleTarget');
+    if (tgt) tgt.textContent = 'TGT-' + pad2((m.conf % 80) + 10) + ' · ' + m.toneName + ' / ' + Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
+    document.body.classList.add('has-target');
+
+    var tl; 
+    tl = $('#tLuma'); if (tl) tl.textContent = Math.round(m.luma / 255 * 100) + '%';
+    tl = $('#tContrast'); if (tl) tl.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
+    tl = $('#tContrastBar'); if (tl) tl.style.width = clamp(m.contrast / 1.28, 0, 100) + '%';
+    tl = $('#tTone'); if (tl) tl.textContent = m.toneName;
+    tl = $('#tEdge'); if (tl) tl.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
+    tl = $('#tConf'); if (tl) tl.textContent = m.conf + '%';
+    tl = $('#tMotion'); if (tl) tl.textContent = m.motion.toFixed(1);
+
+    state.mode = 'SCAN';
+    updateDials();
+  }
+
+  function scan(trigger) {
+    if (state.scanning) return;
+    if (state.torch) { toast('조명을 끄고 스캔해 주세요', 'warn'); return; }
+    state.scanning = true;
+    document.body.classList.add('scanning');
+    SFX.sweep();
+    setReticleState('스캔 중 · 픽셀 분석');
+    log('SCAN · ' + (trigger || 'tap').toUpperCase());
+    setTimeout(function () {
+      var m = sampleScene();
+      state.scanning = false;
+      document.body.classList.remove('scanning');
+      if (!m) {
+        setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+        SFX.err();
+        toast('화면을 읽지 못했습니다 · 카메라나 사진을 확인해 주세요', 'warn');
+        coolUntil = now() + 1600;
+        return;
+      }
+      state.scan = m;
+      renderScan(m);
+      if (trigger !== 'gaze' || !isMobile()) openPanel('scan');
+      SFX.lock();
+      coolUntil = now() + 2600;
+      dwellP = 0;
+      setReticleState('스캔 완료 · ' + m.toneName + ' / ' + m.conf + '%');
+      window.setTimeout(function () {
+        setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+      }, 1800);
+      toast('스캔 완료 · ' + m.brightName + ' ' + m.toneName + ' 톤');
+    }, 640);
+  }
+
+  function readScan() {
+    if (!state.scan) { toast('먼저 스캔해 주세요'); return; }
+    var m = state.scan;
+    var text = m.brightName + ' 장면, ' + m.toneName + ' 톤. 조도 ' + Math.round(m.luma / 255 * 100) + '퍼센트, 대비 ' +
+      Math.round(clamp(m.contrast / 1.28, 0, 100)) + '퍼센트, 윤곽 밀도 ' + (m.edgeRatio * 100).toFixed(0) + '퍼센트. ' +
+      m.motionName + ' 상태입니다. ' + m.notes[0];
+    if (!say(text)) toast(state.muted ? '음소거 상태입니다' : '이 브라우저는 음성 읽기를 지원하지 않습니다', 'warn');
+    else toast('음성으로 읽는 중…');
+  }
+
+  /* ==========================================================================
+     8. DWELL + TELEMETRY LOOP
+     ========================================================================== */
+  var lastSample = 0;
+
+  function tickDwell(dt) {
+    if (state.autoGaze && engaged && !state.scanning && !state.torch && now() > coolUntil) {
+      dwellP += dt / state.dwellMs;
+      if (dwellP >= 1) { dwellP = 0; scan('gaze'); }
+    } else if (!state.autoGaze) {
+      dwellP = 0;
+    }
+    var p = state.scanning ? 1 : clamp(dwellP, 0, 1);
+    var off = (100 - p * 100).toFixed(1);
+    if (off !== lastArcOff) {
+      lastArcOff = off;
+      var arcs = $$('.r-dwell');
+      for (var i = 0; i < arcs.length; i++) arcs[i].style.strokeDashoffset = off;
+    }
+    var gb = $('#tGazeBar');
+    if (gb) gb.style.width = (p * 100).toFixed(0) + '%';
+  }
+
+  function tickTelemetry(ts) {
+    if (ts - lastSample < 340) return;
+    lastSample = ts;
+    if (state.torch) return;
+    var m = sampleScene();
+    if (!m) return;
+    state.live = m;
+    var q;
+    q = $('#tLuma'); if (q) q.textContent = Math.round(m.luma / 255 * 100) + '%';
+    q = $('#tContrast'); if (q) q.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
+    q = $('#tContrastBar'); if (q) q.style.width = clamp(m.contrast / 1.28, 0, 100) + '%';
+    q = $('#tTone'); if (q) q.textContent = m.toneName;
+    q = $('#tMotion'); if (q) q.textContent = m.motion.toFixed(1);
+    q = $('#tEdge'); if (q) q.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
+    q = $('#tConf'); if (q) q.textContent = m.conf + '%';
+  }
+
+  /* ==========================================================================
+     9. PANELS
+     ========================================================================== */
+  var PANELS = { telemetry: '#telemetry', holo: '#holoPanel', radar: '#radarPanel', scan: '#scanPanel', help: '#helpPanel' };
+  function isMobile() { return window.matchMedia('(max-width: 820px), (max-height: 560px)').matches; }
+  function panelEl(name) { return PANELS[name] ? $(PANELS[name]) : null; }
+
+  function openPanel(name) {
+    var el = panelEl(name);
+    if (!el) return;
+    if (isMobile() && (name === 'holo' || name === 'radar' || name === 'scan')) {
+      ['holo', 'radar', 'scan'].forEach(function (n) { if (n !== name) closePanel(n); });
+    }
+    el.classList.add('open');
+    el.style.zIndex = String(name === 'help' ? 60 : nextZ());
+    if (name === 'help') { var sc = $('#scrim'); if (sc) sc.classList.add('open'); }
+    if (name === 'holo') resizeHolo(true);
+    if (name === 'radar') resizeRadar(true);
+    syncDock();
+    placeToasts();
+    syncSheets();
+    SFX.tick();
+  }
+  function closePanel(name) {
+    var el = panelEl(name);
+    if (!el) return;
+    el.classList.remove('open');
+    if (name === 'help') { var sc = $('#scrim'); if (sc) sc.classList.remove('open'); }
+    syncDock();
+    placeToasts();
+    syncSheets();
+  }
+
+  function syncSheets() {
+    var any = false;
+    ['scan', 'holo', 'radar', 'help'].forEach(function (n) {
+      var el = panelEl(n);
+      if (el && el.classList.contains('open')) any = true;
+    });
+    document.body.classList.toggle('sheet-open', any && isMobile());
+  }
+  function togglePanel(name) {
+    var el = panelEl(name);
+    if (!el) return;
+    if (el.classList.contains('open')) closePanel(name);
+    else openPanel(name);
+  }
+  function closeAllPanels() {
+    ['holo', 'radar', 'scan', 'help'].forEach(closePanel);
+  }
+
+  function syncDock() {
+    var triples = [['#holoBtn', 'holo'], ['#radarBtn', 'radar'], ['#telemBtn', 'telemetry']];
+    triples.forEach(function (t) {
+      var b = $(t[0]), el = panelEl(t[1]);
+      if (b && el) b.classList.toggle('on', el.classList.contains('open'));
+    });
+    var b;
+    b = $('#vrBtn'); if (b) b.classList.toggle('on', state.vr);
+    b = $('#gazeBtn'); if (b) b.classList.toggle('on', state.autoGaze);
+    b = $('#gridBtn'); if (b) b.classList.toggle('on', state.grid);
+    b = $('#torchBtn'); if (b) b.classList.toggle('on', state.torch);
+    b = $('#camBtn'); if (b) b.classList.toggle('on', state.source === 'cam');
+    var d = $('#dwellBtn');
+    if (d) {
+      d.classList.toggle('on', state.dwellMs !== 1100);
+      var s = d.querySelector('span');
+      if (s) s.textContent = (state.dwellMs / 1000).toFixed(1) + 's';
+    }
+    var g = $('#tGaze');
+    if (g) g.textContent = (state.dwellMs / 1000).toFixed(1) + 's ' + (state.autoGaze ? 'AUTO' : '수동');
+    syncMute();
+  }
+
+  function syncMute() {
+    var b = $('#muteBtn');
+    if (!b) return;
+    b.classList.toggle('on', state.muted);
+    var u = b.querySelector('use');
+    if (u) u.setAttribute('href', state.muted ? '#i-mute' : '#i-sound');
+    var lbl = b.querySelector('span');
+    if (lbl) lbl.textContent = state.muted ? '무음' : '소리';
+  }
+
+  function syncVoiceUI() {
+    var b = $('#voiceBtn');
+    if (b) b.classList.toggle('listening', !!state.listening);
+    var v = $('#tVoice');
+    if (v) {
+      v.textContent = state.listening ? '듣는 중' : (voiceSupported ? 'IDLE' : '미지원');
+      v.style.color = state.listening ? 'var(--gold-2)' : (voiceSupported ? 'var(--ok)' : 'var(--faint)');
+    }
+    var hint = $('#cmdHint');
+    if (hint) hint.textContent = state.listening ? '듣는 중' : '자비스';
+  }
+
+  /* ---- dragging ---- */
+  function initDrag() {
+    $$('.panel .p-head').forEach(function (head) {
+      head.addEventListener('pointerdown', function (e) {
+        if (isMobile() || e.target.closest('button')) return;
+        var panel = head.closest('.panel');
+        if (!panel || !panel.classList.contains('open') || panel.id === 'helpPanel') return;
+        var r = panel.getBoundingClientRect();
+        var offX = e.clientX - r.left;
+        var offY = e.clientY - r.top;
+        panel.style.left = r.left + 'px';
+        panel.style.top = r.top + 'px';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        panel.style.zIndex = String(nextZ());
+        try { head.setPointerCapture(e.pointerId); } catch (err) {}
+        function move(ev) {
+          var x = clamp(ev.clientX - offX, 4, Math.max(4, window.innerWidth - r.width - 4));
+          var y = clamp(ev.clientY - offY, 4, Math.max(4, window.innerHeight - Math.min(r.height, window.innerHeight) - 4));
+          panel.style.left = x + 'px';
+          panel.style.top = y + 'px';
+        }
+        function up(ev) {
+          try { head.releasePointerCapture(ev.pointerId); } catch (err) {}
+          head.removeEventListener('pointermove', move);
+          head.removeEventListener('pointerup', up);
+          head.removeEventListener('pointercancel', up);
+          var rr = panel.getBoundingClientRect();
+          store.set('pos.' + panel.id, { x: Math.round(rr.left), y: Math.round(rr.top) });
+        }
+        head.addEventListener('pointermove', move);
+        head.addEventListener('pointerup', up);
+        head.addEventListener('pointercancel', up);
+        e.preventDefault();
+      });
+    });
+    $$('.panel').forEach(function (p) {
+      if (p.id === 'helpPanel') return;
+      var pos = store.get('pos.' + p.id);
+      if (pos && !isMobile() && typeof pos.x === 'number') {
+        p.style.left = pos.x + 'px';
+        p.style.top = pos.y + 'px';
+        p.style.right = 'auto';
+        p.style.bottom = 'auto';
+      }
+    });
+  }
+
+  /* ==========================================================================
+     10. 3D HOLOGRAM
+     ========================================================================== */
+  var holo = {
+    canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
+    rx: -0.26, ry: 0.55, zoom: 1, spin: true,
+    pointers: {}, drag: false, lastX: 0, lastY: 0, pinch: 0
+  };
+
+  function geoHelmet() {
+    var v = [], e = [];
+    var RINGS = 9, SEG = 18, sx = 0.78, sy = 1.0, sz = 0.9;
+    function push(x, y, z) { v.push([x, y, z]); return v.length - 1; }
+    for (var i = 0; i <= RINGS; i++) {
+      var lat = -Math.PI / 2 + Math.PI * (i / RINGS);
+      for (var j = 0; j < SEG; j++) {
+        var lon = (j / SEG) * Math.PI * 2;
+        var taper = 1 - Math.max(0, -Math.sin(lat)) * 0.22;
+        var back = Math.sin(lon) < 0 ? 0.86 : 1;
+        push(Math.cos(lat) * Math.cos(lon) * sx * taper,
+             Math.sin(lat) * sy * (Math.sin(lat) > 0.72 ? 0.94 : 1),
+             Math.cos(lat) * Math.sin(lon) * sz * back);
+      }
+    }
+    function idx(i, j) { return i * SEG + (j % SEG); }
+    for (i = 0; i < RINGS; i++) {
+      for (j = 0; j < SEG; j++) {
+        e.push([idx(i, j), idx(i, j + 1), 'thin']);
+        if (i < RINGS - 1) e.push([idx(i, j), idx(i + 1, j), 'thin']);
+      }
+    }
+    var a1 = push(0, 0.62, 0.70), a2 = push(0, -0.40, 0.74);
+    e.push([a1, a2, 'gold']);
+    var face = [
+      [0, 0.60, 0.70], [-0.30, 0.52, 0.66], [-0.52, 0.26, 0.62],
+      [-0.50, -0.10, 0.64], [-0.30, -0.44, 0.62], [0, -0.66, 0.56],
+      [0.30, -0.44, 0.62], [0.50, -0.10, 0.64], [0.52, 0.26, 0.62],
+      [0.30, 0.52, 0.66], [0, 0.60, 0.70]
+    ];
+    var prevF = -1;
+    for (var fi = 0; fi < face.length; fi++) {
+      var pi = push(face[fi][0], face[fi][1], face[fi][2]);
+      if (prevF >= 0) e.push([prevF, pi, 'gold']);
+      prevF = pi;
+    }
+    var l1 = push(-0.46, 0.16, 0.64), l2 = push(-0.10, 0.20, 0.82);
+    var r1 = push(0.46, 0.16, 0.64), r2 = push(0.10, 0.20, 0.82);
+    e.push([l1, l2, 'gold']); e.push([r1, r2, 'gold']);
+    var jl = push(-0.34, -0.50, 0.60), jc = push(0, -0.72, 0.54), jr = push(0.34, -0.50, 0.60);
+    e.push([jl, jc, 'gold']); e.push([jc, jr, 'gold']);
+    var c1 = push(0, 0.99, 0.04), c2 = push(0, 0.62, 0.70);
+    e.push([c1, c2, 'thin']);
+    return { v: v, e: e, name: 'HELMET' };
+  }
+
+  function geoReactor() {
+    var v = [], e = [];
+    function push(x, y, z) { v.push([x, y, z]); return v.length - 1; }
+    function ring(r, seg, z, kind) {
+      var start = v.length;
+      for (var i = 0; i < seg; i++) {
+        var a = (i / seg) * Math.PI * 2;
+        push(Math.cos(a) * r, Math.sin(a) * r, z + Math.sin(a * 3) * 0.012);
+      }
+      for (i = 0; i < seg; i++) e.push([start + i, start + (i + 1) % seg, kind]);
+      return start;
+    }
+    ring(1.0, 40, 0, 'thin');
+    ring(0.68, 30, 0.05, 'thin');
+    ring(0.32, 18, 0.10, 'gold');
+    ring(0.10, 12, 0.13, 'gold');
+    for (var k = 0; k < 12; k++) {
+      var a = (k / 12) * Math.PI * 2;
+      var p1 = push(Math.cos(a) * 1.0, Math.sin(a) * 1.0, 0);
+      var p2 = push(Math.cos(a) * 0.68, Math.sin(a) * 0.68, 0.05);
+      e.push([p1, p2, 'thin']);
+    }
+    var t0 = push(0, 0.62, 0.12), t1 = push(-0.54, -0.31, 0.12), t2 = push(0.54, -0.31, 0.12);
+    e.push([t0, t1, 'gold']); e.push([t1, t2, 'gold']); e.push([t2, t0, 'gold']);
+    return { v: v, e: e, name: 'ARC REACTOR' };
+  }
+
+  function geoCube() {
+    var v = [], e = [];
+    function push(x, y, z) { v.push([x, y, z]); return v.length - 1; }
+    function cube(scale, kind) {
+      var base = v.length;
+      var c = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
+      for (var i = 0; i < 8; i++) push(c[i][0] * scale, c[i][1] * scale, c[i][2] * scale);
+      var ed = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+      for (i = 0; i < ed.length; i++) e.push([base + ed[i][0], base + ed[i][1], kind]);
+      return base;
+    }
+    var outer = cube(0.92, 'thin');
+    var inner = cube(0.44, 'gold');
+    for (var k = 0; k < 8; k++) e.push([outer + k, inner + k, 'thin']);
+    e.push([outer + 0, outer + 6, 'gold']);
+    e.push([outer + 1, outer + 7, 'gold']);
+    return { v: v, e: e, name: 'TACTICAL CUBE' };
+  }
+
+  var geoCache = {};
+  function getGeo(model) {
+    if (!geoCache[model]) {
+      geoCache[model] = model === 'reactor' ? geoReactor() : model === 'cube' ? geoCube() : geoHelmet();
+    }
+    return geoCache[model];
+  }
+
+  function project3(p, cx, cy, scale, rx, ry) {
+    var x0 = p[0], y0 = p[1], z0 = p[2];
+    var cyy = Math.cos(ry), syy = Math.sin(ry);
+    var x1 = x0 * cyy - z0 * syy;
+    var z1 = x0 * syy + z0 * cyy;
+    var cxx = Math.cos(rx), sxx = Math.sin(rx);
+    var y1 = y0 * cxx - z1 * sxx;
+    var z2 = y0 * sxx + z1 * cxx;
+    var fov = 3.4;
+    var k = fov / (fov + z2 * 0.9);
+    return [cx + x1 * scale * k, cy + y1 * scale * k, z2];
+  }
+
+  function resizeHolo(force) {
+    if (!holo.canvas) {
+      holo.canvas = $('#holoCanvas');
+      if (!holo.canvas) return;
+      holo.ctx = holo.canvas.getContext('2d');
+      initHoloPointer();
+    }
+    var r = holo.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (force || holo.canvas.width !== W || holo.canvas.height !== H) {
+      holo.canvas.width = W;
+      holo.canvas.height = H;
+    }
+    holo.w = r.width; holo.h = r.height; holo.dpr = dpr;
+  }
+
+  function drawHolo(ts) {
+    if (!holo.ctx || !holo.w) return;
+    var ctx = holo.ctx;
+    var w = holo.w, h = holo.h;
+    ctx.setTransform(holo.dpr, 0, 0, holo.dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h * 0.54;
+
+    ctx.strokeStyle = 'rgba(79,209,255,.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + h * 0.30, w * 0.30, h * 0.07, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + h * 0.30, w * 0.19, h * 0.045, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (holo.spin) holo.ry += 0.0062;
+    var geo = getGeo(holo.model);
+    var scale = Math.min(w, h) * 0.33 * holo.zoom;
+    var pts = [];
+    for (var i = 0; i < geo.v.length; i++) pts.push(project3(geo.v[i], cx, cy, scale, holo.rx, holo.ry));
+    var edges = geo.e.slice().sort(function (a, b) {
+      return (pts[b[0]][2] + pts[b[1]][2]) - (pts[a[0]][2] + pts[a[1]][2]);
+    });
+    for (i = 0; i < edges.length; i++) {
+      var ed = edges[i];
+      var p1 = pts[ed[0]], p2 = pts[ed[1]];
+      if (!p1 || !p2) continue;
+      var gold = ed[2] === 'gold';
+      var depth = (p1[2] + p2[2]) / 2;
+      var a = clamp(0.72 - depth * 0.15, 0.16, 0.95);
+      ctx.strokeStyle = gold ? 'rgba(245,199,106,' + a.toFixed(2) + ')' : 'rgba(79,209,255,' + (a * 0.86).toFixed(2) + ')';
+      ctx.lineWidth = gold ? 1.7 : 0.85;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(245,199,106,.75)';
+    for (i = 0; i < pts.length; i += 7) {
+      ctx.fillRect(pts[i][0] - 0.8, pts[i][1] - 0.8, 1.6, 1.6);
+    }
+    ctx.font = '8px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(139,233,255,.6)';
+    ctx.fillText('MESH ' + geo.name + ' · ' + geo.v.length + ' VERT', 6, 11);
+    ctx.fillStyle = 'rgba(245,199,106,.6)';
+    ctx.textAlign = 'right';
+    ctx.fillText('ROT ' + (holo.ry * 57.3 % 360).toFixed(0) + '°', w - 6, 11);
+  }
+
+  function initHoloPointer() {
+    var c = holo.canvas;
+    if (!c) return;
+    c.addEventListener('pointerdown', function (e) {
+      holo.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(holo.pointers);
+      if (ids.length === 1) {
+        holo.drag = true;
+        holo.lastX = e.clientX;
+        holo.lastY = e.clientY;
+        holo.spin = false;
+        setHoloSpinUI();
+      } else if (ids.length === 2) {
+        var a = holo.pointers[ids[0]], b = holo.pointers[ids[1]];
+        holo.pinch = Math.hypot(a.x - b.x, a.y - b.y);
+      }
+      try { c.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+    });
+    c.addEventListener('pointermove', function (e) {
+      if (!holo.pointers[e.pointerId]) return;
+      holo.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(holo.pointers);
+      if (ids.length >= 2) {
+        var a = holo.pointers[ids[0]], b = holo.pointers[ids[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (holo.pinch > 0) {
+          holo.zoom = clamp(holo.zoom * (d / holo.pinch), 0.55, 2.4);
+          var z = $('#holoZoom'); if (z) z.textContent = holo.zoom.toFixed(2) + 'x';
+        }
+        holo.pinch = d;
+      } else if (holo.drag) {
+        var dx = e.clientX - holo.lastX;
+        var dy = e.clientY - holo.lastY;
+        holo.lastX = e.clientX;
+        holo.lastY = e.clientY;
+        holo.ry += dx * 0.011;
+        holo.rx = clamp(holo.rx + dy * 0.009, -1.3, 1.3);
+      }
+      e.preventDefault();
+    });
+    function release(e) {
+      delete holo.pointers[e.pointerId];
+      if (!Object.keys(holo.pointers).length) { holo.drag = false; holo.pinch = 0; }
+    }
+    c.addEventListener('pointerup', release);
+    c.addEventListener('pointercancel', release);
+    c.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      holo.zoom = clamp(holo.zoom * (e.deltaY < 0 ? 1.1 : 0.9), 0.55, 2.4);
+      var z = $('#holoZoom'); if (z) z.textContent = holo.zoom.toFixed(2) + 'x';
+    }, { passive: false });
+  }
+
+  function setHoloModel(model) {
+    if (model !== 'helmet' && model !== 'reactor' && model !== 'cube') return;
+    state.holoModel = model;
+    holo.model = model;
+    store.set('holoModel', model);
+    var geo = getGeo(model);
+    var t = $('#holoTitle');
+    if (t) t.textContent = 'HOLOGRAM · ' + geo.name;
+    $$('[data-act="holo-model"]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-model') === model);
+    });
+    holo.rx = -0.26; holo.ry = 0.55; holo.zoom = 1;
+    var z = $('#holoZoom'); if (z) z.textContent = '1.00x';
+    SFX.tick();
+    log('HOLO ' + geo.name);
+  }
+
+  function setHoloSpin(v) {
+    holo.spin = !!v;
+    setHoloSpinUI();
+    SFX.tick();
+  }
+  function setHoloSpinUI() {
+    var b = $('#holoSpinBtn');
+    if (b) b.classList.toggle('on', holo.spin);
+  }
+  function resetHoloView() {
+    holo.rx = -0.26; holo.ry = 0.55; holo.zoom = 1; holo.spin = true;
+    var z = $('#holoZoom'); if (z) z.textContent = '1.00x';
+    setHoloSpinUI();
+    SFX.tick();
+  }
+
+  /* ==========================================================================
+     11. RADAR / WAYPOINT
+     ========================================================================== */
+  var radar = {
+    canvas: null, ctx: null, w: 0, h: 0, dpr: 1,
+    wp: null, range: 450, speed: 1.35,
+    contacts: [
+      { a: 0.6, r: 0.42, sp: 0.10, id: 'C1' },
+      { a: 2.1, r: 0.68, sp: -0.07, id: 'C2' },
+      { a: 3.4, r: 0.30, sp: 0.05, id: 'C3' },
+      { a: 4.6, r: 0.80, sp: 0.09, id: 'C4' }
+    ]
+  };
+
+  function resizeRadar(force) {
+    if (!radar.canvas) {
+      radar.canvas = $('#radarCanvas');
+      if (!radar.canvas) return;
+      radar.ctx = radar.canvas.getContext('2d');
+      initRadarPointer();
+    }
+    var r = radar.canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (force || radar.canvas.width !== W || radar.canvas.height !== H) {
+      radar.canvas.width = W;
+      radar.canvas.height = H;
+    }
+    radar.w = r.width; radar.h = r.height; radar.dpr = dpr;
+  }
+
+  function cardinal(deg) {
+    var names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return names[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+  }
+  function fmtEta(dist) {
+    var sec = dist / radar.speed;
+    if (sec < 60) return Math.round(sec) + '초';
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    if (m < 60) return m + '분' + (s ? ' ' + s + '초' : '');
+    return Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+  }
+  function fmtDist(d) {
+    if (d >= 1000) return (d / 1000).toFixed(2) + 'km';
+    return Math.round(d) + 'm';
+  }
+
+  function updateRadarMetrics() {
+    var d = $('#rdDist'), b = $('#rdBrg'), e = $('#rdEta'), s = $('#rdState');
+    if (!radar.wp) {
+      if (d) d.textContent = '--';
+      if (b) b.textContent = '--';
+      if (e) e.textContent = '--';
+      if (s) s.textContent = '목적지 없음';
+      return;
+    }
+    if (d) d.textContent = fmtDist(radar.wp.dist);
+    if (b) b.textContent = Math.round(radar.wp.bearing) + '° ' + cardinal(radar.wp.bearing);
+    if (e) e.textContent = fmtEta(radar.wp.dist);
+    if (s) s.textContent = radar.wp.label ? radar.wp.label : '목적지 지정됨';
+  }
+
+  function setWaypoint(bearing, dist, label) {
+    radar.wp = { bearing: ((bearing % 360) + 360) % 360, dist: clamp(dist, 5, radar.range), label: label || '' };
+    updateRadarMetrics();
+    SFX.lock();
+    log('WAYPOINT ' + Math.round(radar.wp.bearing) + '° / ' + Math.round(radar.wp.dist) + 'm');
+    toast('목적지 · ' + fmtDist(radar.wp.dist) + ' / ' + Math.round(radar.wp.bearing) + '° ' + cardinal(radar.wp.bearing));
+  }
+  function clearWaypoint() {
+    radar.wp = null;
+    updateRadarMetrics();
+    SFX.tick();
+    toast('경로를 지웠습니다');
+  }
+
+  function initRadarPointer() {
+    var c = radar.canvas;
+    if (!c) return;
+    c.addEventListener('pointerdown', function (e) {
+      var r = c.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      var cx = r.width / 2, cy = r.height / 2;
+      var dx = x - cx, dy = y - cy;
+      var R = Math.min(r.width, r.height) * 0.44;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < R * 0.08) return;
+      var norm = clamp(len / R, 0, 1);
+      var bearing = ((Math.atan2(dx, -dy) * 180 / Math.PI) + 360) % 360;
+      setWaypoint(bearing, norm * radar.range);
+      e.preventDefault();
+    });
+  }
+
+  function drawRadar(ts) {
+    if (!radar.ctx || !radar.w) return;
+    var ctx = radar.ctx;
+    var w = radar.w, h = radar.h;
+    ctx.setTransform(radar.dpr, 0, 0, radar.dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) * 0.38;
+
+    var bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.2);
+    bg.addColorStop(0, 'rgba(14,62,88,.55)');
+    bg.addColorStop(0.72, 'rgba(4,20,32,.35)');
+    bg.addColorStop(1, 'rgba(2,8,16,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = 'rgba(79,209,255,.28)';
+    ctx.lineWidth = 1;
+    [0.33, 0.66, 1].forEach(function (k) {
+      ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.strokeStyle = 'rgba(79,209,255,.14)';
+    ctx.beginPath();
+    ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R);
+    ctx.stroke();
+
+    for (var i = 0; i < 24; i++) {
+      var a = (i / 24) * Math.PI * 2;
+      var r1 = R * (i % 6 === 0 ? 0.87 : 0.93);
+      var r2 = R * 0.99;
+      ctx.strokeStyle = i % 6 === 0 ? 'rgba(139,233,255,.6)' : 'rgba(79,209,255,.22)';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.stroke();
+    }
+
+    ctx.font = '8px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = 'rgba(139,233,255,.7)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', cx, cy - R - 7);
+    ctx.fillText('S', cx, cy + R + 7);
+    ctx.fillText('E', cx + R + 7, cy);
+    ctx.fillText('W', cx - R - 7, cy);
+    ctx.textBaseline = 'alphabetic';
+
+    var ang = (ts * 0.0009) % (Math.PI * 2);
+    if (ctx.createConicGradient) {
+      var cg = ctx.createConicGradient(ang, cx, cy);
+      cg.addColorStop(0, 'rgba(79,209,255,0)');
+      cg.addColorStop(0.11, 'rgba(79,209,255,.30)');
+      cg.addColorStop(0.12, 'rgba(79,209,255,0)');
+      cg.addColorStop(1, 'rgba(79,209,255,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(139,233,255,.8)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+    ctx.stroke();
+
+    for (i = 0; i < radar.contacts.length; i++) {
+      var ct = radar.contacts[i];
+      var ca = ct.a + ts * 0.00004 * ct.sp * 60;
+      var px = cx + Math.cos(ca) * R * ct.r;
+      var py = cy + Math.sin(ca) * R * ct.r;
+      ctx.fillStyle = 'rgba(94,234,212,.85)';
+      ctx.beginPath(); ctx.arc(px, py, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(94,234,212,.35)';
+      ctx.beginPath(); ctx.arc(px, py, 4.5 + Math.sin(ts * 0.004 + i) * 1.4, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.fillStyle = 'rgba(139,233,255,.9)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(139,233,255,.45)';
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.stroke();
+
+    if (radar.wp) {
+      var ba = (radar.wp.bearing - 90) * Math.PI / 180;
+      var rr = (radar.wp.dist / radar.range) * R;
+      var wx = cx + Math.cos(ba) * rr;
+      var wy = cy + Math.sin(ba) * rr;
+
+      ctx.strokeStyle = 'rgba(245,199,106,.55)';
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(wx, wy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = 'rgba(245,199,106,.95)';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(-4, -4, 8, 8);
+      ctx.fillStyle = 'rgba(245,199,106,.2)';
+      ctx.fillRect(-4, -4, 8, 8);
+      ctx.restore();
+
+      ctx.font = '8px ui-monospace, Menlo, monospace';
+      ctx.fillStyle = 'rgba(245,199,106,.9)';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtDist(radar.wp.dist), wx, wy - 9);
+    }
+
+    ctx.font = '7px ui-monospace, Menlo, monospace';
+    ctx.fillStyle = 'rgba(139,233,255,.4)';
+    ctx.textAlign = 'left';
+    ctx.fillText('SCALE 1 RING = ' + Math.round(radar.range / 3) + 'M', 6, h - 5);
+    ctx.textAlign = 'right';
+    ctx.fillText('1.35 M/S', w - 6, h - 5);
+  }
+
+  /* ==========================================================================
+     12. CAMERA / PHOTO
+     ========================================================================== */
+  var camVideoEl = $('#cam');
+  var photoImgEl = $('#photo');
+  var lastCamError = null;
+
+  function stopCam() {
+    if (camStream && camStream.getTracks) {
+      camStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+    }
+    camStream = null;
+    if (camVideoEl) { try { camVideoEl.srcObject = null; } catch (e) {} }
+  }
+
+  function showBanner(title, text) {
+    var b = $('#banner');
+    if (!b) return;
+    var t = $('#bannerTitle'), p = $('#bannerText');
+    if (t) t.textContent = title;
+    if (p) p.textContent = text;
+    b.classList.add('open');
+  }
+  function hideBanner() {
+    var b = $('#banner');
+    if (b) b.classList.remove('open');
+  }
+
+  function failCam(err) {
+    var name = (err && err.name) ? err.name : '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      showBanner('카메라 권한이 거부되었습니다', '주소창의 카메라 권한을 허용한 뒤 [다시 시도]를 누르거나, 사진을 불러와 스캔하세요.');
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      showBanner('연결된 카메라가 없습니다', '시뮬레이션 화면으로 계속합니다. 사진을 불러오면 실제 이미지로 스캔합니다.');
+    } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+      showBanner('카메라가 다른 앱에서 사용 중입니다', '다른 카메라 앱을 닫고 [다시 시도]를 눌러 주세요.');
+    } else {
+      showBanner('카메라를 열 수 없습니다', '시뮬레이션 화면으로 계속합니다. 사진을 불러오면 실제 이미지로 스캔합니다.');
+    }
+    if (state.source === 'cam') state.source = 'sim';
+    setSourceUI();
+    SFX.err();
+    toast('카메라 연결 실패 · 시뮬레이션 모드', 'warn');
+  }
+
+  function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (state.source === 'cam') state.source = 'sim';
+      setSourceUI();
+      showBanner('실시간 카메라를 열 수 없는 환경입니다', 'HTTPS 또는 localhost에서 열면 후면 카메라가 연결됩니다. 지금은 시뮬레이션으로 계속하고, 사진을 불러오면 실제 이미지로 스캔합니다.');
+      SFX.err();
+      toast('카메라 미지원 환경 · 시뮬레이션 유지', 'warn');
+      return;
+    }
+    SFX.click();
+    stopCam();
+    var tries = [
+      { video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+      { video: { facingMode: { ideal: state.facing === 'user' ? 'environment' : 'user' } }, audio: false },
+      { video: true, audio: false }
+    ];
+    var idx = 0;
+    var settled = false;
+    function attempt() {
+      if (settled) return;
+      if (idx >= tries.length) { settled = true; failCam(lastCamError); return; }
+      var c = tries[idx++];
+      navigator.mediaDevices.getUserMedia(c).then(function (stream) {
+        if (settled) { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); return; }
+        settled = true;
+        camStream = stream;
+        if (camVideoEl) {
+          camVideoEl.srcObject = stream;
+          var p = camVideoEl.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        state.source = 'cam';
+        state.camReady = true;
+        setSourceUI();
+        hideBanner();
+        SFX.chime();
+        toast(state.facing === 'user' ? '전면 카메라 연결됨' : '후면 카메라 연결됨');
+        log('CAM ' + (state.facing === 'user' ? 'FRONT' : 'REAR') + ' ONLINE');
+      }).catch(function (err) {
+        lastCamError = err;
+        attempt();
+      });
+    }
+    attempt();
+  }
+
+  function toggleCam() {
+    if (state.source === 'cam') {
+      state.facing = state.facing === 'environment' ? 'user' : 'environment';
+      toast((state.facing === 'user' ? '전면' : '후면') + ' 카메라로 전환');
+    }
+    startCam();
+  }
+
+  var fileIn = $('#fileIn');
+  if (fileIn) {
+    fileIn.addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (photoUrl) { try { URL.revokeObjectURL(photoUrl); } catch (err) {} }
+      photoUrl = URL.createObjectURL(f);
+      photoImgEl.onload = function () {
+        state.source = 'photo';
+        state.photoReady = true;
+        stopCam();
+        setSourceUI();
+        hideBanner();
+        SFX.chime();
+        toast('사진 로드 완료 · 스캔합니다');
+        log('PHOTO ' + (f.name || '').slice(0, 18));
+        window.setTimeout(function () { scan('photo'); }, 200);
+      };
+      photoImgEl.onerror = function () {
+        toast('이미지를 열 수 없습니다', 'bad');
+        SFX.err();
+      };
+      photoImgEl.src = photoUrl;
+      e.target.value = '';
+    });
+  }
+
+  /* ==========================================================================
+     13. MODE SETTERS
+     ========================================================================== */
+  function setMute(v) {
+    state.muted = !!v;
+    SFX.setMuted(state.muted);
+    if (state.muted && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    store.set('muted', state.muted);
+    syncMute();
+    toast(state.muted ? '소리 음소거' : '소리 켜짐');
+  }
+
+  function setGrid(v) {
+    state.grid = !!v;
+    document.body.classList.toggle('grid', state.grid);
+    store.set('grid', state.grid);
+    syncDock();
+    SFX.tick();
+    toast(state.grid ? '격자 오버레이 ON' : '격자 오버레이 OFF');
+  }
+
+  function setAutoGaze(v) {
+    state.autoGaze = !!v;
+    store.set('autoGaze', state.autoGaze);
+    dwellP = 0;
+    syncDock();
+    SFX.tick();
+    setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+    toast(state.autoGaze ? '자동 응시 스캔 ON' : '자동 응시 스캔 OFF · 탭으로 스캔');
+  }
+
+  function cycleDwell() {
+    var seq = [1100, 1800, 2500];
+    var i = seq.indexOf(state.dwellMs);
+    state.dwellMs = seq[(i + 1) % seq.length];
+    store.set('dwellMs', state.dwellMs);
+    dwellP = 0;
+    syncDock();
+    SFX.tick();
+    setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+    toast('응시 시간 ' + (state.dwellMs / 1000).toFixed(1) + '초');
+  }
+
+  function setTorch(v) {
+    state.torch = !!v;
+    var t = $('#torch');
+    if (t) t.classList.toggle('open', state.torch);
+    if (state.torch) {
+      document.body.classList.remove('scanning');
+      dwellP = 0;
+    }
+    syncDock();
+    SFX.click();
+    if (state.torch) toast('화면 조명 켜짐 · 아무 곳이나 눌러 복귀');
+  }
+
+  function setVR(on) {
+    state.vr = !!on;
+    document.body.classList.toggle('vr', state.vr);
+    closeAllPanels();
+    hideBanner();
+    if (state.vr && state.torch) setTorch(false);
+    syncDock();
+    updateDials();
+    window.requestAnimationFrame(function () { resizeViews(true); });
+    SFX.chime();
+    toast(state.vr ? '2안 VR 스테레오 · 화면을 좌우로 나눕니다' : '1안 AR 모드로 복귀');
+    log(state.vr ? 'MODE VR 2-EYE' : 'MODE AR 1-EYE');
+  }
+
+  function updateDials() {
+    var m = $('#modeText');
+    if (m) m.textContent = state.vr ? 'VR' : 'SCAN';
+    var ring = $('#modeRing');
+    if (ring) ring.setAttribute('stroke-dashoffset', state.vr ? '34.6' : '69.1');
+    var tb = $('#tbMode');
+    if (tb) tb.textContent = state.vr ? 'VR · 2안 스테레오' : 'AR · 1안';
+  }
+
+  /* ==========================================================================
+     14. VOICE COMMANDS
+     ========================================================================== */
+  var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var voiceSupported = !!SRClass;
+  var rec = null;
+  var wantListen = false;
+
+  function startVoice() {
+    if (!SRClass) {
+      toast('이 브라우저는 음성 인식을 지원하지 않습니다 · 입력창을 사용하세요', 'warn');
+      SFX.err();
+      return;
+    }
+    wantListen = true;
+    if (!rec) {
+      try { rec = new SRClass(); } catch (e) { rec = null; }
+      if (!rec) { toast('음성 인식을 시작할 수 없습니다', 'warn'); return; }
+      rec.lang = 'ko-KR';
+      rec.continuous = true;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = function () { state.listening = true; syncVoiceUI(); };
+      rec.onend = function () {
+        state.listening = false;
+        syncVoiceUI();
+        if (wantListen) {
+          window.setTimeout(function () { try { rec.start(); } catch (e) {} }, 600);
+        }
+      };
+      rec.onerror = function (ev) {
+        var err = ev && ev.error ? ev.error : '';
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          wantListen = false;
+          state.listening = false;
+          syncVoiceUI();
+          toast('마이크 권한이 필요합니다', 'warn');
+        } else if (err === 'network') {
+          toast('음성 인식 서버에 연결할 수 없습니다', 'warn');
+        }
+      };
+      rec.onresult = function (ev) {
+        var txt = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) txt += ev.results[i][0].transcript;
+        }
+        txt = txt.trim();
+        if (txt) handleUtterance(txt);
+      };
+    }
+    try {
+      rec.start();
+      toast('듣는 중 · "자비스"라고 불러 보세요');
+      SFX.chime();
+    } catch (e) {
+      toast('이미 듣고 있습니다');
+    }
+  }
+
+  function stopVoice() {
+    wantListen = false;
+    state.listening = false;
+    if (rec) { try { rec.stop(); } catch (e) {} }
+    syncVoiceUI();
+  }
+  function stopVoiceQuiet() {
+    wantListen = false;
+    state.listening = false;
+    if (rec) { try { rec.abort ? rec.abort() : rec.stop(); } catch (e) {} }
+    syncVoiceUI();
+  }
+
+  function runCommand(raw) {
+    var t = String(raw || '').toLowerCase().replace(/\s+/g, '');
+    if (!t) return false;
+    function has() {
+      for (var i = 0; i < arguments.length; i++) { if (t.indexOf(arguments[i]) >= 0) return true; }
+      return false;
+    }
+    if (has('음소거', '무음', '소리꺼', '조용')) { setMute(true); return true; }
+    if (has('소리켜', '음량', '볼륨')) { setMute(false); return true; }
+    if (has('스캔', 'scan', '분석', '살펴')) { scan('voice'); return true; }
+    if (has('지도', '레이더', 'radar', '경로', '목적지')) {
+      openPanel('radar'); say('전술 레이더를 열었습니다.'); return true;
+    }
+    if (has('홀로그램', '홀로', 'hologram', '3d')) {
+      openPanel('holo'); say('3D 홀로그램을 열었습니다.'); return true;
+    }
+    if (has('플래시', '조명', '토치', 'flash', '라이트')) { setTorch(true); say('화면 조명을 켰습니다.'); return true; }
+    if (has('브이알', 'vr', '가상', '입체')) { setVR(!state.vr); say(state.vr ? '2안 VR 모드입니다.' : '1안 AR 모드입니다.'); return true; }
+    if (has('격자', '그리드', 'grid')) { setGrid(!state.grid); return true; }
+    if (has('텔레메트리', '상태', '전력')) { togglePanel('telemetry'); return true; }
+    if (has('도움말', 'help', '사용법')) { openPanel('help'); return true; }
+    if (has('닫아', '닫기', '종료')) { closeAllPanels(); if (state.torch) setTorch(false); say('닫았습니다.'); return true; }
+    if (has('카메라', 'camera')) { startCam(); return true; }
+    if (has('사진', '업로드')) { if (fileIn) fileIn.click(); return true; }
+    if (has('자비스', 'jarvis', '안녕', 'hello')) { say('대기 중입니다, ' + UNAME + ' 님.'); return true; }
+    return false;
+  }
+
+  function handleUtterance(txt) {
+    var t = String(txt).replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    if ('speechSynthesis' in window) {
+      try { if (window.speechSynthesis.speaking) return; } catch (e) {}
+    }
+    log('VOICE "' + t.slice(0, 22) + '"');
+    var woke = /자비스|jarvis/i.test(t);
+    if (woke) { state.awake = true; SFX.wake(); }
+    var handled = runCommand(t);
+    if (!handled) {
+      if (woke) {
+        say('듣고 있습니다, ' + UNAME + ' 님.');
+        toast('듣는 중 · 스캔, 지도, 홀로그램, 플래시, VR');
+      } else {
+        toast('알아듣지 못했습니다: ' + t, 'warn');
+      }
+    }
+  }
+
+  /* ==========================================================================
+     15. ACTIONS
+     ========================================================================== */
+  function handleAction(act, el) {
+    switch (act) {
+      case 'scan': scan('tap'); break;
+      case 'cam': toggleCam(); break;
+      case 'upload': if (fileIn) fileIn.click(); break;
+      case 'vr': setVR(!state.vr); break;
+      case 'panel': if (el && el.getAttribute('data-target')) togglePanel(el.getAttribute('data-target')); break;
+      case 'panel-close': if (el && el.getAttribute('data-target')) closePanel(el.getAttribute('data-target')); break;
+      case 'gaze': setAutoGaze(!state.autoGaze); break;
+      case 'dwell': cycleDwell(); break;
+      case 'torch': setTorch(!state.torch); break;
+      case 'grid': setGrid(!state.grid); break;
+      case 'mute': setMute(!state.muted); break;
+      case 'reset': resetLayout(); break;
+      case 'voice': if (state.listening) stopVoice(); else startVoice(); break;
+      case 'scan-read': readScan(); break;
+      case 'holo-model': if (el) setHoloModel(el.getAttribute('data-model')); break;
+      case 'holo-spin': setHoloSpin(!holo.spin); break;
+      case 'holo-reset': resetHoloView(); break;
+      case 'rd-preset':
+        if (el) setWaypoint(parseFloat(el.getAttribute('data-bearing')) || 0, parseFloat(el.getAttribute('data-dist')) || 100, (el.textContent || '').trim());
+        break;
+      case 'rd-clear': clearWaypoint(); break;
+      case 'banner-close': hideBanner(); break;
+      default: break;
+    }
+  }
+
+  function resetLayout() {
+    $$('.panel').forEach(function (p) {
+      p.style.left = '';
+      p.style.top = '';
+      p.style.right = '';
+      p.style.bottom = '';
+      store.del('pos.' + p.id);
+    });
+    closePanel('holo');
+    closePanel('radar');
+    closePanel('scan');
+    closePanel('help');
+    openPanel('telemetry');
+    SFX.chime();
+    toast('패널 배치를 기본값으로 되돌렸습니다');
+    log('LAYOUT RESET');
+  }
+
+  function bindHandlers() {
+    document.addEventListener('pointerdown', function () { engaged = true; SFX.unlock(); }, { passive: true });
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      var el = null;
+      if (target && target.closest) el = target.closest('[data-act]');
+      if (!el) return;
+      handleAction(el.getAttribute('data-act'), el);
+    });
+
+    var cmdForm = $('#voiceBar');
+    if (cmdForm) {
+      cmdForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var inp = $('#cmdIn');
+        var v = inp ? inp.value.trim() : '';
+        if (!v) return;
+        if (inp) { inp.value = ''; inp.blur(); }
+        if (!runCommand(v)) { toast('명령을 알아듣지 못했습니다: ' + v, 'warn'); SFX.err(); }
+        else SFX.click();
+      });
+    }
+
+    var torchEl = $('#torch');
+    if (torchEl) {
+      torchEl.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('[data-act]')) return;
+        setTorch(false);
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      var k = (e.key || '').toLowerCase();
+      if (k === 'escape' || e.key === 'Esc') {
+        closeAllPanels();
+        if (state.torch) setTorch(false);
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        return;
+      }
+      var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      SFX.unlock();
+      if (k === ' ' || k === 'spacebar' || e.code === 'Space') { e.preventDefault(); scan('key'); return; }
+      if (k === 'v') setVR(!state.vr);
+      else if (k === 'h') togglePanel('holo');
+      else if (k === 'r') togglePanel('radar');
+      else if (k === 'g') setGrid(!state.grid);
+      else if (k === 't') setTorch(!state.torch);
+      else if (k === 'm') setMute(!state.muted);
+    });
+
+    window.addEventListener('resize', function () {
+      resizeViews(true);
+      syncDockHeight();
+      placeToasts();
+      syncSheets();
+    });
+    window.addEventListener('orientationchange', function () {
+      window.setTimeout(function () { resizeViews(true); syncDockHeight(); }, 320);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopVoiceQuiet();
+    });
+    window.addEventListener('pagehide', function () { stopCam(); });
+  }
+
+  /* ==========================================================================
+     16. CLOCK / POWER / DOCK HEIGHT
+     ========================================================================== */
+  var clockTimer = null;
+  function tickClock() {
+    var d = new Date();
+    var wd = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()];
+    var a = $('#clockDate');
+    if (a) a.textContent = d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + wd;
+    var b = $('#clockTime');
+    if (b) b.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  var power = 0.87;
+  function updatePower() {
+    var t = $('#pwrText');
+    if (t) t.textContent = Math.round(power * 100) + '%';
+    var c = $('#pwrRing');
+    if (c) c.setAttribute('stroke-dashoffset', (138.23 * (1 - clamp(power, 0, 1))).toFixed(1));
+  }
+  function initPower() {
+    updatePower();
+    if (navigator.getBattery) {
+      try {
+        navigator.getBattery().then(function (b) {
+          power = b.level;
+          updatePower();
+          b.addEventListener('levelchange', function () { power = b.level; updatePower(); });
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  function syncDockHeight() {
+    var d = $('#dock');
+    if (!d) return;
+    var h = d.getBoundingClientRect().height;
+    if (h > 0) document.documentElement.style.setProperty('--dock-h', Math.round(h + 20) + 'px');
+    placeToasts();
+  }
+
+  /* ==========================================================================
+     17. BOOT / LOOP / INIT
+     ========================================================================== */
+  function runBoot() {
+    var lines = [
+      'CORE KERNEL ............ OK',
+      'OPTICAL SENSOR ......... OK',
+      'HOLO PROJECTOR ......... OK',
+      'GAZE TRACKER ........... OK',
+      'AUDIO SYNTH ............ OK',
+      'VOICE INTERFACE ........ READY'
+    ];
+    var box = $('#bootLines');
+    var bar = $('#bootBar');
+    var i = 0;
+    var iv = window.setInterval(function () {
+      if (!box || i >= lines.length) { window.clearInterval(iv); return; }
+      var d = document.createElement('div');
+      var parts = lines[i].split('OK');
+      if (parts.length === 2) {
+        d.appendChild(document.createTextNode(parts[0]));
+        var em = document.createElement('i');
+        em.textContent = 'OK';
+        d.appendChild(em);
+        d.appendChild(document.createTextNode(parts[1]));
+      } else {
+        d.textContent = lines[i];
+      }
+      box.appendChild(d);
+      window.requestAnimationFrame(function () { d.classList.add('in'); });
+      if (bar) bar.style.width = Math.round(((i + 1) / lines.length) * 100) + '%';
+      i++;
+    }, 155);
+
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      var b = $('#boot');
+      if (!b) return;
+      b.classList.add('done');
+      window.setTimeout(function () { b.style.display = 'none'; }, 640);
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+        window.setTimeout(function () {
+          showBanner('실시간 카메라를 열 수 없는 환경입니다', '파일로 열었거나 HTTPS가 아니면 카메라가 차단됩니다. 시뮬레이션으로 계속하고, 사진을 불러오면 실제 이미지로 스캔합니다.');
+        }, 700);
+      }
+      log('SYSTEM ONLINE');
+    }
+    window.setTimeout(finish, 1800);
+    var b0 = $('#boot');
+    if (b0) b0.addEventListener('click', finish);
+  }
+
+  var lastTs = 0;
+  var lastResize = 0;
+
+  function frame(ts) {
+    var dt = lastTs ? Math.min(90, ts - lastTs) : 16;
+    lastTs = ts;
+
+    if (ts - lastResize > 220) {
+      lastResize = ts;
+      resizeViews(false);
+      var hp = panelEl('holo');
+      if (hp && hp.classList.contains('open')) resizeHolo(false);
+      var rp = panelEl('radar');
+      if (rp && rp.classList.contains('open')) resizeRadar(false);
+    }
+
+    for (var i = 0; i < views.length; i++) {
+      var v = views[i];
+      var visible = v.eye === 0 ? !state.vr : state.vr;
+      if (!visible || !v.w) continue;
+      drawScene(v, ts);
+    }
+
+    tickDwell(dt);
+    tickTelemetry(ts);
+
+    var hp2 = panelEl('holo');
+    if (hp2 && hp2.classList.contains('open')) drawHolo(ts);
+    var rp2 = panelEl('radar');
+    if (rp2 && rp2.classList.contains('open')) drawRadar(ts);
+
+    window.requestAnimationFrame(frame);
+  }
+
+  function init() {
+    buildHexMeshes();
+    addView($('#sceneMain'), 0);
+    buildReticles();
+    initDrag();
+    bindHandlers();
+    syncDock();
+    syncVoiceUI();
+    updateDials();
+    tickClock();
+    clockTimer = window.setInterval(tickClock, 1000);
+    initPower();
+    document.body.classList.toggle('grid', state.grid);
+    setHoloModel(state.holoModel);
+    setHoloSpin(true);
+    setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+    updateRadarMetrics();
+    setSourceUI();
+    resizeViews(true);
+    syncDockHeight();
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(syncDockHeight).observe($('#dock')); } catch (e) {}
+    }
+    if (!('speechSynthesis' in window)) log('TTS UNAVAILABLE');
+    if (!voiceSupported) log('VOICE API UNAVAILABLE');
+    runBoot();
+    log('BOOT SEQUENCE');
+    window.requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
