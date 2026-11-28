@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="paper">
+<html lang="ko" data-theme="cafe">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4eee2" id="metaTheme">
+<meta name="theme-color" content="#17120e" id="metaTheme">
 <meta name="description" content="공부·운동·플래너·일기·노트를 한 곳에서 기록하는 올인원 다이어리">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="올인원 다이어리">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ad673a'/%3E%3Cpath d='M16 19h13a7 7 0 0 1 7 7v22a9 9 0 0 0-9-8H16z' fill='%23fff8ee'/%3E%3Cpath d='M48 19H35a7 7 0 0 0-7 7v22a9 9 0 0 1 9-8h11z' fill='%23f3ddc4'/%3E%3C/svg%3E">
-<title>올인원 다이어리 · 공부 · 운동 · 플래너 · 일기 · 노트</title>
+<title>올인원 다이어리 · 스터디 카페 · 성장 그래프 · 내 책 만들기</title>
 <style>
 /* ============================================================
    올인원 다이어리 — design tokens
@@ -20,34 +20,38 @@
           "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --r-sm: 9px; --r: 14px; --r-lg: 18px; --r-xl: 24px;
-  --bg: #f4eee2;
-  --bg-img: radial-gradient(rgba(122,92,58,.05) 1px, transparent 1.1px);
-  --bg-size: 22px 22px;
-  --side: #faf5eb;
-  --card: #fffdf8;
-  --card2: #f8f2e5;
-  --ink: #2d2822;
-  --ink2: #60574b;
-  --ink3: #968b7b;
-  --line: #e8ddca;
-  --line2: #d8cab1;
-  --accent: #ad673a;
-  --accent-ink: #8e4f27;
-  --accent-soft: #f7e7d5;
-  --accent-line: #e9cfb3;
-  --accent2: #4e7d69;
-  --accent2-soft: #e4efe8;
-  --good: #4c8a60;
-  --good-soft: #e5f0e7;
-  --warn: #b9862b;
-  --warn-soft: #f7edd6;
-  --bad: #bf5540;
-  --bad-soft: #fae6e1;
-  --shadow-sm: 0 1px 2px rgba(84,64,40,.06);
-  --shadow: 0 1px 2px rgba(84,64,40,.05), 0 10px 26px -16px rgba(84,64,40,.28);
-  --shadow-lg: 0 24px 60px -24px rgba(60,44,26,.35), 0 2px 8px rgba(60,44,26,.06);
-  --ring: rgba(173,103,58,.28);
-  --topbar: rgba(250,245,235,.82);
+  color-scheme: dark;
+  --serif: "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", "Apple SD Gothic Neo", Georgia, "Times New Roman", serif;
+  --bg: #17120e;
+  --bg-img: radial-gradient(ellipse 120% 55% at 50% -10%, rgba(233,168,88,.16), transparent 62%),
+            radial-gradient(ellipse 70% 45% at 82% 6%, rgba(126,74,32,.22), transparent 72%),
+            radial-gradient(rgba(255,214,166,.05) 1px, transparent 1.2px);
+  --bg-size: 100% 100%, 100% 100%, 22px 22px;
+  --side: #1c1611;
+  --card: #241d16;
+  --card2: #2c231a;
+  --ink: #f4e9d8;
+  --ink2: #cdbca6;
+  --ink3: #9d8b76;
+  --line: #362b20;
+  --line2: #48392a;
+  --accent: #e0a460;
+  --accent-ink: #f3c58c;
+  --accent-soft: #3b2c1d;
+  --accent-line: #5b4227;
+  --accent2: #7fb8a1;
+  --accent2-soft: #1f3229;
+  --good: #74b98a;
+  --good-soft: #1e3125;
+  --warn: #e2b45f;
+  --warn-soft: #352a17;
+  --bad: #e88a73;
+  --bad-soft: #3a231d;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.38);
+  --shadow: 0 1px 2px rgba(0,0,0,.34), 0 14px 32px -20px rgba(0,0,0,.85);
+  --shadow-lg: 0 30px 70px -26px rgba(0,0,0,.9), 0 2px 10px rgba(0,0,0,.45);
+  --ring: rgba(224,164,96,.32);
+  --topbar: rgba(23,18,14,.84);
 }
 :root[data-theme="light"]{
   --bg: #f2f5f9;
@@ -914,6 +918,370 @@ svg{ display:block; }
   .ring-wrap{ width: 178px; height: 178px; }
   .quick-btn{ padding: 10px 9px; font-size: 11.5px; }
 }
+
+/* ============================================================
+   스터디 카페 — 무드 · 성장 그래프 · 책 만들기
+   ============================================================ */
+:root{
+  --page-bg: #f8f0e0;
+  --page-ink: #3a2c1e;
+  --page-line: rgba(140,105,62,.22);
+  --chart-grid: rgba(244,233,216,.10);
+  --chart-text: #9a8873;
+}
+:root[data-theme="light"]{ --chart-grid: rgba(20,30,50,.09); --chart-text: #8a94a3; }
+:root[data-theme="dark"]{ --chart-grid: rgba(255,255,255,.09); --chart-text: #6f7b8c; }
+
+/* amber on dark needs dark ink (white on amber is unreadable) */
+:root[data-theme="cafe"] .btn.primary{ color:#241a10; }
+:root[data-theme="cafe"] .seg{ background:#1b1510; border-color: var(--line); }
+:root[data-theme="cafe"] .seg-btn.active{ background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-line); }
+:root[data-theme="cafe"] .ring .track{ stroke: rgba(224,164,96,.16); }
+:root[data-theme="cafe"] .ring-wrap::before{ content:""; position:absolute; inset:-8%; border-radius:50%; background: radial-gradient(circle at 50% 45%, rgba(236,170,88,.18), transparent 62%); pointer-events:none; }
+:root[data-theme="cafe"] .ring-wrap{ isolation: isolate; }
+:root[data-theme="cafe"] .ring-wrap > .ring, :root[data-theme="cafe"] .ring-wrap > .center{ position: relative; z-index: 1; }
+:root[data-theme="cafe"] .btn.primary:hover{ background:#f0bd85; color:#241a10; }
+:root[data-theme="cafe"] .chip.active{ color:#241a10; }
+:root[data-theme="cafe"] .check.on{ color:#241a10; }
+:root[data-theme="cafe"] .cal-cell.sel{ color:#241a10; }
+:root[data-theme="cafe"] .cal-cell.sel .num{ color:#241a10; background:transparent; }
+:root[data-theme="cafe"] .cal-cell.sel.today .num{ background: rgba(36,26,16,.14); color:#241a10; }
+:root[data-theme="cafe"] .cal-cell.sel.sun, :root[data-theme="cafe"] .cal-cell.sel.sat{ color:#241a10; }
+:root[data-theme="cafe"] .wd .wd-dot.on{ color:#10231a; }
+:root[data-theme="cafe"] .mc-cell.on{ color:#10231a; }
+:root[data-theme="cafe"] .toast{ background:#f3e7d4; color:#231a11; }
+:root[data-theme="cafe"] .note-body li input[type=checkbox]:checked::after{ border-color:#241a10; }
+:root[data-theme="cafe"] .brand-mark{ background: linear-gradient(150deg,#efbb84,#b0743a); color:#241a10; box-shadow: 0 8px 22px -10px rgba(236,178,112,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+:root[data-theme="cafe"] .sidebar{
+  background-image: linear-gradient(180deg, rgba(240,180,110,.06), transparent 42%),
+                    repeating-linear-gradient(93deg, rgba(255,214,166,.022) 0 3px, transparent 3px 10px);
+}
+:root[data-theme="cafe"] .card{
+  background-image: linear-gradient(158deg, rgba(255,224,182,.035), transparent 46%);
+}
+:root[data-theme="cafe"] .timer-card::after{
+  background: radial-gradient(circle at 50% -10%, rgba(236,170,88,.2), transparent 62%);
+}
+:root[data-theme="cafe"] .table-lamp{ filter: drop-shadow(0 0 12px rgba(240,180,110,.55)); }
+
+:root[data-theme="cafe"] .theme-btn[data-theme-set="cafe"]{ font-size: 9.5px; letter-spacing: -.02em; }
+.theme-btn span{ max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- top bar warm lamp strip ---------- */
+.topbar{ position: sticky; }
+.topbar::after{
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px;
+  background: linear-gradient(90deg, transparent, var(--accent-line), transparent);
+  opacity:.7;
+}
+
+/* ---------- 성장 그래프 ---------- */
+.growth-grid{ display:grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap:14px; align-items:start; }
+@media (max-width: 880px){ .growth-grid{ grid-template-columns: 1fr; } }
+.gsum{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:9px; }
+.gstat{ padding: 10px 12px 9px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); min-width:0; }
+.gstat .gk{ font-size: 10.5px; font-weight: 800; color: var(--ink3); letter-spacing: .02em; display:flex; align-items:center; gap:4px; }
+.gstat .gv{ font-size: 19px; font-weight: 800; letter-spacing: -.035em; margin-top: 3px; font-variant-numeric: tabular-nums; line-height:1.15; }
+.gstat .gv small{ font-size: 11.5px; font-weight: 700; color: var(--ink3); margin-left:1px; }
+.gstat .gf{ font-size: 10.5px; color: var(--ink3); margin-top: 2px; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+@media (max-width: 430px){ .gsum{ grid-template-columns: repeat(2, minmax(0,1fr)); } .gsum .gstat:first-child{ grid-column: 1 / -1; } #dashWkSum .gstat:first-child{ grid-column: auto; } }
+.delta{ font-size: 10.5px; font-weight: 800; display:inline-flex; align-items:center; gap:2px; }
+.delta.up{ color: var(--good); }
+.delta.down{ color: var(--bad); }
+.delta.flat{ color: var(--ink3); }
+.chart{ position: relative; width: 100%; min-width: 0; }
+.chart svg{ display: block; width: 100%; height: auto; overflow: visible; }
+.chart-tip{
+  position: absolute; z-index: 6; pointer-events: none; transform: translate(-50%, -118%);
+  background: var(--ink); color: var(--bg); border-radius: 9px; padding: 6px 9px;
+  font-size: 11.5px; font-weight: 700; line-height: 1.35; white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); opacity: 0; transition: opacity .12s;
+}
+:root[data-theme="cafe"] .chart-tip{ background:#f3e7d4; color:#231a11; }
+:root[data-theme="dark"] .chart-tip{ background:#e9edf3; color:#10151b; }
+.chart-tip.on{ opacity: 1; }
+.chart-tip small{ display:block; font-weight: 600; opacity: .72; font-size: 10.5px; }
+.c-grid{ stroke: var(--chart-grid); stroke-width: 1; }
+.c-base{ stroke: var(--line2); stroke-width: 1; }
+.c-ytx, .c-xtx{ fill: var(--chart-text); font-size: 10.5px; font-weight: 700; font-family: var(--font); }
+.c-line{ fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.c-dot{ fill: var(--card); stroke: var(--accent); stroke-width: 2; opacity: 0; transition: opacity .12s; }
+.c-dot.on{ opacity: 1; }
+.c-bar{ fill: var(--accent); opacity: .82; transition: opacity .12s; }
+.c-bar.on{ opacity: 1; }
+.c-bar.rest{ fill: var(--line2); opacity: .55; }
+.chart.workout .c-line{ stroke: var(--accent2); }
+.chart.workout .c-dot{ stroke: var(--accent2); }
+.chart.workout .c-bar{ fill: var(--accent2); }
+.chart-foot{ display:flex; align-items:center; gap: 10px; margin-top: 8px; flex-wrap: wrap; font-size: 11px; color: var(--ink3); }
+.legend{ display:flex; align-items:center; gap: 5px; font-weight: 700; }
+.legend i{ width: 8px; height: 8px; border-radius: 3px; background: var(--accent); }
+.legend.alt i{ background: var(--accent2); }
+
+/* donut + horizontal bars */
+.donut-wrap{ display:flex; align-items:center; gap: 14px; flex-wrap: wrap; }
+.donut{ width: 128px; height: 128px; flex: none; position: relative; }
+.donut svg{ width: 100%; height: 100%; }
+.donut .d-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; text-align:center; }
+.donut .d-center b{ font-size: 15px; font-weight: 800; letter-spacing: -.03em; }
+.donut .d-center span{ font-size: 9.5px; color: var(--ink3); font-weight: 700; }
+.donut-legend{ flex:1; min-width: 140px; display:flex; flex-direction:column; gap: 6px; }
+.dl-row{ display:flex; align-items:center; gap: 7px; font-size: 12px; min-width:0; }
+.dl-dot{ width: 9px; height: 9px; border-radius: 3px; flex:none; }
+.dl-name{ font-weight: 700; min-width:0; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-val{ margin-left:auto; color: var(--ink2); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11.5px; }
+.dl-pct{ color: var(--ink3); font-size: 10.5px; font-weight: 700; width: 34px; text-align:right; }
+.hbars{ display:flex; flex-direction:column; gap: 9px; margin-top: 4px; }
+.hbar-row{ display:flex; align-items:center; gap: 9px; }
+.hbar-name{ width: 74px; flex:none; font-size: 12px; font-weight: 800; overflow:hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar-track{ flex:1; height: 9px; border-radius: 99px; background: var(--card2); overflow: hidden; min-width: 40px; }
+.hbar-track i{ display:block; height: 100%; border-radius: 99px; transition: width .45s cubic-bezier(.22,.8,.3,1); }
+.hbar-val{ width: 62px; text-align:right; font-size: 11px; font-weight: 800; color: var(--ink2); font-variant-numeric: tabular-nums; flex:none; }
+.chart-empty{ padding: 26px 10px; text-align:center; font-size: 12px; color: var(--ink3); line-height: 1.6; }
+
+/* ---------- 스터디 카페 사운드 ---------- */
+.ambient-box{ margin: 8px 8px 2px; padding: 10px 10px 9px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); }
+.ambient-label{ display:flex; align-items:center; gap: 6px; font-size: 10.5px; font-weight: 800; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 7px; }
+.ambient-label .ic{ width: 14px; height: 14px; }
+.ambient-label b{ margin-left:auto; font-size: 10px; color: var(--accent); letter-spacing: 0; }
+.amb-chips{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; }
+.amb-btn{
+  display:flex; flex-direction:column; align-items:center; gap: 2px; padding: 7px 2px 6px;
+  border-radius: 9px; font-size: 10.5px; font-weight: 800; color: var(--ink3);
+  border: 1px solid transparent; transition: all .15s; line-height: 1.2;
+}
+.amb-btn .e{ font-size: 14px; line-height: 1; }
+.amb-btn:hover{ color: var(--ink2); background: var(--card); }
+.amb-btn.active{ background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-line); }
+.amb-row{ display:flex; align-items:center; gap: 7px; margin-top: 8px; }
+.amb-row .ic{ width: 14px; height: 14px; color: var(--ink3); flex:none; }
+.amb-row input[type=range]{ flex:1; min-width: 0; accent-color: var(--accent); height: 16px; cursor: pointer; }
+.amb-power{
+  width: 28px; height: 28px; border-radius: 8px; display:grid; place-items:center; flex:none;
+  background: var(--card); border: 1px solid var(--line2); color: var(--ink2);
+}
+.amb-power:hover{ border-color: var(--accent); color: var(--accent); }
+.amb-power.on{ background: var(--accent); border-color: var(--accent); color:#241a10; }
+.amb-power .ic{ width: 15px; height: 15px; }
+.ambient-note{ font-size: 10px; color: var(--ink3); margin-top: 6px; line-height: 1.45; }
+.amb-pop{
+  position: fixed; z-index: 85; width: 258px; display: none;
+  background: var(--card); border: 1px solid var(--line2); border-radius: 16px;
+  box-shadow: var(--shadow-lg); padding: 10px;
+}
+.amb-pop.open{ display: block; animation: popIn .18s cubic-bezier(.2,.9,.3,1.05) both; }
+.amb-pop .ambient-box{ margin: 0; border-radius: 12px; }
+@media (max-width: 959px){
+  .amb-pop{ left: 12px; right: 12px; width: auto; bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- 내 책 만들기 (book studio) ---------- */
+.library-head{ display:flex; align-items:flex-end; gap: 12px; margin: 4px 0 12px; flex-wrap: wrap; }
+.library-head .section-title{ display:flex; align-items:center; gap: 7px; }
+.library-head .card-sub{ margin-left: auto; }
+.shelf{ display:grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 13px; }
+.book-card{ padding: 0; overflow: hidden; text-align:left; cursor: pointer; transition: transform .16s, box-shadow .16s, border-color .16s; display:flex; flex-direction: column; }
+.book-card:hover{ transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--line2); }
+.book-card.sel{ border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.book-cover{
+  position: relative; height: 116px; padding: 12px 14px 11px 22px; display:flex; flex-direction: column; justify-content: flex-end;
+  color: #fff; overflow: hidden;
+}
+.book-spine{ position:absolute; left:0; top:0; bottom:0; width: 11px; background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(255,255,255,.14) 65%, rgba(0,0,0,.18)); }
+.book-spine::after{ content:""; position:absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.18); }
+.book-shine{ position:absolute; inset:0; background: linear-gradient(118deg, rgba(255,255,255,.16), transparent 42%, rgba(0,0,0,.16)); pointer-events:none; }
+.bc-kicker{ position:absolute; top: 10px; left: 22px; right: 12px; font-size: 8.5px; font-weight: 800; letter-spacing: .22em; opacity: .72; text-transform: uppercase; }
+.bc-title{ font-family: var(--serif); font-size: 17px; font-weight: 800; line-height: 1.28; letter-spacing: -.02em; text-shadow: 0 1px 2px rgba(0,0,0,.28); display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bc-author{ font-size: 10.5px; opacity: .82; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-foot{ display:flex; align-items:center; gap: 6px; padding: 8px 11px; border-top: 1px solid var(--line); }
+.book-foot .tiny{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.book-tools{ margin-left: auto; display:flex; gap: 1px; flex:none; }
+.book-tools .btn-icon{ width: 26px; height: 26px; border-radius: 7px; }
+.book-tools .btn-icon .ic{ width: 13px; height: 13px; }
+.book-add{ display:grid; place-items:center; gap: 5px; min-height: 168px; border-style: dashed; border-color: var(--line2); background: transparent; color: var(--ink3); box-shadow:none; }
+.book-add:hover{ color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.book-add .ic{ width: 22px; height: 22px; }
+.book-add span{ font-size: 12px; font-weight: 800; }
+.book-add small{ font-size: 10.5px; font-weight: 600; }
+
+.studio{ display:grid; grid-template-columns: 284px minmax(0,1fr); gap: 14px; align-items: start; margin-top: 16px; }
+@media (max-width: 900px){ .studio{ grid-template-columns: 1fr; } }
+.studio-head{ display:flex; align-items:center; gap: 8px; margin-bottom: 9px; }
+.studio-head .grow{ flex:1; min-width:0; }
+.studio-head .st{ font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toc-list{ display:flex; flex-direction: column; gap: 3px; max-height: 52vh; overflow-y: auto; padding-right: 2px; }
+@media (max-width: 900px){ .toc-list{ max-height: 240px; } }
+.chap-item{
+  display:flex; align-items:center; gap: 7px; padding: 7px 7px 7px 8px; border-radius: 10px;
+  cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--ink2); border: 1px solid transparent; min-width: 0;
+}
+.chap-item:hover{ background: var(--card2); }
+.chap-item.active{ background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 800; }
+.chap-num{ width: 21px; height: 21px; border-radius: 7px; display:grid; place-items:center; font-size: 10.5px; font-weight: 800; background: var(--card2); color: var(--ink3); flex:none; font-variant-numeric: tabular-nums; }
+.chap-item.active .chap-num{ background: var(--accent); color: #241a10; }
+.chap-name{ flex:1; min-width:0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chap-tools{ display:flex; gap: 0; opacity: 0; transition: opacity .12s; flex:none; }
+.chap-item:hover .chap-tools, .chap-item:focus-within .chap-tools{ opacity: 1; }
+.chap-tools .btn-icon{ width: 22px; height: 22px; border-radius: 6px; }
+.chap-tools .btn-icon .ic{ width: 12px; height: 12px; }
+@media (max-width: 900px){ .chap-tools{ opacity: 1; } }
+.toc-empty{ padding: 14px 8px; text-align:center; font-size: 11.5px; color: var(--ink3); line-height: 1.6; }
+.toc-foot{ display:flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); flex-wrap: wrap; }
+
+.studio-main{ min-width: 0; }
+.studio-toolbar{ display:flex; align-items:center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.studio-toolbar .tiny{ margin-left: auto; }
+
+.manuscript{
+  position: relative; background: var(--page-bg); color: var(--page-ink);
+  border-radius: 4px 14px 14px 4px; padding: 26px 28px 20px;
+  box-shadow: inset 0 0 0 1px rgba(120,90,50,.14), 0 18px 44px -26px rgba(0,0,0,.7);
+  overflow: hidden;
+}
+.manuscript::before{
+  content:""; position:absolute; left: 9px; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(90deg, rgba(110,80,45,.16), rgba(255,255,255,.35) 55%, rgba(110,80,45,.10));
+}
+.manuscript::after{
+  content:""; position:absolute; inset: 0; pointer-events:none;
+  background: radial-gradient(circle at 88% 4%, rgba(255,255,255,.5), transparent 45%),
+              radial-gradient(circle at 8% 96%, rgba(150,115,70,.10), transparent 42%);
+}
+.ms-head{ position: relative; z-index: 1; border-bottom: 2px solid rgba(120,90,50,.28); padding-bottom: 9px; margin-bottom: 12px; }
+.ms-bookname{ font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: rgba(90,66,40,.62); margin-bottom: 3px; display:flex; align-items:center; gap: 6px; }
+.ms-title{
+  width: 100%; border: 0; background: transparent; padding: 2px 0; color: var(--page-ink);
+  font-family: var(--serif); font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3;
+}
+.ms-title:focus{ outline: none; background: rgba(255,255,255,.4); border-radius: 5px; box-shadow: 0 0 0 3px rgba(173,120,60,.16); }
+.ms-body{
+  position: relative; z-index: 1; width: 100%; min-height: 300px; border: 0; background: transparent;
+  resize: vertical; padding: 0; margin: 0; color: var(--page-ink); font-size: 15px; line-height: 1.95;
+  font-family: var(--font); overflow-wrap: anywhere;
+}
+.ms-body.serif{ font-family: var(--serif); font-size: 15.5px; line-height: 2.05; }
+.ms-body::placeholder{ color: rgba(90,66,40,.38); }
+.ms-body:focus{ outline: none; }
+.ms-preview{ position: relative; z-index: 1; min-height: 300px; font-family: var(--serif); font-size: 15px; line-height: 2; color: var(--page-ink); }
+.ms-preview .note-body{ color: var(--page-ink); font-size: 15px; line-height: 2; }
+.ms-preview .note-body h2{ font-size: 18px; margin-top: 16px; color: #2f2317; }
+.ms-preview .note-body h3{ font-size: 16px; color: #2f2317; }
+.ms-preview .note-body h4{ font-size: 14.5px; color: #4a3a28; }
+.ms-preview .note-body blockquote{ background: rgba(173,120,60,.09); border-left-color: rgba(140,100,55,.5); color: #4a3a28; }
+.ms-preview .note-body code{ background: rgba(140,105,60,.12); border-color: rgba(140,105,60,.2); }
+.ms-preview .note-body li input[type=checkbox]{ background: #fffdf6; border-color: rgba(120,90,50,.4); }
+.ms-preview .note-body li input[type=checkbox]:checked{ background: #a9743c; border-color: #a9743c; }
+.ms-foot{
+  position: relative; z-index: 1; display:flex; align-items:center; gap: 10px; flex-wrap: wrap;
+  border-top: 1px dashed rgba(120,90,50,.28); margin-top: 12px; padding-top: 8px;
+  font-size: 11px; color: rgba(90,66,40,.72); font-weight: 700;
+}
+.ms-saved{ display:inline-flex; align-items:center; gap: 3px; color: #6b7d4f; }
+.ms-saved.saving{ color: rgba(90,66,40,.55); }
+.ms-saved .ic{ width: 12px; height: 12px; }
+.ms-pagenum{ margin-left: auto; font-family: var(--serif); font-style: italic; font-size: 12.5px; color: rgba(90,66,40,.8); }
+.ms-hint{ font-size: 10.5px; color: rgba(90,66,40,.55); margin-top: 7px; line-height: 1.5; }
+.ms-hint code{ font-family: var(--mono); background: rgba(120,90,50,.1); padding: 0 3px; border-radius: 3px; }
+
+/* search results */
+.search-hits{ display:flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.hit{
+  display:flex; align-items:center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--line); text-align:left; width: 100%;
+}
+.hit:hover{ border-color: var(--accent-line); background: var(--accent-soft); }
+.hit-main{ min-width:0; flex:1; }
+.hit-t{ font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hit-s{ font-size: 11.5px; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.hit-b{ font-size: 10.5px; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 3px 8px; flex:none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 책으로 읽기 (reader) ---------- */
+.reader{
+  position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column;
+  background: radial-gradient(ellipse 90% 70% at 50% 0%, #2b2118, #120e0a 70%);
+}
+.reader.open{ display: flex; animation: fadeIn .2s ease both; }
+.reader-top{ display:flex; align-items:center; gap: 10px; padding: 12px 16px; color: #f0e3cf; }
+.reader-top .icon-btn{ color: #f0e3cf; }
+.reader-top .icon-btn:hover{ background: rgba(255,255,255,.1); color: #fff; }
+.reader-title{ font-size: 13px; font-weight: 800; letter-spacing: -.01em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-pos{ margin-left: auto; font-size: 11.5px; font-weight: 700; color: rgba(240,227,207,.66); font-variant-numeric: tabular-nums; }
+.reader-stage{ flex: 1; overflow-y: auto; padding: 6px 18px 10px; display: flex; justify-content: center; align-items: flex-start; }
+.reader-page{
+  width: min(760px, 100%); min-height: min(560px, 72vh); background: var(--page-bg); color: var(--page-ink);
+  border-radius: 4px 12px 12px 4px; padding: 40px 46px 32px; position: relative;
+  box-shadow: 0 30px 70px -30px rgba(0,0,0,.9), inset 0 0 0 1px rgba(120,90,50,.16);
+  display: flex; flex-direction: column;
+}
+.reader-page::before{
+  content:""; position:absolute; left: 10px; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(90deg, rgba(100,72,40,.18), rgba(255,255,255,.4) 55%, rgba(100,72,40,.12));
+}
+.reader-page::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(circle at 92% 3%, rgba(255,255,255,.45), transparent 40%),
+              radial-gradient(circle at 4% 98%, rgba(150,115,70,.12), transparent 40%);
+}
+.rp-kicker{ font-size: 9.5px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: rgba(90,66,40,.55); margin-bottom: 8px; position: relative; z-index:1; }
+.rp-title{ font-family: var(--serif); font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; margin-bottom: 14px; position: relative; z-index:1; }
+.rp-body{ position: relative; z-index:1; flex:1; }
+.rp-body .note-body{ font-family: var(--serif); font-size: 15.5px; line-height: 2.05; color: var(--page-ink); }
+.rp-body .note-body li input[type=checkbox], .ms-preview .note-body li input[type=checkbox]{ background:#fffdf6; border-color: rgba(120,90,50,.45); }
+.rp-body .note-body li input[type=checkbox]:checked, .ms-preview .note-body li input[type=checkbox]:checked{ background:#a9743c; border-color:#a9743c; }
+.rp-body .note-body li input[type=checkbox]:checked::after, .ms-preview .note-body li input[type=checkbox]:checked::after{ border-color:#fff; }
+.rp-body .note-body li.checked span{ color: rgba(90,66,40,.55); }
+.rp-body .note-body strong, .ms-preview .note-body strong{ font-weight: 800; }
+.rp-body .note-body ul{ margin: 6px 0 12px; }
+.rp-body .note-body h2{ font-size: 19px; color:#2e2216; margin-top: 18px; }
+.rp-body .note-body h3{ font-size: 17px; color:#2e2216; }
+.rp-body .note-body blockquote{ background: rgba(173,120,60,.09); border-left-color: rgba(140,100,55,.5); color:#473726; font-style: italic; }
+.rp-foot{ position: relative; z-index:1; margin-top: 18px; padding-top: 10px; border-top: 1px solid rgba(120,90,50,.2); display:flex; align-items:center; gap: 10px; font-size: 11px; color: rgba(90,66,40,.7); font-weight: 700; }
+.rp-pageno{ margin-left: auto; font-family: var(--serif); font-style: italic; }
+.reader-cover{
+  display:flex; flex-direction: column; align-items:center; justify-content: center; text-align:center; gap: 4px;
+  background: linear-gradient(155deg, rgba(255,255,255,.14), rgba(0,0,0,.22));
+  border-radius: 4px 12px 12px 4px; padding: 46px 34px;
+}
+.reader-cover .rc-mark{ font-size: 11px; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; opacity: .8; }
+.reader-cover .rc-title{ font-family: var(--serif); font-size: clamp(26px, 6vw, 40px); font-weight: 800; line-height: 1.24; margin-top: 10px; text-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.reader-cover .rc-sub{ font-size: 13px; opacity: .86; margin-top: 8px; }
+.reader-cover .rc-line{ width: 54px; height: 2px; background: rgba(255,255,255,.6); margin: 18px 0 12px; }
+.reader-cover .rc-meta{ font-size: 11.5px; opacity: .74; }
+.reader-toc{ position: relative; z-index: 1; display:flex; flex-direction: column; gap: 2px; }
+.reader-toc button{ display:flex; align-items:center; gap: 10px; padding: 9px 8px; border-radius: 9px; text-align:left; font-size: 14px; color: var(--page-ink); font-family: var(--serif); }
+.reader-toc button:hover{ background: rgba(120,90,50,.09); }
+.reader-toc .rt-n{ font-family: var(--font); font-size: 10.5px; font-weight: 800; color: rgba(90,66,40,.6); width: 22px; flex:none; }
+.reader-toc .rt-dots{ flex:1; border-bottom: 1px dotted rgba(120,90,50,.32); margin: 0 2px 5px; }
+.reader-toc .rt-p{ font-family: var(--font); font-size: 10.5px; font-weight: 700; color: rgba(90,66,40,.6); }
+.reader-nav{ display:flex; align-items:center; justify-content: center; gap: 10px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); }
+.reader-nav .btn{ background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #f2e6d2; height: 42px; }
+.reader-nav .btn:hover{ background: rgba(255,255,255,.16); color: #fff; }
+.reader-nav .btn.primary{ background: var(--accent); border-color: var(--accent); color: #241a10; }
+.reader-nav .btn[disabled]{ opacity: .3; }
+.reader-progress{ height: 3px; background: rgba(255,255,255,.1); }
+.reader-progress i{ display:block; height: 100%; background: var(--accent); transition: width .25s; }
+@media (max-width: 640px){
+  .reader-stage{ padding: 4px 10px 8px; }
+  .reader-page{ padding: 26px 20px 22px; min-height: calc(100vh - 178px); border-radius: 3px 10px 10px 3px; }
+  .reader-page::before{ left: 5px; width: 4px; }
+  .rp-title{ font-size: 21px; }
+}
+
+/* ---------- misc small screens ---------- */
+@media (max-width: 720px){
+  #view-notes .view-head{ align-items: flex-start; }
+  #view-notes .view-head .vh-sub{ max-width: 100%; }
+  #view-notes .view-head .vh-actions{ flex: 1 1 100%; margin-top: 4px; }
+  #view-notes .view-head .vh-actions .btn{ flex: 1; }
+  .manuscript{ padding: 20px 18px 16px; }
+  .ms-title{ font-size: 19px; }
+  .ms-body{ min-height: 240px; font-size: 14.5px; }
+  .shelf{ grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .book-cover{ height: 104px; padding-left: 18px; }
+  .bc-title{ font-size: 15px; }
+  .studio-toolbar{ gap: 6px; }
+  .studio-toolbar .tiny{ display: none; }
+}
 </style>
 </head>
 <body>
@@ -950,6 +1318,9 @@ svg{ display:block; }
   <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M11.4 3.4l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8L4.8 10l4.8-1.8Z"/><path d="M18.4 16.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z"/></symbol>
   <symbol id="i-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 8.6h11.8v5.8a4.6 4.6 0 0 1-4.6 4.6H9.2a4.6 4.6 0 0 1-4.6-4.6Z"/><path d="M16.4 10.2h1.6a2.3 2.3 0 0 1 0 4.6h-1.6M4 21h12.4"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 10.4A8 8 0 1 1 6.2 17"/><path d="M4.4 5.2v5.4h5.4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.6h16"/><path d="M6.8 16V11M11.2 16V6.6M15.6 16v-8M20 16v-3.6"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 14.4v-2.6a7.4 7.4 0 0 1 14.8 0v2.6"/><path d="M4.6 13.6h2.2a1.2 1.2 0 0 1 1.2 1.2v3.4a1.2 1.2 0 0 1-1.2 1.2H5.8a1.2 1.2 0 0 1-1.2-1.2Z"/><path d="M19.4 13.6h-2.2a1.2 1.2 0 0 0-1.2 1.2v3.4a1.2 1.2 0 0 0 1.2 1.2h1a1.2 1.2 0 0 0 1.2-1.2Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14.5 6-6 6 6"/></symbol>
 </svg>
 
 <div class="app">
@@ -958,7 +1329,7 @@ svg{ display:block; }
       <div class="brand-mark"><svg class="ic"><use href="#i-book"/></svg></div>
       <div style="min-width:0">
         <div class="brand-name">올인원 다이어리</div>
-        <div class="brand-sub">공부 · 운동 · 기록</div>
+        <div class="brand-sub">스터디 카페 · 공부 · 기록</div>
       </div>
     </div>
     <nav class="nav" aria-label="주요 메뉴">
@@ -967,16 +1338,17 @@ svg{ display:block; }
       <button class="nav-item" data-nav="workout"><svg class="ic"><use href="#i-dumbbell"/></svg><span>운동</span></button>
       <button class="nav-item" data-nav="planner"><svg class="ic"><use href="#i-calendar"/></svg><span>플래너</span><span class="nav-count" id="navPlanCount">0</span></button>
       <button class="nav-item" data-nav="diary"><svg class="ic"><use href="#i-pen"/></svg><span>일기</span></button>
-      <button class="nav-item" data-nav="notes"><svg class="ic"><use href="#i-note"/></svg><span>노트</span></button>
+      <button class="nav-item" data-nav="notes"><svg class="ic"><use href="#i-book"/></svg><span>내 책</span></button>
     </nav>
     <button class="side-timer" id="sideTimer" type="button" aria-label="공부 타이머로 이동">
       <span class="dot"></span><span id="sideTimerLabel">집중 중</span><b id="sideTimerTime">00:00</b>
     </button>
+    <div class="ambient-box" data-ambient-slot="side"></div>
     <div class="side-spacer"></div>
     <div class="side-block">
       <div class="side-label">테마</div>
       <div class="theme-switch" role="group" aria-label="테마 선택">
-        <button class="theme-btn active" data-theme-set="paper" title="클린 페이퍼"><svg class="ic"><use href="#i-leaf"/></svg><span>페이퍼</span></button>
+        <button class="theme-btn active" data-theme-set="cafe" title="스터디 카페 (기본)"><svg class="ic"><use href="#i-coffee"/></svg><span>스터디카페</span></button>
         <button class="theme-btn" data-theme-set="light" title="라이트"><svg class="ic"><use href="#i-sun"/></svg><span>라이트</span></button>
         <button class="theme-btn" data-theme-set="dark" title="다크"><svg class="ic"><use href="#i-moon"/></svg><span>다크</span></button>
       </div>
@@ -992,6 +1364,7 @@ svg{ display:block; }
         <div style="min-width:0"><div class="brand-name">올인원 다이어리</div></div>
       </div>
       <button class="timer-pill" id="topTimer" type="button" aria-label="진행 중인 공부 타이머"><span class="pulse"></span><span id="topTimerTime">00:00</span></button>
+      <button class="icon-btn" id="topAmbientBtn" aria-label="스터디 카페 사운드" title="백색소음"><svg class="ic"><use href="#i-headphones"/></svg></button>
       <button class="icon-btn" id="topThemeBtn" aria-label="테마 바꾸기" title="테마 바꾸기"><svg class="ic"><use href="#i-sun"/></svg></button>
       <button class="icon-btn" data-nav="settings" aria-label="설정" title="설정"><svg class="ic"><use href="#i-settings"/></svg></button>
     </header>
@@ -1012,6 +1385,41 @@ svg{ display:block; }
         </div>
 
         <div class="grid grid-3" id="statGrid"></div>
+
+        <div class="growth-grid mt">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title"><svg class="ic"><use href="#i-chart"/></svg>내가 얼마나 늘었는지</div>
+              <span class="card-sub" id="growthSub" style="margin-left:auto"></span>
+            </div>
+            <div class="card-body">
+              <div class="gsum" id="growthSum"></div>
+              <div class="chart" id="studyChartHost" role="img" aria-label="최근 14일 공부 시간 추이 그래프"></div>
+              <div class="chart-foot" id="studyChartFoot"></div>
+            </div>
+          </div>
+          <div class="stack" style="gap:14px">
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title"><svg class="ic"><use href="#i-target"/></svg>과목별 누적 비중</div>
+                <button class="card-link" data-act="goStudy" aria-label="공부 탭으로">공부<svg class="ic sm"><use href="#i-right"/></svg></button>
+              </div>
+              <div class="card-body"><div class="donut-wrap" id="dashSubjWrap"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title"><svg class="ic"><use href="#i-dumbbell"/></svg>운동 성장</div>
+                <button class="card-link" data-act="goWorkout" aria-label="운동 탭으로">운동<svg class="ic sm"><use href="#i-right"/></svg></button>
+              </div>
+              <div class="card-body">
+                <div class="gsum" id="dashWkSum" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+                <div class="chart workout" id="dashWkChart" role="img" aria-label="최근 14일 운동 기록 그래프" style="margin-top:10px"></div>
+                <div class="chart-foot" id="dashWkFoot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
 
         <div class="card mt">
           <div class="card-head">
@@ -1102,6 +1510,24 @@ svg{ display:block; }
           </div>
         </div>
 
+
+        <div class="card mt">
+          <div class="card-head">
+            <div class="card-title"><svg class="ic"><use href="#i-chart"/></svg>공부 성장 그래프</div>
+            <div class="seg" id="studyRangeSeg" role="group" aria-label="그래프 기간" style="margin-left:auto">
+              <button class="seg-btn active" data-study-range="7">주간</button>
+              <button class="seg-btn" data-study-range="14">14일</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="gsum" id="studySum"></div>
+            <div class="chart" id="studyTrendHost" role="img" aria-label="공부 시간 추이 그래프" style="margin-top:14px"></div>
+            <div class="chart-foot" id="studyTrendFoot"></div>
+            <div class="section-title" style="font-size:13px;margin:18px 0 2px">과목별 누적 비중</div>
+            <div class="tiny muted" style="margin-bottom:9px">지금까지 쌓인 과목별 공부 시간이에요.</div>
+            <div class="hbars" id="subjBars"></div>
+          </div>
+        </div>
         <div class="view-head" style="margin-top:26px;margin-bottom:14px">
           <div class="vh-left">
             <div class="section-title">과목별 진도</div>
@@ -1164,6 +1590,25 @@ svg{ display:block; }
               </div>
               <div class="card-body"><div class="mini-cal" id="miniCal"></div></div>
             </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-head" style="flex-wrap:wrap;row-gap:8px">
+            <div class="card-title"><svg class="ic"><use href="#i-chart"/></svg>운동 성장 추이</div>
+            <div class="seg" id="wkRangeSeg" role="group" aria-label="그래프 기간" style="margin-left:auto">
+              <button class="seg-btn" data-wk-range="7">주간</button>
+              <button class="seg-btn active" data-wk-range="14">14일</button>
+            </div>
+            <div class="seg" id="wkMetricSeg" role="group" aria-label="그래프 기준">
+              <button class="seg-btn" data-wk-metric="min">시간</button>
+              <button class="seg-btn active" data-wk-metric="set">세트</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="gsum" id="wkGrowthSum"></div>
+            <div class="chart workout" id="wkTrendHost" role="img" aria-label="최근 14일 운동 추이 그래프" style="margin-top:14px"></div>
+            <div class="chart-foot" id="wkTrendFoot"></div>
           </div>
         </div>
       </section>
@@ -1255,27 +1700,37 @@ svg{ display:block; }
         <div class="diary-grid" id="diaryGrid"></div>
       </section>
 
-      <!-- ================= 노트 ================= -->
+      <!-- ================= 내 책 만들기 (노트) ================= -->
       <section class="view" id="view-notes">
         <div class="view-head">
           <div class="vh-left">
-            <div class="eyebrow">NOTES</div>
-            <h1 class="vh-title">노트정리</h1>
-            <div class="vh-sub">공부 요약, 아이디어, 체크리스트를 한곳에 모아 두세요.</div>
+            <div class="eyebrow">BOOK STUDIO</div>
+            <h1 class="vh-title">내 책 만들기</h1>
+            <div class="vh-sub" id="bookSub">목차를 짜고 한 장씩 채워 넣으면, 어느새 나만의 책 한 권이 돼요.</div>
           </div>
           <div class="vh-actions">
-            <button class="btn primary" id="newNoteBtn"><svg class="ic"><use href="#i-plus"/></svg>새 노트</button>
+            <button class="btn ghost sm" id="readBookBtn"><svg class="ic sm"><use href="#i-book"/></svg>책으로 읽기</button>
+            <button class="btn primary" id="newBookBtn"><svg class="ic"><use href="#i-plus"/></svg>새 책 만들기</button>
           </div>
         </div>
+
         <div class="notes-toolbar">
           <div class="search">
             <svg class="ic"><use href="#i-search"/></svg>
-            <input class="input" id="noteSearch" type="search" placeholder="노트 검색 (제목 · 내용 · 태그)" aria-label="노트 검색">
+            <input class="input" id="bookSearch" type="search" placeholder="책 · 장 제목 · 원고 내용 검색" aria-label="책 검색">
           </div>
-          <div class="chips" id="catChips"></div>
-          <div class="tiny muted" id="noteCount" style="margin-left:auto"></div>
+          <div class="tiny muted" id="bookCount" style="margin-left:auto"></div>
         </div>
-        <div class="note-grid" id="noteGrid"></div>
+
+        <div id="searchHits"></div>
+
+        <div class="library-head">
+          <div class="section-title"><svg class="ic"><use href="#i-book"/></svg>내 책장</div>
+          <div class="card-sub" id="shelfSub"></div>
+        </div>
+        <div class="shelf" id="shelfGrid"></div>
+
+        <div id="studioHost"></div>
       </section>
 
       <!-- ================= 설정 ================= -->
@@ -1304,7 +1759,7 @@ svg{ display:block; }
             <div class="set-row">
               <div class="set-info"><div class="set-name">테마</div><div class="set-desc">지금 기분에 맞는 종이색을 골라 보세요.</div></div>
               <div class="theme-cards" style="flex:1;min-width:230px">
-                <button class="theme-card active" data-theme-set="paper"><span class="theme-swatch" style="background:#f4eee2"><i style="background:#ad673a"></i><i style="background:#fffdf8;border:1px solid #e8ddca"></i><i style="background:#4e7d69"></i></span><b>클린 페이퍼</b><span>따뜻한 노트</span></button>
+                <button class="theme-card active" data-theme-set="cafe"><span class="theme-swatch" style="background:#17120e"><i style="background:#e0a460"></i><i style="background:#241d16;border:1px solid #3a2c1e"></i><i style="background:#7fb8a1"></i></span><b>스터디 카페</b><span>따뜻한 조명 아래</span></button>
                 <button class="theme-card" data-theme-set="light"><span class="theme-swatch" style="background:#f2f5f9"><i style="background:#3f6ee0"></i><i style="background:#fff;border:1px solid #e6eaf1"></i><i style="background:#2f8f76"></i></span><b>라이트</b><span>깔끔한 화면</span></button>
                 <button class="theme-card" data-theme-set="dark"><span class="theme-swatch" style="background:#0e1116"><i style="background:#7b9dff"></i><i style="background:#161b22;border:1px solid #242b35"></i><i style="background:#5fc9a5"></i></span><b>다크</b><span>눈이 편한 밤</span></button>
               </div>
@@ -1338,9 +1793,15 @@ svg{ display:block; }
           </div>
 
           <div class="card pad">
+            <div class="section-title" style="margin-bottom:8px">스터디 카페 사운드</div>
+            <div class="tiny muted" style="margin-bottom:10px">빗소리 · 카페 소음 · 모닥불을 기기 안에서 합성해 재생해요. 처음엔 꺼져 있어요.</div>
+            <div class="ambient-box" data-ambient-slot="settings" style="margin:0"></div>
+          </div>
+
+          <div class="card pad">
             <div class="section-title" style="margin-bottom:8px">앱 정보</div>
             <div class="tiny muted" style="line-height:1.8">
-              올인원 다이어리 v1.0 — 인터넷 없이도 열리는 단일 HTML 파일이에요.<br>
+              올인원 다이어리 v2.0 · 스터디 카페 — 인터넷 없이도 열리는 단일 HTML 파일이에요.<br>
               모든 데이터는 이 브라우저의 <code style="font-family:var(--mono)">localStorage</code>에 저장되고, 서버로 전송되지 않아요.
               브라우저 기록을 지우면 함께 사라지니 가끔 백업해 주세요.
             </div>
@@ -1357,7 +1818,7 @@ svg{ display:block; }
   <button class="bn-item" data-nav="workout"><svg class="ic"><use href="#i-dumbbell"/></svg><span>운동</span></button>
   <button class="bn-item" data-nav="planner"><svg class="ic"><use href="#i-calendar"/></svg><span>플래너</span></button>
   <button class="bn-item" data-nav="diary"><svg class="ic"><use href="#i-pen"/></svg><span>일기</span></button>
-  <button class="bn-item" data-nav="notes"><svg class="ic"><use href="#i-note"/></svg><span>노트</span></button>
+  <button class="bn-item" data-nav="notes"><svg class="ic"><use href="#i-book"/></svg><span>책</span></button>
 </nav>
 
 <div class="modal-wrap" id="modalWrap" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1381,6 +1842,25 @@ svg{ display:block; }
       <button class="btn danger" id="confirmOk">확인</button>
     </div>
   </div>
+</div>
+
+<div class="reader" id="readerWrap" role="dialog" aria-modal="true" aria-label="책으로 읽기">
+  <div class="reader-top">
+    <button class="icon-btn" id="readerClose" aria-label="독서 닫기"><svg class="ic"><use href="#i-x"/></svg></button>
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-pos" id="readerPos"></div>
+  </div>
+  <div class="reader-progress"><i id="readerBar" style="width:0"></i></div>
+  <div class="reader-stage"><div class="reader-page" id="readerPage"></div></div>
+  <div class="reader-nav">
+    <button class="btn" id="readerPrev">◀ 이전</button>
+    <button class="btn" id="readerToc">목차</button>
+    <button class="btn primary" id="readerNext">다음 ▶</button>
+  </div>
+</div>
+
+<div class="amb-pop" id="ambPop">
+  <div class="ambient-box" data-ambient-slot="pop"></div>
 </div>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
@@ -1435,9 +1915,9 @@ const SUBJECT_COLORS = ['#ad673a', '#3f6ee0', '#7a5bd3', '#2f8f76', '#c08a2e', '
 function blankDB() {
   return {
     version: 1,
-    settings: { theme: 'paper', name: '시현', goal: 120 },
+    settings: { theme: 'cafe', name: '시현', goal: 120, ambientVol: 0.35 },
     dd: [], subjects: [], studyLog: {}, workoutPresets: [], workouts: {},
-    tasks: [], diary: [], notes: [],
+    tasks: [], diary: [], notes: [], books: [],
     categories: ['공부', '아이디어', '요약', '기타']
   };
 }
@@ -1445,7 +1925,8 @@ function normalizeDB(raw) {
   const db = blankDB();
   if (!raw || typeof raw !== 'object') return db;
   db.settings = Object.assign(db.settings, raw.settings || {});
-  if (!['paper', 'light', 'dark'].includes(db.settings.theme)) db.settings.theme = 'paper';
+  if (db.settings.theme === 'paper') db.settings.theme = 'cafe';
+  if (!['cafe', 'light', 'dark'].includes(db.settings.theme)) db.settings.theme = 'cafe';
   db.settings.goal = clamp(Number(db.settings.goal) || 120, 10, 900);
   db.settings.name = String(db.settings.name == null ? '' : db.settings.name).slice(0, 20);
   ['dd', 'subjects', 'workoutPresets', 'tasks', 'diary', 'notes', 'categories'].forEach(k => {
@@ -1475,6 +1956,19 @@ function normalizeDB(raw) {
     createdAt: n.createdAt || new Date().toISOString(), updatedAt: n.updatedAt || n.createdAt || new Date().toISOString(),
     sample: !!n.sample
   }));
+  db.books = (Array.isArray(raw.books) ? raw.books : []).map(b => ({
+    id: b.id || uid('bk'), title: String(b.title || ''), subtitle: String(b.subtitle || ''),
+    color: safeColor(b.color), sample: !!b.sample,
+    createdAt: b.createdAt || new Date().toISOString(),
+    updatedAt: b.updatedAt || b.createdAt || new Date().toISOString(),
+    chapters: (Array.isArray(b.chapters) ? b.chapters : []).map(c => ({
+      id: c.id || uid('ch'), title: String(c.title || ''), body: String(c.body || ''),
+      sample: !!c.sample,
+      createdAt: c.createdAt || new Date().toISOString(),
+      updatedAt: c.updatedAt || c.createdAt || new Date().toISOString()
+    }))
+  }));
+  if (!db.books.length && db.notes.length) { db.books = booksFromNotes(db.notes); db.notes = []; }
   db.workoutPresets = db.workoutPresets.map(p => ({
     id: p.id || uid('wp'), name: String(p.name || '운동'), emoji: p.emoji || '🔥',
     type: p.type === 'time' ? 'time' : 'reps', sample: !!p.sample
@@ -1529,7 +2023,7 @@ function persist() {
 function seedSample(db) {
   const t = new Date();
   const isoS = d => new Date(d.getTime()).toISOString();
-  db.settings = Object.assign(db.settings, { name: '시현', goal: 120, theme: db.settings.theme || 'paper' });
+  db.settings = Object.assign(db.settings, { name: '시현', goal: 120, theme: db.settings.theme || 'cafe' });
 
   db.dd = [
     { id: 'dd_exam', title: '기말고사', date: '2026-12-08', sample: true },
@@ -1625,24 +2119,26 @@ function seedSample(db) {
       '기말고사가 다가온다. 계획을 다시 세워야겠다.\n\n이번 주는 하루에 2시간씩은 꼭 공부하기로. 운동도 주 4회는 지키고 싶다.')
   ];
 
-  const note = (title, category, body, pinned, tags, off) => {
+  const bk = (title, subtitle, color) => ({ id: uid('bk'), title, subtitle, color, sample: true, createdAt: isoS(t), updatedAt: isoS(t), chapters: [] });
+  const ch = (b, title, body, off) => {
     const iso = isoS(addDays(t, -off));
-    return { id: uid('nt'), title, category, body, pinned, tags, createdAt: iso, updatedAt: iso, sample: true };
+    b.chapters.push({ id: uid('ch'), title, body, sample: true, createdAt: iso, updatedAt: iso });
   };
-  db.notes = [
-    note('수학 미적분 핵심 공식', '공부',
-      '# 적분 핵심 정리\n\n- [x] 부분적분 공식 유도\n- [x] 치환적분 연습\n- [ ] 정적분 넓이 문제 5제\n\n## 꼭 기억할 것\n부분적분은 **로그·다항·지수** 순서로 잡기.\n\n> 시험에서 계산 실수만 줄여도 2문제는 더 맞는다.',
-      true, ['미적분', '기말'], 2),
-    note('영어 지문 요약 — 환경과 기술', '요약',
-      '# Environment & Technology\n\n환경 문제를 기술로 해결하려는 시도가 늘고 있다. 다만 기술만으로는 충분하지 않고 **생활 습관의 변화**가 함께 필요하다.\n\n- 재생 에너지 확대\n- 탄소 배출 규제\n- 개인의 소비 선택\n\n다음 지문에서는 반대 입장도 다룰 예정.',
-      false, ['영어', '독해'], 4),
-    note('겨울방학 루틴 아이디어', '아이디어',
-      '## 아침\n- 7:30 기상, 물 한 잔\n- 8:00~9:00 영어 단어·듣기\n\n## 저녁\n- 21:00 오늘 복습\n- 22:30 일기 쓰기\n\n**주말에는 운동 1시간**, 한 달에 한 번은 하루 완전 쉬기.',
-      false, ['루틴', '방학'], 6),
-    note('시험 전날 체크리스트', '기타',
-      '## 준비물\n- [ ] 수험표, 신분증\n- [ ] 컴퓨터용 사인펜, 수정테이프\n- [ ] 시계, 물병\n\n## 마음가짐\n- 새로운 문제는 풀지 않기\n- 11시 전에 자기',
-      false, ['시험'], 9)
-  ];
+  const sci = bk('중1 과학 핵심정리집', '시현의 과학 노트', '#3f6e5a');
+  ch(sci, '제1장 · 물질의 상태 변화',
+    '# 물질의 세 가지 상태\n\n고체·액체·기체는 입자의 배열과 운동이 달라요.\n\n- [x] 고체: 규칙적인 배열, 제자리에서 진동\n- [x] 액체: 느슨한 배열, 흐르는 운동\n- [ ] 기체: 입자가 자유롭게 운동\n\n> 상태 변화는 열을 얻거나 잃을 때 일어나요.\n\n**융해 · 응고 · 기화 · 액화** 네 가지를 꼭 구분해 두기.', 6);
+  ch(sci, '제2장 · 힘과 운동',
+    '# 힘의 종류\n\n중력, 마찰력, 탄성력, 자기력\n\n## 뉴턴의 운동 법칙\n1. 관성의 법칙 — 힘이 없으면 운동 상태가 변하지 않아요.\n2. 가속도의 법칙 — F = ma\n3. 작용·반작용의 법칙\n\n> 계산 문제는 **단위부터** 확인하기. kg과 N을 헷갈리면 다 틀려요.', 4);
+  ch(sci, '제3장 · 생물의 구성',
+    '# 세포에서 개체까지\n\n세포 → 조직 → 기관 → 기관계 → 개체\n\n- [ ] 식물세포와 동물세포의 차이 정리\n- [ ] 현미경 사용법 복습\n\n> 핵심은 "구조가 기능을 따른다"는 것.', 2);
+  const think = bk('오늘의 생각 노트', '매일 세 줄 쓰기', '#8c5a3c');
+  ch(think, '제1장 · 11월의 끝에서',
+    '기말고사가 다가온다. 계획을 다시 세워야겠다.\n\n이번 주는 하루에 2시간씩은 꼭 공부하기로. 운동도 주 4회는 지키고 싶다.\n\n> 오늘의 한 줄: **시작이 반이다.**', 1);
+  ch(think, '제2장 · 비 오는 날의 공부',
+    '하루 종일 비가 왔다. 창문에 부딪히는 소리가 좋아서 책상에 오래 앉아 있었다.\n\n국어 비문학을 두 지문 풀고, 과학 실험 보고서 초안을 잡았다. 집중이 잘 된 날.\n\n- [x] 비문학 2지문\n- [x] 보고서 초안\n- [ ] 오답 정리', 3);
+  ch(think, '제3장 · 겨울방학 루틴',
+    '## 아침\n- 7:30 기상, 물 한 잔\n- 8:00~9:00 영어 단어·듣기\n\n## 저녁\n- 21:00 오늘 복습\n- 22:30 일기 쓰기\n\n**주말에는 운동 1시간**, 한 달에 한 번은 하루 완전 쉬기.', 7);
+  db.books = [sci, think];
 }
 
 if (!DB) {
@@ -1751,14 +2247,15 @@ document.addEventListener('keydown', e => {
    테마 · 내비게이션
    ============================================================ */
 function applyTheme(name, quiet) {
-  if (!['paper', 'light', 'dark'].includes(name)) name = 'paper';
+  if (name === 'paper') name = 'cafe';
+  if (!['cafe', 'light', 'dark'].includes(name)) name = 'cafe';
   document.documentElement.setAttribute('data-theme', name);
   DB.settings.theme = name;
   const meta = $('#metaTheme');
-  if (meta) meta.setAttribute('content', name === 'dark' ? '#0e1116' : name === 'light' ? '#f2f5f9' : '#f4eee2');
+  if (meta) meta.setAttribute('content', name === 'dark' ? '#0e1116' : name === 'light' ? '#f2f5f9' : '#17120e');
   $$('[data-theme-set]').forEach(b => b.classList.toggle('active', b.dataset.themeSet === name));
   const tt = $('#topThemeBtn use');
-  if (tt) tt.setAttribute('href', name === 'dark' ? '#i-moon' : name === 'light' ? '#i-sun' : '#i-leaf');
+  if (tt) tt.setAttribute('href', name === 'dark' ? '#i-moon' : name === 'light' ? '#i-sun' : '#i-coffee');
   if (!quiet) persist();
 }
 
@@ -1783,10 +2280,10 @@ document.addEventListener('click', e => {
 });
 $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
 $('#topThemeBtn').addEventListener('click', () => {
-  const order = ['paper', 'light', 'dark'];
+  const order = ['cafe', 'light', 'dark'];
   const next = order[(order.indexOf(DB.settings.theme) + 1) % order.length];
   applyTheme(next);
-  toast(next === 'paper' ? '클린 페이퍼 테마' : next === 'light' ? '라이트 테마' : '다크 테마', 'ok');
+  toast(next === 'cafe' ? '스터디 카페 테마 ☕' : next === 'light' ? '라이트 테마' : '다크 테마', 'ok');
 });
 
 function updateNavCounts() {
@@ -1921,7 +2418,7 @@ function renderToday() {
     { q: 'study', icon: 'i-play', label: '공부 타이머' },
     { q: 'workout', icon: 'i-dumbbell', label: '운동 기록' },
     { q: 'task', icon: 'i-plus', label: '할 일 추가' },
-    { q: 'note', icon: 'i-note', label: '노트 쓰기' }
+    { q: 'note', icon: 'i-book', label: '책 쓰기' }
   ];
   $('#quickGrid').innerHTML = quick.map(x =>
     '<button class="quick-btn" data-act="quick" data-q="' + x.q + '">' +
@@ -1937,6 +2434,8 @@ function renderToday() {
       '<div class="md-body">' + esc(String(latest.body || '').replace(/\s+/g, ' ').trim().slice(0, 160)) + '</div>' +
     '</div>'
   ) : emptyHTML('i-pen', '아직 일기가 없어요', '오늘 있었던 일을 세 줄만 적어 보세요.', '일기 쓰기', 'diaryNew', 'i-pen');
+
+  renderGrowth();
 }
 function sortTasks(a, b) {
   if (a.done !== b.done) return a.done ? 1 : -1;
@@ -1968,7 +2467,7 @@ ACT.quick = (el, id) => {
   if (q === 'study') { go('study'); }
   else if (q === 'workout') { wkDate = todayYmd(); go('workout'); }
   else if (q === 'task') { ACT.goPlannerAdd(); }
-  else if (q === 'note') { go('notes'); openNoteEditor(null); }
+  else if (q === 'note') { go('notes'); setTimeout(() => { const sel = ensureSelection(); if (!sel.book) openBookEditor(null); else { const t = $('#chapBodyInput'); if (t) t.focus(); } }, 80); }
 };
 ACT.diaryNew = () => { go('diary'); openDiaryEditor(null); };
 
@@ -2193,7 +2692,7 @@ function addStudyLog(minutes, mode, sid, quiet) {
   };
   (DB.studyLog[t] = DB.studyLog[t] || []).push(entry);
   persist();
-  if (currentView === 'study') { renderStudyLog(); renderSubjects(); renderTimerMeta(); updateTimerUI(); }
+  if (currentView === 'study') { renderStudyLog(); renderSubjects(); renderTimerMeta(); updateTimerUI(); renderStudyGrowth(); }
   else if (currentView === 'today') renderToday();
   updateNavCounts();
   if (!quiet) toast(entry.minutes + '분 공부를 기록했어요', 'ok');
@@ -2240,6 +2739,7 @@ function renderStudy() {
   renderSubjects();
   renderTimerMeta();
   updateTimerUI();
+  renderStudyGrowth();
 }
 function renderSubjects() {
   const grid = $('#subjGrid');
@@ -2543,6 +3043,8 @@ function renderWorkout() {
     cells += '<button class="mc-cell' + (on ? ' on' : '') + (ds === todayYmd() ? ' today' : '') + (future && !on ? ' future' : '') + '" data-act="wkGo" data-id="' + ds + '" aria-label="' + fmtDateKr(ds) + (on ? ' 운동함' : '') + '">' + d + '</button>';
   }
   $('#miniCal').innerHTML = '<div class="mc-dow">일</div><div class="mc-dow">월</div><div class="mc-dow">화</div><div class="mc-dow">수</div><div class="mc-dow">목</div><div class="mc-dow">금</div><div class="mc-dow">토</div>' + cells;
+
+  renderWorkoutGrowth();
 }
 
 function openWorkoutEditor(opts) {
@@ -3177,75 +3679,73 @@ document.addEventListener('keydown', e => {
 /* ============================================================
    노트정리
    ============================================================ */
-let noteQuery = '', noteCat = '전체';
-function plainText(s) {
-  return String(s || '')
-    .replace(/^#{1,4}\s+/gm, '')
-    .replace(/^\s*[-*]\s+\[[ xX]\]\s?/gm, '')
-    .replace(/^\s*[-*]\s+/gm, '')
-    .replace(/^\s*>\s?/gm, '')
-    .replace(/\*\*|`/g, '')
-    .trim();
+/* ============================================================
+   내 책 만들기 — 책장 · 목차 · 원고 · 책으로 읽기
+   ============================================================ */
+const BOOK_COLORS = ['#8c5a3c', '#3f6e5a', '#5a5f96', '#a1573f', '#7a6a3a', '#4a6478', '#8a4f6a', '#2f5f6b', '#9a6b2f'];
+let bookSelId = '', chapSelId = '', bookQuery = '', bookFont = 'serif', bookMode = 'write';
+let bookSaveTimer = null;
+const readerState = { id: '', pos: 0 };
+
+function booksFromNotes(notes) {
+  const groups = {};
+  (notes || []).forEach(n => {
+    const cat = String(n.category || '기타');
+    (groups[cat] = groups[cat] || []).push(n);
+  });
+  const palette = ['#8c5a3c', '#3f6e5a', '#5a5f96', '#a1573f', '#7a6a3a', '#4a6478'];
+  const now = new Date().toISOString();
+  return Object.keys(groups).map((cat, i) => ({
+    id: uid('bk'), title: cat + ' 노트', subtitle: '옮겨 온 노트', color: palette[i % palette.length],
+    sample: groups[cat].every(n => n.sample), createdAt: now, updatedAt: now,
+    chapters: groups[cat].map(n => ({
+      id: uid('ch'), title: String(n.title || '제목 없는 장'), body: String(n.body || ''),
+      sample: !!n.sample, createdAt: n.createdAt || now, updatedAt: n.updatedAt || n.createdAt || now
+    }))
+  }));
 }
+
+function bookById(id) { return DB.books.find(b => b.id === id) || null; }
+function currentBook() { return bookById(bookSelId); }
+function currentChapter() { const b = currentBook(); return b ? (b.chapters.find(c => c.id === chapSelId) || null) : null; }
+function bookChars(b) { return (b.chapters || []).reduce((s, c) => s + String(c.body || '').length, 0); }
+function bookWords(b) { return (b.chapters || []).reduce((s, c) => s + wordCount(c.body).words, 0); }
+function wordCount(text) {
+  const t = String(text == null ? '' : text);
+  return {
+    chars: t.length,
+    charsNoSpace: t.replace(/\s/g, '').length,
+    words: t.trim() ? t.trim().split(/\s+/).filter(Boolean).length : 0
+  };
+}
+function shade(hex, amt) {
+  const h = String(hex || '#8c5a3c').replace('#', '');
+  const s = h.length === 3 ? h.split('').map(c => c + c).join('') : h.slice(0, 6);
+  const num = parseInt(s, 16) || 0;
+  const ch = [(num >> 16) & 255, (num >> 8) & 255, num & 255].map(v => {
+    const x = amt < 0 ? v * (1 + amt) : v + (255 - v) * amt;
+    return pad(Math.round(clamp(x, 0, 255)).toString(16));
+  });
+  return '#' + ch.join('');
+}
+function ensureSelection() {
+  let b = bookById(bookSelId);
+  if (!b) { b = DB.books[0] || null; bookSelId = b ? b.id : ''; }
+  if (!b) { chapSelId = ''; return { book: null, chapter: null }; }
+  let c = b.chapters.find(x => x.id === chapSelId) || null;
+  if (!c) { c = b.chapters[0] || null; chapSelId = c ? c.id : ''; }
+  return { book: b, chapter: c };
+}
+
+/* ---------- 서식 렌더 (미리보기 · 독서 공용) ---------- */
 function inlineFmt(s) {
   let t = esc(s);
   t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/`([^`]+)`/g, '<code>$1</code>');
   return t;
 }
-function renderNotes() {
-  // 카테고리 칩
-  $('#catChips').innerHTML = ['전체'].concat(DB.categories).map(c =>
-    '<button class="chip' + (noteCat === c ? ' active' : '') + '" data-act="noteCat" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') +
-    '<button class="chip" data-act="catAdd" aria-label="카테고리 추가" title="카테고리 관리"><svg class="ic sm"><use href="#i-plus"/></svg></button>';
-
-  const q = noteQuery.trim().toLowerCase();
-  let list = DB.notes.slice();
-  if (noteCat !== '전체') list = list.filter(n => n.category === noteCat);
-  if (q) list = list.filter(n =>
-    (n.title || '').toLowerCase().includes(q) ||
-    (n.body || '').toLowerCase().includes(q) ||
-    (n.tags || []).join(' ').toLowerCase().includes(q) ||
-    (n.category || '').toLowerCase().includes(q));
-  list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-  $('#noteCount').textContent = q || noteCat !== '전체' ? list.length + '개' : DB.notes.length + '개';
-  const nsub = $('#view-notes .vh-sub');
-  if (nsub) nsub.textContent = '공부 요약, 아이디어, 체크리스트를 한곳에 모아 두세요' + (DB.notes.length ? ' · 총 ' + DB.notes.length + '개' : '');
-
-  $('#noteGrid').classList.toggle('is-empty', !list.length);
-  if (!list.length) {
-    $('#noteGrid').innerHTML = '<div class="card pad">' + emptyHTML('i-note',
-      DB.notes.length ? '조건에 맞는 노트가 없어요' : '첫 노트를 만들어 보세요',
-      DB.notes.length ? '검색어나 카테고리를 바꿔 보세요.' : '수업 요약, 아이디어, 체크리스트 무엇이든 좋아요.',
-      DB.notes.length ? '' : '새 노트 쓰기', DB.notes.length ? '' : 'noteNew', 'i-plus') + '</div>';
-    return;
-  }
-  $('#noteGrid').innerHTML = list.map(n => {
-    const snip = plainText(n.body).replace(/\n{2,}/g, '\n').slice(0, 260);
-    return '<article class="card note-card' + (n.pinned ? ' pinned' : '') + '" data-act="noteOpen" data-id="' + n.id + '" role="button" tabindex="0" aria-label="' + esc(n.title || '노트') + ' 열기">' +
-      '<div class="nc-top"><span class="nc-cat">' + esc(n.category) + '</span>' +
-        (n.pinned ? '<span class="nc-pin" title="상단 고정"><svg class="ic"><use href="#i-pin"/></svg></span>' : '') +
-      '</div>' +
-      '<div class="nc-title">' + esc(n.title || '제목 없는 노트') + '</div>' +
-      '<div class="nc-body">' + esc(snip) + '</div>' +
-      ((n.tags || []).length ? '<div class="nc-tags">' + n.tags.map(t => '<span class="nc-tag">#' + esc(t) + '</span>').join('') + '</div>' : '') +
-      '<div class="nc-foot"><span>' + fmtDot(String(n.updatedAt || n.createdAt || '').slice(0, 10)) + '</span>' +
-        '<span class="nc-tools">' +
-          '<button class="btn-icon" data-act="notePin" data-id="' + n.id + '" aria-label="상단 고정" title="상단 고정"><svg class="ic"><use href="#i-pin"/></svg></button>' +
-          '<button class="btn-icon" data-act="noteEdit" data-id="' + n.id + '" aria-label="수정" title="수정"><svg class="ic"><use href="#i-edit"/></svg></button>' +
-          '<button class="btn-icon danger" data-act="noteDel" data-id="' + n.id + '" aria-label="삭제" title="삭제"><svg class="ic"><use href="#i-trash"/></svg></button>' +
-        '</span>' +
-      '</div>' +
-    '</article>';
-  }).join('');
-}
-RENDERERS.notes = renderNotes;
-$('#noteSearch').addEventListener('input', e => { noteQuery = e.target.value; renderNotes(); });
-$('#newNoteBtn').addEventListener('click', () => openNoteEditor(null));
-ACT.noteCat = (el, id, e) => { noteCat = el.dataset.cat; renderNotes(); };
-ACT.noteNew = () => openNoteEditor(null);
-
-function renderNoteBody(text, note) {
+function richNode(text, opts) {
+  opts = opts || {};
   const root = document.createElement('div');
   root.className = 'note-body';
   const lines = String(text || '').split('\n');
@@ -3266,15 +3766,13 @@ function renderNoteBody(text, note) {
       const span = document.createElement('span');
       span.textContent = cb[2];
       input.addEventListener('change', () => {
-        const arr = String(note.body).split('\n');
+        if (!opts.getText || !opts.setText) return;
+        const arr = String(opts.getText() || '').split('\n');
         if (idx < arr.length) {
           arr[idx] = arr[idx].replace(/\[([ xX])\]/, input.checked ? '[x]' : '[ ]');
-          note.body = arr.join('\n');
-          note.updatedAt = new Date().toISOString();
-          persist();
-          li.classList.toggle('checked', input.checked);
-          renderNotes();
+          opts.setText(arr.join('\n'));
         }
+        li.classList.toggle('checked', input.checked);
       });
       label.append(input, span);
       li.appendChild(label);
@@ -3315,144 +3813,477 @@ function renderNoteBody(text, note) {
   return root;
 }
 
-function openNoteEditor(note) {
-  const edit = !!note;
-  const cats = DB.categories.slice();
+/* ---------- 화면 ---------- */
+function renderNotes() {
+  const sel = ensureSelection();
+  renderBookShelf();
+  renderStudio(sel);
+  renderBookSearch();
+  const sub = $('#bookSub');
+  if (sub) {
+    const chs = DB.books.reduce((s, b) => s + b.chapters.length, 0);
+    sub.textContent = DB.books.length
+      ? '책 ' + DB.books.length + '권 · ' + chs + '장을 쓰고 있어요. 장을 눌러 이어서 집필하세요.'
+      : '목차를 짜고 한 장씩 채워 넣으면, 어느새 나만의 책 한 권이 돼요.';
+  }
+  const cnt = $('#bookCount');
+  if (cnt) cnt.textContent = DB.books.length ? DB.books.length + '권 · ' + DB.books.reduce((s, b) => s + b.chapters.length, 0) + '장' : '';
+}
+
+function bookCardHTML(b) {
+  const c = safeColor(b.color);
+  const chars = bookChars(b);
+  return '<article class="card book-card' + (b.id === bookSelId ? ' sel' : '') + '" data-act="bookOpen" data-id="' + b.id + '" role="button" tabindex="0" aria-label="' + esc(b.title) + ' 집필하기">' +
+    '<div class="book-cover" style="background:linear-gradient(150deg,' + shade(c, .2) + ',' + c + ' 48%,' + shade(c, -.52) + ')">' +
+      '<span class="book-spine"></span><span class="book-shine"></span>' +
+      '<div class="bc-kicker">' + (b.sample ? 'SAMPLE BOOK' : 'MY BOOK') + '</div>' +
+      '<div class="bc-title">' + esc(b.title || '제목 없는 책') + '</div>' +
+      '<div class="bc-author">' + esc(b.subtitle || '') + '</div>' +
+    '</div>' +
+    '<div class="book-foot"><span class="tiny muted">' + b.chapters.length + '장 · ' + chars.toLocaleString('ko-KR') + '자</span>' +
+      '<span class="book-tools">' +
+        '<button class="btn-icon" data-act="bookRead" data-id="' + b.id + '" aria-label="책으로 읽기" title="책으로 읽기"><svg class="ic"><use href="#i-book"/></svg></button>' +
+        '<button class="btn-icon" data-act="bookEdit" data-id="' + b.id + '" aria-label="책 정보 수정" title="책 정보"><svg class="ic"><use href="#i-edit"/></svg></button>' +
+        '<button class="btn-icon danger" data-act="bookDel" data-id="' + b.id + '" aria-label="책 삭제" title="책 삭제"><svg class="ic"><use href="#i-trash"/></svg></button>' +
+      '</span>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderBookShelf() {
+  const grid = $('#shelfGrid');
+  if (!grid) return;
+  grid.innerHTML = DB.books.map(bookCardHTML).join('') +
+    '<button class="card book-add" data-act="bookNew"><svg class="ic"><use href="#i-plus"/></svg><span>새 책 만들기</span><small>표지 · 제목 정하기</small></button>';
+  const sub = $('#shelfSub');
+  if (sub) {
+    const chs = DB.books.reduce((s, b) => s + b.chapters.length, 0);
+    const chars = DB.books.reduce((s, b) => s + bookChars(b), 0);
+    sub.textContent = DB.books.length ? chs + '장 · ' + chars.toLocaleString('ko-KR') + '자 집필' : '아직 책이 없어요';
+  }
+}
+
+function renderStudio(sel) {
+  const host = $('#studioHost');
+  if (!host) return;
+  sel = sel || ensureSelection();
+  const b = sel.book, ch = sel.chapter;
+  if (!b) {
+    host.innerHTML = '<div class="card pad mt">' + emptyHTML('i-book', '첫 책을 만들어 볼까요?', '표지 색과 제목을 정하면 바로 첫 장이 펼쳐져요. 시험 정리집, 생각 노트, 무엇이든 좋아요.', '새 책 만들기', 'bookNew', 'i-plus') + '</div>';
+    return;
+  }
+  const toc = b.chapters.length
+    ? b.chapters.map((c, i) =>
+      '<div class="chap-item' + (c.id === (ch && ch.id) ? ' active' : '') + '" data-act="chapOpen" data-id="' + c.id + '" role="button" tabindex="0">' +
+        '<span class="chap-num">' + (i + 1) + '</span>' +
+        '<span class="chap-name" title="' + esc(c.title) + '">' + esc(c.title || '제목 없는 장') + '</span>' +
+        '<span class="chap-tools">' +
+          '<button class="btn-icon" data-act="chapUp" data-id="' + c.id + '" aria-label="장 위로" title="위로"><svg class="ic"><use href="#i-up"/></svg></button>' +
+          '<button class="btn-icon" data-act="chapDown" data-id="' + c.id + '" aria-label="장 아래로" title="아래로"><svg class="ic"><use href="#i-down"/></svg></button>' +
+          '<button class="btn-icon danger" data-act="chapDel" data-id="' + c.id + '" aria-label="장 삭제" title="삭제"><svg class="ic"><use href="#i-trash"/></svg></button>' +
+        '</span>' +
+      '</div>').join('')
+    : '<div class="toc-empty">아직 장이 없어요.<br>‘새 장’을 눌러 첫 장을 시작해 보세요.</div>';
+
+  host.innerHTML =
+    '<div class="studio-toolbar">' +
+      '<div class="seg" id="bookModeSeg" role="group" aria-label="원고 보기">' +
+        '<button class="seg-btn' + (bookMode === 'write' ? ' active' : '') + '" data-book-mode="write">원고 쓰기</button>' +
+        '<button class="seg-btn' + (bookMode === 'preview' ? ' active' : '') + '" data-book-mode="preview">미리보기</button>' +
+      '</div>' +
+      '<div class="seg" id="bookFontSeg" role="group" aria-label="글꼴">' +
+        '<button class="seg-btn' + (bookFont === 'serif' ? ' active' : '') + '" data-book-font="serif">명조</button>' +
+        '<button class="seg-btn' + (bookFont === 'sans' ? ' active' : '') + '" data-book-font="sans">고딕</button>' +
+      '</div>' +
+      '<span class="tiny muted">' + esc(b.title) + ' · ' + b.chapters.length + '장 · ' + bookChars(b).toLocaleString('ko-KR') + '자</span>' +
+    '</div>' +
+    '<div class="studio">' +
+      '<div class="card pad">' +
+        '<div class="studio-head">' +
+          '<div class="grow"><div class="eyebrow">CONTENTS</div><div class="st">목차</div></div>' +
+          '<button class="btn ghost sm" data-act="chapAdd"><svg class="ic sm"><use href="#i-plus"/></svg>새 장</button>' +
+        '</div>' +
+        '<div class="toc-list">' + toc + '</div>' +
+        '<div class="toc-foot">' +
+          '<button class="btn soft sm" data-act="bookRead" data-id="' + b.id + '"><svg class="ic sm"><use href="#i-book"/></svg>책으로 읽기</button>' +
+          '<button class="btn ghost sm" data-act="bookEdit" data-id="' + b.id + '"><svg class="ic sm"><use href="#i-edit"/></svg>책 정보</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="studio-main">' + (ch ? manuscriptHTML(b, ch) : '<div class="card pad">' + emptyHTML('i-note', '장이 없어요', '‘새 장’을 눌러 목차에 첫 장을 더해 보세요.', '새 장 추가', 'chapAdd', 'i-plus') + '</div>') + '</div>' +
+    '</div>';
+
+  bindStudio(b, ch);
+}
+
+function manuscriptHTML(b, ch) {
+  const idx = b.chapters.findIndex(c => c.id === ch.id);
+  const wc = wordCount(ch.body);
+  return '<div class="manuscript">' +
+    '<div class="ms-head">' +
+      '<div class="ms-bookname"><svg class="ic sm"><use href="#i-book"/></svg>' + esc(b.title) + '</div>' +
+      '<input class="ms-title" id="chapTitleInput" maxlength="60" value="' + esc(ch.title) + '" aria-label="장 제목" placeholder="장 제목">' +
+    '</div>' +
+    (bookMode === 'preview'
+      ? '<div class="ms-preview" id="chapPreview"></div>'
+      : '<textarea class="ms-body' + (bookFont === 'serif' ? ' serif' : '') + '" id="chapBodyInput" placeholder="# 소제목&#10;본문을 여기에 씁니다.&#10;&#10;- [ ] 체크할 일&#10;> 마음에 남는 문장&#10;&#10;**굵게** 쓰고 싶은 말" aria-label="원고 본문"></textarea>') +
+    '<div class="ms-foot">' +
+      '<span id="msCount">공백 포함 ' + wc.chars.toLocaleString('ko-KR') + '자 · ' + wc.words.toLocaleString('ko-KR') + '단어</span>' +
+      '<span class="ms-saved" id="msSaved"><svg class="ic"><use href="#i-check"/></svg>저장됨</span>' +
+      '<span class="ms-pagenum" id="msPage">p. ' + (idx + 1) + '</span>' +
+    '</div>' +
+    (bookMode === 'preview' ? '' : '<div class="ms-hint"><code># 소제목</code> · <code>**강조**</code> · <code>&gt; 인용</code> · <code>- [ ] 체크</code> — 쓰는 대로 자동 저장돼요.</div>') +
+  '</div>';
+}
+
+function bindStudio(b, ch) {
+  const bodyEl = $('#chapBodyInput');
+  const titleEl = $('#chapTitleInput');
+  if (bodyEl && ch) {
+    bodyEl.value = ch.body || '';
+    bodyEl.addEventListener('input', () => {
+      ch.body = bodyEl.value;
+      ch.updatedAt = new Date().toISOString();
+      const wc = wordCount(ch.body);
+      const cnt = $('#msCount');
+      if (cnt) cnt.textContent = '공백 포함 ' + wc.chars.toLocaleString('ko-KR') + '자 · ' + wc.words.toLocaleString('ko-KR') + '단어';
+      scheduleBookSave();
+    });
+    try { bodyEl.style.height = 'auto'; } catch (e) {}
+  }
+  if (titleEl && ch) {
+    titleEl.addEventListener('input', () => {
+      ch.title = titleEl.value;
+      ch.updatedAt = new Date().toISOString();
+      const item = $('.chap-item.active .chap-name');
+      if (item) item.textContent = ch.title || '제목 없는 장';
+      scheduleBookSave();
+    });
+    titleEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); bodyEl && bodyEl.focus(); } });
+  }
+  const prev = $('#chapPreview');
+  if (prev && ch) {
+    prev.innerHTML = '';
+    prev.appendChild(richNode(ch.body || '아직 이 장에 쓴 글이 없어요. ‘원고 쓰기’로 돌아가 채워 보세요.', {
+      getText: () => ch.body,
+      setText: v => {
+        ch.body = v; ch.updatedAt = new Date().toISOString();
+        persist();
+        const wc = wordCount(ch.body);
+        const cnt = $('#msCount');
+        if (cnt) cnt.textContent = '공백 포함 ' + wc.chars.toLocaleString('ko-KR') + '자 · ' + wc.words.toLocaleString('ko-KR') + '단어';
+      }
+    }));
+  }
+}
+
+function scheduleBookSave() {
+  const el = $('#msSaved');
+  if (el) { el.classList.add('saving'); el.innerHTML = '<svg class="ic"><use href="#i-clock"/></svg>저장 중…'; }
+  clearTimeout(bookSaveTimer);
+  bookSaveTimer = setTimeout(() => {
+    const b = currentBook();
+    if (b) b.updatedAt = new Date().toISOString();
+    persist();
+    renderBookShelf();
+    const s = $('#msSaved');
+    if (s) { s.classList.remove('saving'); s.innerHTML = '<svg class="ic"><use href="#i-check"/></svg>저장됨'; }
+    const sub = $('#bookSub');
+    if (sub) sub.textContent = '책 ' + DB.books.length + '권 · ' + DB.books.reduce((n, x) => n + x.chapters.length, 0) + '장을 쓰고 있어요. 장을 눌러 이어서 집필하세요.';
+  }, 420);
+}
+
+function renderBookSearch() {
+  const box = $('#searchHits');
+  if (!box) return;
+  const q = bookQuery.trim().toLowerCase();
+  if (!q) { box.innerHTML = ''; return; }
+  const rows = [];
+  DB.books.forEach(b => {
+    b.chapters.forEach(c => {
+      const hay = (b.title + ' ' + b.subtitle + ' ' + c.title + ' ' + c.body).toLowerCase();
+      if (!hay.includes(q)) return;
+      const body = String(c.body || '');
+      const at = body.toLowerCase().indexOf(q);
+      const snip = at >= 0 ? body.slice(Math.max(0, at - 26), at + 54).replace(/\s+/g, ' ') : body.replace(/\s+/g, ' ').slice(0, 70);
+      rows.push({ b, c, snip });
+    });
+  });
+  if (!rows.length) {
+    box.innerHTML = '<div class="search-hits"><div class="tiny muted" style="padding:4px 2px">‘' + esc(bookQuery) + '’와 맞는 장이 없어요.</div></div>';
+    return;
+  }
+  box.innerHTML = '<div class="search-hits">' + rows.slice(0, 12).map(r =>
+    '<button class="hit" data-act="bookJump" data-book="' + r.b.id + '" data-id="' + r.c.id + '">' +
+      '<span class="hit-main"><span class="hit-t">' + esc(r.c.title || '제목 없는 장') + '</span>' +
+      '<span class="hit-s">' + esc(r.snip) + '</span></span>' +
+      '<span class="hit-b">' + esc(r.b.title) + '</span>' +
+    '</button>').join('') + '</div>';
+}
+
+/* ---------- 책 만들기 · 수정 ---------- */
+function openBookEditor(book) {
+  const edit = !!book;
   const body = document.createElement('div');
   body.className = 'form-grid';
   body.innerHTML =
-    '<div class="field"><label class="label" for="noteTitleInput">제목</label>' +
-      '<input class="input" id="noteTitleInput" maxlength="80" placeholder="노트 제목"></div>' +
-    '<div class="form-cols">' +
-      '<div class="field"><label class="label" for="noteCatSelect">카테고리</label><select class="select" id="noteCatSelect">' +
-        cats.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('') + '</select></div>' +
-      '<div class="field"><label class="label" for="noteTagsInput">태그</label><input class="input" id="noteTagsInput" maxlength="80" placeholder="쉼표로 구분 (예: 미적분, 기말)"></div>' +
-    '</div>' +
-    '<div class="field"><label class="label" for="noteBodyInput">내용</label>' +
-      '<textarea class="textarea" id="noteBodyInput" rows="12" placeholder="# 제목&#10;- [ ] 체크할 일&#10;- [x] 끝난 일&#10;&#10;**굵게**, `코드`, > 인용도 쓸 수 있어요."></textarea></div>' +
-    '<div class="format-hint">형식: <code># 제목</code> · <code>- 목록</code> · <code>- [ ] 체크박스</code> · <code>**굵게**</code> · <code>&gt; 인용</code></div>';
-  $('#noteTitleInput', body).value = note ? note.title : '';
-  $('#noteCatSelect', body).value = note && cats.includes(note.category) ? note.category : (cats[0] || '기타');
-  $('#noteTagsInput', body).value = note ? (note.tags || []).join(', ') : '';
-  $('#noteBodyInput', body).value = note ? note.body : '';
+    '<div class="field"><label class="label" for="bookTitleInput">책 제목</label>' +
+      '<input class="input" id="bookTitleInput" maxlength="40" placeholder="예: 중1 과학 핵심정리집"></div>' +
+    '<div class="field"><label class="label" for="bookSubInput">부제 · 지은이</label>' +
+      '<input class="input" id="bookSubInput" maxlength="40" placeholder="예: 시현의 과학 노트"></div>' +
+    '<div class="field"><span class="label">표지 색</span><div class="chips" id="bookColors">' +
+      BOOK_COLORS.map((c, i) => '<button type="button" class="chip' + ((edit ? safeColor(book.color) === c : i === 0) ? ' active' : '') + '" data-bcolor="' + c + '" style="width:34px;height:34px;padding:0;justify-content:center" aria-label="표지 색 ' + c + '"><span class="dot" style="width:16px;height:16px;background:' + c + ';opacity:1"></span></button>').join('') +
+    '</div></div>' +
+    '<div class="tiny muted">' + (edit ? '제목과 표지를 바꿔도 원고는 그대로 남아요.' : '책을 만들면 첫 장이 함께 생겨요. 목차에서 장을 더하거나 순서를 바꿀 수 있어요.') + '</div>';
+  $('#bookTitleInput', body).value = edit ? book.title : '';
+  $('#bookSubInput', body).value = edit ? (book.subtitle || '') : '';
+  let chosen = edit ? safeColor(book.color) : BOOK_COLORS[0];
+  $$('#bookColors .chip', body).forEach(btn => btn.addEventListener('click', () => {
+    chosen = btn.dataset.bcolor;
+    $$('#bookColors .chip', body).forEach(x => x.classList.toggle('active', x === btn));
+  }));
   openModal({
-    title: edit ? '노트 수정' : '새 노트',
-    sub: '체크리스트와 굵은 글씨를 그대로 쓸 수 있어요.',
+    title: edit ? '책 정보 수정' : '새 책 만들기',
+    sub: edit ? '표지와 제목을 다듬어 보세요.' : '오늘부터 한 장씩 채워질 나만의 책이에요.',
     body,
-    wide: true,
     actions: [
-      edit ? { label: '삭제', kind: 'danger', icon: 'i-trash', onClick: async () => {
-        const ok = await confirmDialog({ title: '노트를 삭제할까요?', msg: '“' + (note.title || '제목 없는 노트') + '” 노트가 사라져요.', okText: '삭제', kind: 'danger', icon: 'i-trash' });
-        if (!ok) return;
-        DB.notes = DB.notes.filter(x => x.id !== note.id);
-        persist(); closeModal(); renderNotes(); toast('노트를 삭제했어요', 'ok');
-      } } : { spacer: true },
-      { label: '취소', kind: 'ghost', onClick: closeModal },
-      { label: edit ? '저장' : '만들기', kind: 'primary', icon: 'i-check', onClick: () => {
-        const title = $('#noteTitleInput', body).value.trim();
-        const text = $('#noteBodyInput', body).value;
-        if (!title && !text.trim()) { toast('제목이나 내용을 적어 주세요', 'bad'); $('#noteTitleInput', body).focus(); return; }
-        const cat = $('#noteCatSelect', body).value || '기타';
-        const tags = $('#noteTagsInput', body).value.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean).slice(0, 8);
-        const now = new Date().toISOString();
-        if (edit) {
-          Object.assign(note, { title, body: text, category: cat, tags, updatedAt: now });
-        } else {
-          DB.notes.push({ id: uid('nt'), title, body: text, category: cat, tags, pinned: false, createdAt: now, updatedAt: now });
+      edit ? {
+        label: '책 삭제', kind: 'danger', icon: 'i-trash', onClick: async () => {
+          const ok = await confirmDialog({
+            title: '이 책을 삭제할까요?',
+            msg: '“' + book.title + '” 책과 ' + book.chapters.length + '장의 원고가 모두 사라져요. 되돌릴 수 없어요.',
+            okText: '삭제', kind: 'danger', icon: 'i-trash'
+          });
+          if (!ok) return;
+          DB.books = DB.books.filter(b => b.id !== book.id);
+          bookSelId = ''; chapSelId = '';
+          persist(); closeModal(); renderNotes(); toast('책을 삭제했어요', 'ok');
         }
-        if (!persist()) return;
-        closeModal(); renderNotes(); toast(edit ? '노트를 저장했어요' : '노트를 만들었어요', 'ok');
-      } }
+      } : { spacer: true },
+      { label: '취소', kind: 'ghost', onClick: closeModal },
+      {
+        label: edit ? '저장' : '만들기', kind: 'primary', icon: 'i-check', onClick: () => {
+          const title = $('#bookTitleInput', body).value.trim();
+          const subtitle = $('#bookSubInput', body).value.trim().slice(0, 40);
+          if (!title) { toast('책 제목을 입력해 주세요', 'bad'); $('#bookTitleInput', body).focus(); return; }
+          const now = new Date().toISOString();
+          if (edit) {
+            Object.assign(book, { title, subtitle, color: chosen, updatedAt: now });
+          } else {
+            const nb = {
+              id: uid('bk'), title, subtitle, color: chosen, sample: false,
+              createdAt: now, updatedAt: now,
+              chapters: [{ id: uid('ch'), title: '제1장 · 첫 문장', body: '', createdAt: now, updatedAt: now }]
+            };
+            DB.books.push(nb);
+            bookSelId = nb.id;
+            chapSelId = nb.chapters[0].id;
+          }
+          persist(); closeModal(); renderNotes();
+          toast(edit ? '책 정보를 저장했어요' : '새 책을 만들었어요. 첫 장을 펼쳐 보세요!', 'ok');
+          if (!edit) setTimeout(() => { const t = $('#chapTitleInput'); if (t) { t.focus(); t.select(); } }, 80);
+        }
+      }
     ]
   });
 }
-ACT.noteOpen = (el, id) => {
-  const n = DB.notes.find(x => x.id === id);
-  if (!n) return;
-  const body = document.createElement('div');
-  const meta = document.createElement('div');
-  meta.className = 'notes-toolbar';
-  meta.style.marginBottom = '12px';
-  meta.innerHTML = '<span class="nc-cat">' + esc(n.category) + '</span>' +
-    '<span class="tiny muted">' + fmtDot(String(n.updatedAt || n.createdAt || '').slice(0, 10)) + ' 수정</span>' +
-    (n.pinned ? '<span class="tiny" style="color:var(--accent);display:flex;align-items:center;gap:3px"><svg class="ic sm"><use href="#i-pin"/></svg>고정됨</span>' : '') +
-    ((n.tags || []).length ? '<span class="tiny muted">' + n.tags.map(t => '#' + esc(t)).join(' ') + '</span>' : '');
-  const h = document.createElement('h3');
-  h.style.cssText = 'font-size:20px;font-weight:800;letter-spacing:-.03em;margin:0 0 10px';
-  h.textContent = n.title || '제목 없는 노트';
-  body.append(meta, h, renderNoteBody(n.body, n));
-  openModal({
-    title: '노트',
-    sub: '체크박스는 눌러서 바로 완료할 수 있어요.',
-    body,
-    wide: true,
-    actions: [
-      { label: '삭제', kind: 'danger', icon: 'i-trash', onClick: async () => {
-        const ok = await confirmDialog({ title: '노트를 삭제할까요?', msg: '“' + (n.title || '제목 없는 노트') + '” 노트가 사라져요.', okText: '삭제', kind: 'danger', icon: 'i-trash' });
-        if (!ok) return;
-        DB.notes = DB.notes.filter(x => x.id !== n.id);
-        persist(); closeModal(); renderNotes(); toast('노트를 삭제했어요', 'ok');
-      } },
-      { spacer: true },
-      { label: '닫기', kind: 'ghost', onClick: closeModal },
-      { label: '수정', kind: 'primary', icon: 'i-edit', onClick: () => { closeModal(); setTimeout(() => openNoteEditor(n), 60); } }
-    ]
+
+/* ---------- 목차 조작 ---------- */
+ACT.bookNew = () => openBookEditor(null);
+ACT.bookEdit = (el, id) => { const b = bookById(id); if (b) openBookEditor(b); };
+ACT.bookOpen = (el, id) => {
+  bookSelId = id;
+  chapSelId = '';
+  ensureSelection();
+  bookQuery = '';
+  const search = $('#bookSearch'); if (search) search.value = '';
+  renderNotes();
+  if (window.innerWidth < 900) {
+    setTimeout(() => { const s = $('#studioHost'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  }
+};
+ACT.bookJump = (el) => {
+  bookSelId = el.dataset.book;
+  chapSelId = el.dataset.id;
+  bookQuery = '';
+  const search = $('#bookSearch'); if (search) search.value = '';
+  renderNotes();
+  const s = $('#studioHost'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+ACT.bookDel = async (el, id) => {
+  const b = bookById(id);
+  if (!b) return;
+  const ok = await confirmDialog({
+    title: '이 책을 삭제할까요?',
+    msg: '“' + b.title + '” 책과 ' + b.chapters.length + '장의 원고가 모두 사라져요. 되돌릴 수 없어요.',
+    okText: '삭제', kind: 'danger', icon: 'i-trash'
   });
-};
-ACT.noteEdit = (el, id) => { const n = DB.notes.find(x => x.id === id); if (n) openNoteEditor(n); };
-ACT.noteDel = async (el, id) => {
-  const n = DB.notes.find(x => x.id === id);
-  if (!n) return;
-  const ok = await confirmDialog({ title: '노트를 삭제할까요?', msg: '“' + (n.title || '제목 없는 노트') + '” 노트가 사라져요.', okText: '삭제', kind: 'danger', icon: 'i-trash' });
   if (!ok) return;
-  DB.notes = DB.notes.filter(x => x.id !== id);
-  persist(); renderNotes(); toast('노트를 삭제했어요', 'ok');
+  DB.books = DB.books.filter(x => x.id !== id);
+  if (bookSelId === id) { bookSelId = ''; chapSelId = ''; }
+  persist(); renderNotes(); toast('책을 삭제했어요', 'ok');
 };
-ACT.notePin = (el, id) => {
-  const n = DB.notes.find(x => x.id === id);
-  if (!n) return;
-  n.pinned = !n.pinned;
-  n.updatedAt = n.updatedAt;
-  persist(); renderNotes(); toast(n.pinned ? '상단에 고정했어요' : '고정을 풀었어요', 'ok');
+ACT.chapOpen = (el, id) => {
+  chapSelId = id;
+  renderNotes();
 };
-ACT.catAdd = () => openCategoryManager();
-function openCategoryManager() {
-  const body = document.createElement('div');
-  body.className = 'form-grid';
-  body.innerHTML = '<div class="field"><label class="label" for="newCatInput">새 카테고리</label>' +
-    '<div style="display:flex;gap:6px"><input class="input" id="newCatInput" maxlength="12" placeholder="예: 시험대비"><button class="btn ghost" id="newCatBtn">추가</button></div></div>' +
-    '<div class="field"><span class="label">현재 카테고리</span><div class="cat-manage" id="catManage"></div></div>' +
-    '<div class="tiny muted">카테고리를 삭제하면 그 카테고리의 노트는 ‘기타’로 옮겨져요.</div>';
-  function paint() {
-    $('#catManage', body).innerHTML = DB.categories.map(c =>
-      '<span class="cat-chip">' + esc(c) + '<button data-cat-del="' + esc(c) + '" aria-label="' + esc(c) + ' 삭제"><svg class="ic sm"><use href="#i-x"/></svg></button></span>').join('');
-    $$('[data-cat-del]', body).forEach(b => b.addEventListener('click', async () => {
-      const c = b.dataset.catDel;
-      if (DB.categories.length <= 1) { toast('카테고리는 하나 이상 있어야 해요', 'bad'); return; }
-      const used = DB.notes.filter(n => n.category === c).length;
-      const ok = await confirmDialog({ title: '카테고리를 삭제할까요?', msg: used ? '이 카테고리의 노트 ' + used + '개가 ‘기타’로 옮겨져요.' : '사용하지 않는 카테고리예요.', okText: '삭제', kind: 'danger', icon: 'i-trash' });
-      if (!ok) return;
-      DB.categories = DB.categories.filter(x => x !== c);
-      DB.notes.forEach(n => { if (n.category === c) n.category = '기타'; });
-      persist(); paint(); renderNotes(); toast('카테고리를 삭제했어요', 'ok');
+ACT.chapAdd = () => {
+  const b = currentBook();
+  if (!b) { openBookEditor(null); return; }
+  const now = new Date().toISOString();
+  const c = { id: uid('ch'), title: '제' + (b.chapters.length + 1) + '장 · 새 장', body: '', createdAt: now, updatedAt: now };
+  b.chapters.push(c);
+  b.updatedAt = now;
+  chapSelId = c.id;
+  bookMode = 'write';
+  persist(); renderNotes();
+  setTimeout(() => { const t = $('#chapTitleInput'); if (t) { t.focus(); t.select(); } }, 70);
+  toast('새 장을 더했어요', 'ok');
+};
+ACT.chapUp = (el, id) => moveChapter(id, -1);
+ACT.chapDown = (el, id) => moveChapter(id, 1);
+function moveChapter(id, dir) {
+  const b = currentBook();
+  if (!b) return;
+  const i = b.chapters.findIndex(c => c.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= b.chapters.length) return;
+  const tmp = b.chapters[i];
+  b.chapters[i] = b.chapters[j];
+  b.chapters[j] = tmp;
+  b.updatedAt = new Date().toISOString();
+  persist(); renderNotes();
+}
+ACT.chapDel = async (el, id) => {
+  const b = currentBook();
+  if (!b) return;
+  const c = b.chapters.find(x => x.id === id);
+  if (!c) return;
+  const ok = await confirmDialog({
+    title: '이 장을 삭제할까요?',
+    msg: '“' + (c.title || '제목 없는 장') + '” 원고가 사라져요. 되돌릴 수 없어요.',
+    okText: '삭제', kind: 'danger', icon: 'i-trash'
+  });
+  if (!ok) return;
+  const idx = b.chapters.findIndex(x => x.id === id);
+  b.chapters.splice(idx, 1);
+  if (chapSelId === id) chapSelId = b.chapters[Math.min(idx, b.chapters.length - 1)] ? b.chapters[Math.min(idx, b.chapters.length - 1)].id : '';
+  persist(); renderNotes(); toast('장을 삭제했어요', 'ok');
+};
+
+/* ---------- 책으로 읽기 ---------- */
+function readerPages(b) {
+  return [{ kind: 'cover' }].concat([{ kind: 'toc' }], b.chapters.map((c, i) => ({ kind: 'chapter', ch: c, i })));
+}
+function openReader(id, pos) {
+  const b = bookById(id);
+  if (!b) return;
+  if (!b.chapters.length) { toast('먼저 장을 하나 써 주세요', 'info'); return; }
+  readerState.id = id;
+  readerState.pos = typeof pos === 'number' ? pos : 0;
+  $('#readerWrap').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderReader();
+}
+function closeReader() {
+  $('#readerWrap').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function readerMove(d) {
+  const b = bookById(readerState.id);
+  if (!b) return;
+  const pages = readerPages(b);
+  readerState.pos = clamp(readerState.pos + d, 0, pages.length - 1);
+  renderReader();
+}
+function renderReader() {
+  const b = bookById(readerState.id);
+  if (!b) { closeReader(); return; }
+  const pages = readerPages(b);
+  readerState.pos = clamp(readerState.pos, 0, pages.length - 1);
+  const p = pages[readerState.pos];
+  const page = $('#readerPage');
+  if (!page) return;
+  page.className = 'reader-page';
+  page.style.background = '';
+  page.style.color = '';
+  $('#readerTitle').textContent = b.title;
+  $('#readerPos').textContent = (readerState.pos + 1) + ' / ' + pages.length;
+  const bar = $('#readerBar'); if (bar) bar.style.width = ((readerState.pos + 1) / pages.length * 100).toFixed(1) + '%';
+  $('#readerPrev').disabled = readerState.pos === 0;
+  $('#readerNext').disabled = readerState.pos === pages.length - 1;
+
+  if (p.kind === 'cover') {
+    const c = safeColor(b.color);
+    page.classList.add('reader-cover');
+    page.style.background = 'linear-gradient(155deg,' + shade(c, .22) + ',' + c + ' 46%,' + shade(c, -.55) + ')';
+    page.style.color = '#fff';
+    page.innerHTML =
+      '<div class="rc-mark">MY BOOK</div>' +
+      '<div class="rc-title">' + esc(b.title || '제목 없는 책') + '</div>' +
+      (b.subtitle ? '<div class="rc-sub">' + esc(b.subtitle) + '</div>' : '') +
+      '<div class="rc-line"></div>' +
+      '<div class="rc-meta">' + b.chapters.length + '장 · ' + bookChars(b).toLocaleString('ko-KR') + '자 · ' + bookWords(b).toLocaleString('ko-KR') + '단어</div>' +
+      '<div class="rc-meta" style="margin-top:4px;opacity:.62">' + esc(fmtDateFull(String(b.updatedAt || '').slice(0, 10) || todayYmd())) + ' 기준</div>';
+  } else if (p.kind === 'toc') {
+    page.innerHTML =
+      '<div class="rp-kicker">CONTENTS</div>' +
+      '<div class="rp-title">차례</div>' +
+      '<div class="reader-toc">' + b.chapters.map((c, i) =>
+        '<button data-rpos="' + (i + 2) + '"><span class="rt-n">' + pad(i + 1) + '</span>' +
+        '<span>' + esc(c.title || '제목 없는 장') + '</span><span class="rt-dots"></span>' +
+        '<span class="rt-p">p. ' + (i + 1) + '</span></button>').join('') + '</div>';
+    $$('[data-rpos]', page).forEach(btn => btn.addEventListener('click', () => {
+      readerState.pos = Number(btn.dataset.rpos);
+      renderReader();
+    }));
+  } else {
+    const ch = p.ch;
+    page.innerHTML =
+      '<div class="rp-kicker">제 ' + (p.i + 1) + ' 장</div>' +
+      '<div class="rp-title">' + esc(String(ch.title || '제목 없는 장').replace(/^\s*제\s*\d+\s*장\s*[·.\-:]?\s*/, '') || '제목 없는 장') + '</div>' +
+      '<div class="rp-body"></div>' +
+      '<div class="rp-foot"><span>' + esc(b.title) + '</span><span class="rp-pageno">p. ' + (p.i + 1) + '</span></div>';
+    const bodyBox = $('.rp-body', page);
+    bodyBox.appendChild(richNode(ch.body || '(아직 비어 있는 장이에요)', {
+      getText: () => ch.body,
+      setText: v => { ch.body = v; ch.updatedAt = new Date().toISOString(); persist(); }
     }));
   }
-  function addCat() {
-    const input = $('#newCatInput', body);
-    const name = input.value.trim().replace(/\s+/g, ' ');
-    if (!name) { input.focus(); return; }
-    if (DB.categories.includes(name)) { toast('이미 있는 카테고리예요', 'bad'); return; }
-    DB.categories.push(name);
-    persist(); input.value = ''; paint(); renderNotes(); toast('카테고리를 추가했어요', 'ok');
-  }
-  paint();
-  $('#newCatBtn', body).addEventListener('click', addCat);
-  $('#newCatInput', body).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCat(); } });
-  openModal({ title: '카테고리 관리', body, actions: [{ label: '닫기', kind: 'primary', onClick: closeModal }] });
+  const stage = $('.reader-stage');
+  if (stage) stage.scrollTop = 0;
 }
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('note-card')) e.target.click();
+$('#readerClose').addEventListener('click', closeReader);
+$('#readerPrev').addEventListener('click', () => readerMove(-1));
+$('#readerNext').addEventListener('click', () => readerMove(1));
+$('#readerToc').addEventListener('click', () => { readerState.pos = 1; renderReader(); });
+$('#readBookBtn').addEventListener('click', () => {
+  const sel = ensureSelection();
+  if (!sel.book) { toast('먼저 책을 만들어 주세요', 'info'); return; }
+  openReader(sel.book.id, 0);
 });
+ACT.bookRead = (el, id) => openReader(id, 0);
+$('#newBookBtn').addEventListener('click', () => openBookEditor(null));
+$('#bookSearch').addEventListener('input', e => { bookQuery = e.target.value; renderBookSearch(); });
+document.addEventListener('keydown', e => {
+  if ($('#readerWrap').classList.contains('open')) {
+    if (e.key === 'Escape') { closeReader(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); readerMove(1); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); readerMove(-1); return; }
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('book-card')) {
+    e.preventDefault(); e.target.click();
+  }
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('chap-item')) {
+    e.preventDefault(); e.target.click();
+  }
+});
+document.addEventListener('click', e => {
+  const bm = e.target.closest('[data-book-mode]');
+  if (bm) { bookMode = bm.dataset.bookMode; renderNotes(); return; }
+  const bf = e.target.closest('[data-book-font]');
+  if (bf) { bookFont = bf.dataset.bookFont; renderNotes(); return; }
+});
+RENDERERS.notes = renderNotes;
 
 /* ============================================================
    설정 · 백업
@@ -3460,7 +4291,8 @@ document.addEventListener('keydown', e => {
 function dataCounts() {
   const study = Object.keys(DB.studyLog).reduce((a, k) => a + (DB.studyLog[k] || []).length, 0);
   const wk = Object.keys(DB.workouts).reduce((a, k) => a + (DB.workouts[k] || []).length, 0);
-  return { study, wk, tasks: DB.tasks.length, diary: DB.diary.length, notes: DB.notes.length };
+  const chapters = DB.books.reduce((a, b) => a + b.chapters.length, 0);
+  return { study, wk, tasks: DB.tasks.length, diary: DB.diary.length, books: DB.books.length, chapters };
 }
 function renderSettings() {
   $('#setName').value = DB.settings.name || '';
@@ -3471,7 +4303,8 @@ function renderSettings() {
   try { bytes = new Blob([JSON.stringify(DB)]).size; } catch (e) { bytes = JSON.stringify(DB).length; }
   $('#dataStats').innerHTML =
     '<span>일기 <b>' + c.diary + '</b></span>' +
-    '<span>노트 <b>' + c.notes + '</b></span>' +
+    '<span>책 <b>' + c.books + '</b></span>' +
+    '<span>챕터 <b>' + c.chapters + '</b></span>' +
     '<span>할 일 <b>' + c.tasks + '</b></span>' +
     '<span>공부 기록 <b>' + c.study + '</b></span>' +
     '<span>운동 기록 <b>' + c.wk + '</b></span>' +
@@ -3551,6 +4384,8 @@ function stripSampleData() {
   DB.tasks = DB.tasks.filter(x => !x.sample);
   DB.diary = DB.diary.filter(x => !x.sample);
   DB.notes = DB.notes.filter(x => !x.sample);
+  DB.books = DB.books.filter(x => !x.sample);
+  DB.books.forEach(b => { b.chapters = (b.chapters || []).filter(c => !c.sample); });
   Object.keys(DB.studyLog).forEach(k => {
     DB.studyLog[k] = (DB.studyLog[k] || []).filter(x => !x.sample);
     if (!DB.studyLog[k].length) delete DB.studyLog[k];
@@ -3561,7 +4396,8 @@ function stripSampleData() {
   });
 }
 $('#clearSampleBtn').addEventListener('click', async () => {
-  const hasSample = DB.diary.some(x => x.sample) || DB.notes.some(x => x.sample) || DB.tasks.some(x => x.sample) ||
+  const hasSample = DB.diary.some(x => x.sample) || DB.notes.some(x => x.sample) || DB.books.some(x => x.sample) ||
+    DB.books.some(b => (b.chapters || []).some(c => c.sample)) || DB.tasks.some(x => x.sample) ||
     DB.subjects.some(x => x.sample) || DB.dd.some(x => x.sample) || DB.workoutPresets.some(x => x.sample) ||
     Object.values(DB.studyLog).some(l => l.some(x => x.sample)) || Object.values(DB.workouts).some(l => l.some(x => x.sample));
   if (!hasSample) { toast('지울 샘플 데이터가 없어요', 'info'); return; }
@@ -3595,8 +4431,624 @@ $('#resetAllBtn').addEventListener('click', async () => {
 /* ============================================================
    시작
    ============================================================ */
+/* ============================================================
+   성장 그래프 — 데이터 집계 · SVG 차트 (외부 라이브러리 없음)
+   ============================================================ */
+let chartSeq = 0;
+const chartJobs = new Map();
+let studyRange = 7;
+let wkMetric = 'set';
+let wkRange = 14;
+
+function debounce(fn, ms) {
+  let t = null;
+  return function () { const a = arguments, self = this; clearTimeout(t); t = setTimeout(() => fn.apply(self, a), ms || 150); };
+}
+function dayRange(n, endYmd2) {
+  const end = endYmd2 || todayYmd();
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(shiftYmd(end, -i));
+  return out;
+}
+function sumStudy(startAgo, n) {
+  let s = 0;
+  for (let i = startAgo; i < startAgo + n; i++) s += studyMinutes(shiftYmd(todayYmd(), -i));
+  return s;
+}
+function totalStudyMinutes() {
+  let s = 0;
+  Object.keys(DB.studyLog).forEach(d => { s += studyMinutes(d); });
+  return s;
+}
+function studyDayCount() {
+  return Object.keys(DB.studyLog).filter(d => studyMinutes(d) > 0).length;
+}
+function studyStreak() {
+  let d = todayYmd(), n = 0;
+  if (studyMinutes(d) <= 0) d = shiftYmd(d, -1);
+  while (studyMinutes(d) > 0) { n++; d = shiftYmd(d, -1); }
+  return n;
+}
+function studySeries(n) {
+  return dayRange(n).map(d => ({ date: d, v: studyMinutes(d) }));
+}
+function subjectTotals() {
+  const map = {};
+  Object.keys(DB.studyLog).forEach(day => {
+    (DB.studyLog[day] || []).forEach(e => {
+      const key = e.subjectId || ('name:' + (e.subjectName || '공부'));
+      if (!map[key]) map[key] = { id: e.subjectId || '', name: e.subjectName || '공부', v: 0 };
+      map[key].v += Number(e.minutes) || 0;
+    });
+  });
+  const arr = Object.keys(map).map(k => map[k]).filter(x => x.v > 0);
+  arr.sort((a, b) => b.v - a.v);
+  arr.forEach((x, i) => {
+    const s = x.id ? subjectById(x.id) : null;
+    x.color = s ? safeColor(s.color) : SUBJECT_COLORS[i % SUBJECT_COLORS.length];
+  });
+  return arr;
+}
+function workoutSeries(n) {
+  return dayRange(n).map(d => {
+    const list = workoutsOn(d);
+    const minutes = list.reduce((s, w) => s + (w.type === 'time' ? (Number(w.minutes) || 0) : 0), 0);
+    const sets = list.reduce((s, w) => s + (Number(w.sets) || 0), 0);
+    const reps = list.reduce((s, w) => s + (Number(w.reps) || 0), 0);
+    return {
+      date: d, minutes, sets, count: list.length,
+      v: minutes,
+      extra: list.length ? list.slice(0, 2).map(w => w.name).join(', ') + (list.length > 2 ? ' 외 ' + (list.length - 2) + '개' : '') + ' · ' + sets + '세트' : ''
+    };
+  });
+}
+function workoutStats() {
+  const ws = ymd(startOfWeek(new Date()));
+  const we = shiftYmd(ws, 6);
+  const days = Object.keys(DB.workouts).filter(d => (DB.workouts[d] || []).length);
+  const weekDays = days.filter(d => d >= ws && d <= we).length;
+  let weekSets = 0, totalSets = 0, totalItems = 0, weekMin = 0;
+  Object.keys(DB.workouts).forEach(d => {
+    const list = DB.workouts[d] || [];
+    totalItems += list.length;
+    const sets = list.reduce((a, w) => a + (Number(w.sets) || 0), 0);
+    const mins = list.reduce((a, w) => a + (w.type === 'time' ? (Number(w.minutes) || 0) : 0), 0);
+    totalSets += sets;
+    if (d >= ws && d <= we) { weekSets += sets; weekMin += mins; }
+  });
+  return {
+    totalDays: days.length, weekDays, weekSets, totalSets, totalItems, weekMin,
+    weekPct: clamp(Math.round(weekDays / 7 * 100), 0, 100),
+    streak: workoutStreak()
+  };
+}
+function growthSummary() {
+  const total = totalStudyMinutes();
+  const last7 = sumStudy(0, 7), prev7 = sumStudy(7, 7);
+  return { total, last7, prev7, delta: last7 - prev7, days: studyDayCount(), streak: studyStreak() };
+}
+
+/* ---------- 차트 그리기 ---------- */
+function axisScale(maxVal) {
+  const steps = [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 480, 600, 720, 900, 1200];
+  const st = steps.find(s => s * 3 >= maxVal) || (Math.ceil(maxVal / 900) * 900);
+  return { step: st, max: st * 3 };
+}
+function axisLabel(v) {
+  if (v <= 0) return '0';
+  if (v >= 60) { const h = v / 60; return (Math.abs(h - Math.round(h)) < 0.01 ? Math.round(h) : h.toFixed(1)) + 'h'; }
+  return String(Math.round(v));
+}
+function drawTrend(host, cfg) {
+  if (!host) return;
+  const fn = () => paintTrend(host, cfg);
+  chartJobs.set(host, fn);
+  fn();
+}
+window.addEventListener('resize', debounce(() => {
+  chartJobs.forEach((fn, h) => {
+    if (!h.isConnected) { chartJobs.delete(h); return; }
+    fn();
+  });
+}, 180));
+
+function paintTrend(host, cfg) {
+  const series = (cfg.series || []).map(p => ({ date: p.date, v: Math.max(0, Number(p.v) || 0), extra: p.extra || '' }));
+  const maxRaw = series.reduce((m, p) => Math.max(m, p.v), 0);
+  const unit = cfg.unit || '분';
+  if (!series.length || maxRaw <= 0) {
+    host.innerHTML = '<div class="chart-empty">' + esc(cfg.emptyText || '아직 그래프로 그릴 기록이 없어요. 오늘 한 번 기록해 보면 여기서부터 자라요.') + '</div>';
+    return;
+  }
+  const oldSvg = host.querySelector('svg');
+  if (oldSvg) oldSvg.remove();
+  let tip = host.querySelector('.chart-tip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.className = 'chart-tip';
+    host.appendChild(tip);
+  }
+  tip.classList.remove('on');
+
+  const W = Math.max(240, Math.round(host.clientWidth || 320));
+  const H = cfg.height || (W < 420 ? 150 : 186);
+  const sc = axisScale(maxRaw);
+  const padL = 34, padR = 12, padT = 12, padB = 22;
+  const iw = Math.max(1, W - padL - padR);
+  const ih = Math.max(1, H - padT - padB);
+  const n = series.length;
+  const baseY = padT + ih;
+  const step = iw / n;
+  const xBar = i => padL + step * (i + 0.5);
+  const xLine = i => padL + (n <= 1 ? iw / 2 : (i * iw) / (n - 1));
+  const yAt = v => padT + ih - (clamp(v, 0, sc.max) / sc.max) * ih;
+  const gid = 'cg' + (++chartSeq);
+  const cvar = cfg.colorVar || '--accent';
+  const kind = cfg.kind === 'bar' ? 'bar' : 'line';
+
+  let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">';
+  out += '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" style="stop-color:var(' + cvar + ');stop-opacity:.36"/>' +
+    '<stop offset="1" style="stop-color:var(' + cvar + ');stop-opacity:0"/></linearGradient></defs>';
+
+  for (let i = 0; i <= 3; i++) {
+    const v = sc.step * i, yy = yAt(v);
+    out += '<line class="c-grid" x1="' + padL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + yy.toFixed(1) + '"/>';
+    out += '<text class="c-ytx" x="' + (padL - 6) + '" y="' + (yy + 3.4).toFixed(1) + '" text-anchor="end">' + axisLabel(v) + '</text>';
+  }
+
+  const every = n <= 7 ? 1 : Math.ceil(n / 7);
+  series.forEach((p, i) => {
+    if (i % every !== 0) return;
+    const d = parseYmd(p.date);
+    const label = n <= 7 ? WD[d.getDay()] : (d.getMonth() + 1) + '/' + d.getDate();
+    const cx = kind === 'bar' ? xBar(i) : xLine(i);
+    out += '<text class="c-xtx" x="' + cx.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + label + '</text>';
+  });
+
+  if (kind === 'line') {
+    let dLine = '';
+    series.forEach((p, i) => { dLine += (i ? ' L' : 'M') + xLine(i).toFixed(1) + ' ' + yAt(p.v).toFixed(1); });
+    const dArea = dLine + ' L' + xLine(n - 1).toFixed(1) + ' ' + baseY.toFixed(1) + ' L' + xLine(0).toFixed(1) + ' ' + baseY.toFixed(1) + ' Z';
+    out += '<path d="' + dArea + '" fill="url(#' + gid + ')"/>';
+    out += '<path class="c-line" d="' + dLine + '"/>';
+    series.forEach((p, i) => {
+      out += '<circle class="c-dot" data-i="' + i + '" cx="' + xLine(i).toFixed(1) + '" cy="' + yAt(p.v).toFixed(1) + '" r="4.2"/>';
+    });
+  } else {
+    series.forEach((p, i) => {
+      const cx = xBar(i), bw = Math.max(5, Math.min(26, step * 0.56));
+      const hgt = (clamp(p.v, 0, sc.max) / sc.max) * ih;
+      const yy = baseY - hgt;
+      out += '<rect class="c-bar' + (p.v ? '' : ' rest') + '" data-i="' + i + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + yy.toFixed(1) +
+        '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, hgt).toFixed(1) + '" rx="' + Math.min(5, bw / 2).toFixed(1) + '"/>';
+    });
+  }
+  out += '</svg>';
+
+  const holder = document.createElement('div');
+  holder.innerHTML = out;
+  const svg = holder.firstElementChild;
+  host.insertBefore(svg, tip);
+
+  const idxAt = clientX => {
+    const r = svg.getBoundingClientRect();
+    const px = ((clientX - r.left) / Math.max(1, r.width)) * W;
+    let best = 0, bd = 1e9;
+    for (let i = 0; i < n; i++) {
+      const cx = kind === 'bar' ? xBar(i) : xLine(i);
+      const d = Math.abs(cx - px);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  };
+  const show = i => {
+    const p = series[i];
+    if (!p) return;
+    const cx = kind === 'bar' ? xBar(i) : xLine(i);
+    const cy = yAt(p.v);
+    const val = cfg.tipValue ? cfg.tipValue(p) : (p.v + unit);
+    tip.innerHTML = '<b>' + esc(fmtMD(p.date)) + '</b> · ' + esc(val) + (p.extra ? '<small>' + esc(p.extra) + '</small>' : '');
+    tip.style.left = clamp(cx, 52, W - 52) + 'px';
+    tip.style.top = Math.max(28, cy) + 'px';
+    tip.classList.add('on');
+    svg.querySelectorAll('[data-i]').forEach(el => el.classList.toggle('on', Number(el.dataset.i) === i));
+  };
+  const hide = () => {
+    tip.classList.remove('on');
+    svg.querySelectorAll('[data-i]').forEach(el => el.classList.remove('on'));
+  };
+  svg.addEventListener('pointermove', e => show(idxAt(e.clientX)));
+  svg.addEventListener('pointerdown', e => show(idxAt(e.clientX)));
+  svg.addEventListener('pointerleave', hide);
+  host.setAttribute('aria-label', (cfg.aria || '추이 그래프') + ': ' + series.map(p => fmtMD(p.date) + ' ' + p.v + unit).join(', '));
+}
+
+function drawDonut(host, items, opts) {
+  if (!host) return;
+  opts = opts || {};
+  const total = items.reduce((s, x) => s + x.v, 0);
+  if (!total) {
+    host.innerHTML = '<div class="chart-empty" style="padding:18px 6px">아직 과목별 기록이 없어요.<br>공부 탭에서 과목을 골라 타이머를 켜 보세요.</div>';
+    return;
+  }
+  const C = 2 * Math.PI * 52;
+  let off = 0, segs = '';
+  items.forEach(it => {
+    const len = Math.max(0, (it.v / total) * C - 1.6);
+    segs += '<circle cx="64" cy="64" r="52" fill="none" stroke="' + it.color + '" stroke-width="16" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) +
+      '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 64 64)"/>';
+    off += (it.v / total) * C;
+  });
+  const legend = items.slice(0, 5).map(it => {
+    const pct = Math.round(it.v / total * 100);
+    return '<div class="dl-row"><span class="dl-dot" style="background:' + it.color + '"></span>' +
+      '<span class="dl-name">' + esc(it.name) + '</span>' +
+      '<span class="dl-val">' + esc(minsLabel(it.v)) + '</span>' +
+      '<span class="dl-pct">' + pct + '%</span></div>';
+  }).join('');
+  host.innerHTML =
+    '<div class="donut"><svg viewBox="0 0 128 128" aria-hidden="true">' +
+      '<circle cx="64" cy="64" r="52" fill="none" stroke="var(--card2)" stroke-width="16"/>' + segs + '</svg>' +
+      '<div class="d-center"><b>' + esc(opts.center || minsLabel(total)) + '</b><span>총 공부</span></div></div>' +
+    '<div class="donut-legend">' + legend + '</div>';
+}
+
+function renderSubjBars(host, items) {
+  if (!host) return;
+  if (!items.length) {
+    host.innerHTML = '<div class="chart-empty" style="padding:14px 6px">과목별 기록이 쌓이면 비중이 보여요.</div>';
+    return;
+  }
+  const total = items.reduce((s, x) => s + x.v, 0);
+  const max = items[0].v || 1;
+  host.innerHTML = items.map(it =>
+    '<div class="hbar-row">' +
+      '<span class="hbar-name" title="' + esc(it.name) + '">' + esc(it.name) + '</span>' +
+      '<span class="hbar-track"><i style="width:' + Math.max(4, Math.round(it.v / max * 100)) + '%;background:' + it.color + '"></i></span>' +
+      '<span class="hbar-val">' + esc(minsLabel(it.v)) + ' · ' + Math.round(it.v / total * 100) + '%</span>' +
+    '</div>').join('');
+}
+
+/* ---------- 요약 타일 ---------- */
+function gstat(k, v, foot, small) {
+  return '<div class="gstat"><div class="gk">' + esc(k) + '</div>' +
+    '<div class="gv">' + esc(v) + (small ? '<small>' + esc(small) + '</small>' : '') + '</div>' +
+    (foot ? '<div class="gf">' + foot + '</div>' : '') + '</div>';
+}
+function deltaHTML(diff, unit) {
+  unit = unit || '분';
+  if (!diff) return '<span class="delta flat">지난주와 같음</span>';
+  const up = diff > 0;
+  return '<span class="delta ' + (up ? 'up' : 'down') + '">' + (up ? '+' : '−') + Math.abs(diff) + unit + ' ' + (up ? '▲' : '▼') + '</span>';
+}
+
+/* ---------- 오늘 대시보드 ---------- */
+function renderGrowth() {
+  const sum = $('#growthSum');
+  if (!sum) return;
+  const g = growthSummary();
+  sum.innerHTML =
+    gstat('총 누적 공부', minsLabel(g.total), g.days ? g.days + '일 동안 쌓았어요' : '첫 기록을 남겨 보세요') +
+    gstat('최근 7일', minsLabel(g.last7), deltaHTML(g.delta) + ' 지난주 대비') +
+    gstat('연속 공부', g.streak + '일', g.streak > 1 ? '오늘까지 이어지는 중' : (g.streak === 1 ? '오늘 시작했어요' : '오늘 한 번이면 시작'));
+  const sub = $('#growthSub');
+  if (sub) sub.textContent = '최근 14일 흐름';
+  drawTrend($('#studyChartHost'), {
+    series: studySeries(14), kind: 'line', unit: '분', colorVar: '--accent',
+    aria: '최근 14일 공부 시간',
+    emptyText: '아직 공부 기록이 없어요. 타이머로 25분만 집중하면 첫 점이 찍혀요.'
+  });
+  const foot = $('#studyChartFoot');
+  if (foot) {
+    const total14 = studySeries(14).reduce((s, p) => s + p.v, 0);
+    foot.innerHTML = total14
+      ? '<span class="legend"><i></i>하루 공부 시간</span><span style="margin-left:auto">14일 합계 ' + esc(minsLabel(total14)) +
+        ' · 하루 평균 ' + Math.round(total14 / 14) + '분</span>'
+      : '<span style="margin-left:auto">기록이 쌓이면 여기에 흐름이 그려져요</span>';
+  }
+  drawDonut($('#dashSubjWrap'), subjectTotals(), { center: minsLabel(g.total) });
+
+  const ws = workoutStats();
+  const wsum = $('#dashWkSum');
+  if (wsum) {
+    wsum.innerHTML = gstat('이번 주 운동', ws.weekDays + '일', '완료율 ' + ws.weekPct + '% · ' + ws.weekSets + '세트', ' / 7일') +
+      gstat('연속 운동', ws.streak + '일', '총 ' + ws.totalDays + '일 · ' + ws.totalSets + '세트');
+  }
+  const wseries = workoutSeries(14).map(p => ({ date: p.date, v: p.sets, extra: p.extra }));
+  drawTrend($('#dashWkChart'), {
+    series: wseries, kind: 'bar', unit: '세트', height: 104, colorVar: '--accent2',
+    aria: '최근 14일 운동 세트', emptyText: '운동을 기록하면 여기에 막대가 쌓여요.'
+  });
+  const wfoot = $('#dashWkFoot');
+  if (wfoot) wfoot.innerHTML = '<span class="legend alt"><i></i>하루 세트 수</span><span style="margin-left:auto">이번 주 ' + esc(minsLabel(ws.weekMin)) + ' 운동</span>';
+}
+
+/* ---------- 공부 탭 ---------- */
+function renderStudyGrowth() {
+  const box = $('#studySum');
+  if (!box) return;
+  const g = growthSummary();
+  box.innerHTML =
+    gstat('총 누적 공부', minsLabel(g.total), g.days + '일 기록') +
+    gstat('최근 7일', minsLabel(g.last7), deltaHTML(g.delta) + ' 지난주 대비') +
+    gstat('연속 공부', g.streak + '일', g.streak ? '이어가는 중' : '오늘부터 다시');
+  const series = studySeries(studyRange);
+  const total = series.reduce((s, p) => s + p.v, 0);
+  drawTrend($('#studyTrendHost'), {
+    series, kind: 'line', unit: '분', aria: studyRange + '일 공부 시간',
+    emptyText: '기록이 쌓이면 주간 흐름이 보여요. 타이머를 켜 볼까요?'
+  });
+  const foot = $('#studyTrendFoot');
+  if (foot) {
+    foot.innerHTML = total
+      ? '<span class="legend"><i></i>' + (studyRange <= 7 ? '이번 주' : '최근 14일') + ' 공부 시간</span>' +
+        '<span style="margin-left:auto">합계 ' + esc(minsLabel(total)) + ' · 하루 평균 ' + Math.round(total / studyRange) + '분</span>'
+      : '<span style="margin-left:auto">아직 기록이 없어요</span>';
+  }
+  renderSubjBars($('#subjBars'), subjectTotals());
+}
+
+/* ---------- 운동 탭 ---------- */
+function renderWorkoutGrowth() {
+  const box = $('#wkGrowthSum');
+  if (!box) return;
+  const ws = workoutStats();
+  box.innerHTML =
+    gstat('누적 운동일', ws.totalDays + '일', '총 ' + ws.totalItems + '종목 · ' + ws.totalSets + '세트') +
+    gstat('이번 주', ws.weekDays + '일', '완료율 ' + ws.weekPct + '% · ' + ws.weekSets + '세트') +
+    gstat('연속 운동', ws.streak + '일', ws.streak ? '오늘도 이어지는 중' : '가볍게 시작');
+  const series = workoutSeries(wkRange).map(p => ({
+    date: p.date,
+    v: wkMetric === 'set' ? p.sets : p.minutes,
+    extra: p.count ? p.count + '종목 · ' + p.minutes + '분 · ' + p.sets + '세트' : ''
+  }));
+  drawTrend($('#wkTrendHost'), {
+    series, kind: 'bar', unit: wkMetric === 'set' ? '세트' : '분', colorVar: '--accent2',
+    aria: (wkRange <= 7 ? '주간' : '최근 14일') + ' 운동 ' + (wkMetric === 'set' ? '세트' : '시간'),
+    emptyText: '운동을 하나 기록하면 여기에 막대가 쌓여요.'
+  });
+  const foot = $('#wkTrendFoot');
+  if (foot) {
+    const tot = series.reduce((s, p) => s + p.v, 0);
+    foot.innerHTML = tot ? ('<span class="legend alt"><i></i>하루 ' + (wkMetric === 'set' ? '세트 수' : '운동 시간') + '</span>' +
+      '<span style="margin-left:auto">' + (wkRange <= 7 ? '이번 주' : '14일') + ' 합계 ' + esc(wkMetric === 'set' ? tot + '세트' : minsLabel(tot)) + '</span>') : '';
+  }
+}
+
+/* ---------- 기간 · 기준 토글 ---------- */
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-study-range]');
+  if (r) {
+    studyRange = Number(r.dataset.studyRange) === 14 ? 14 : 7;
+    $$('#studyRangeSeg .seg-btn').forEach(b => b.classList.toggle('active', b === r));
+    renderStudyGrowth();
+    return;
+  }
+  const wm = e.target.closest('[data-wk-metric]');
+  if (wm) {
+    wkMetric = wm.dataset.wkMetric === 'set' ? 'set' : 'min';
+    $$('#wkMetricSeg .seg-btn').forEach(b => b.classList.toggle('active', b === wm));
+    renderWorkoutGrowth();
+    return;
+  }
+  const wr = e.target.closest('[data-wk-range]');
+  if (wr) {
+    wkRange = Number(wr.dataset.wkRange) === 7 ? 7 : 14;
+    $$('#wkRangeSeg .seg-btn').forEach(b => b.classList.toggle('active', b === wr));
+    renderWorkoutGrowth();
+  }
+});
+
+/* ============================================================
+   스터디 카페 백색소음 — Web Audio 합성 (외부 음원 없음)
+   ============================================================ */
+const AMB_KINDS = [
+  { k: 'rain', e: '🌧️', l: '빗소리' },
+  { k: 'cafe', e: '☕', l: '카페' },
+  { k: 'fire', e: '🔥', l: '모닥불' }
+];
+const Ambient = {
+  type: '',
+  vol: 0.35,
+  ctx: null,
+  master: null,
+  nodes: [],
+  crackleIv: null,
+  noiseBuf: null,
+  volTimer: null,
+  init() {
+    const v = Number(DB.settings.ambientVol);
+    if (isFinite(v)) this.vol = clamp(v, 0, 1);
+    renderAmbient();
+  },
+  ensure() {
+    unlockAudio();
+    if (!audioCtx) return null;
+    this.ctx = audioCtx;
+    if (!this.master) {
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.vol;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  buffer() {
+    if (this.noiseBuf) return this.noiseBuf;
+    const ctx = this.ctx;
+    const len = Math.floor(ctx.sampleRate * 4);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      d[i] = last * 3.0 + w * 0.22;
+    }
+    this.noiseBuf = buf;
+    return buf;
+  },
+  src() {
+    const s = this.ctx.createBufferSource();
+    s.buffer = this.buffer();
+    s.loop = true;
+    return s;
+  },
+  stop(silent) {
+    this.nodes.forEach(n => {
+      try { if (n.stop) n.stop(); } catch (e) {}
+      try { n.disconnect(); } catch (e) {}
+    });
+    this.nodes = [];
+    if (this.crackleIv) { clearInterval(this.crackleIv); this.crackleIv = null; }
+    this.type = '';
+    if (!silent) renderAmbient();
+  },
+  play(type) {
+    if (this.type === type) { this.stop(); toast('백색소음을 껐어요', 'info'); return; }
+    const ctx = this.ensure();
+    if (!ctx) { toast('이 브라우저에서는 소리를 낼 수 없어요', 'bad'); return; }
+    this.stop(true);
+    const t = ctx.currentTime + 0.02;
+    try {
+      if (type === 'rain') {
+        const s1 = this.src();
+        const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6200;
+        const g1 = ctx.createGain(); g1.gain.value = 0.15;
+        s1.connect(hp); hp.connect(lp); lp.connect(g1); g1.connect(this.master);
+        const s2 = this.src();
+        const lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 420;
+        const g2 = ctx.createGain(); g2.gain.value = 0.22;
+        s2.connect(lp2); lp2.connect(g2); g2.connect(this.master);
+        const lfo = ctx.createOscillator(); lfo.frequency.value = 0.08;
+        const lg = ctx.createGain(); lg.gain.value = 0.045;
+        lfo.connect(lg); lg.connect(g1.gain);
+        s1.start(t); s2.start(t); lfo.start(t);
+        this.nodes = [s1, s2, lfo];
+      } else if (type === 'cafe') {
+        const s1 = this.src();
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 760;
+        const g1 = ctx.createGain(); g1.gain.value = 0.28;
+        s1.connect(lp); lp.connect(g1); g1.connect(this.master);
+        const s2 = this.src();
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1450; bp.Q.value = 0.8;
+        const g2 = ctx.createGain(); g2.gain.value = 0.04;
+        s2.connect(bp); bp.connect(g2); g2.connect(this.master);
+        const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+        const lg = ctx.createGain(); lg.gain.value = 0.06;
+        lfo.connect(lg); lg.connect(g1.gain);
+        s1.start(t); s2.start(t); lfo.start(t);
+        this.nodes = [s1, s2, lfo];
+      } else if (type === 'fire') {
+        const s1 = this.src();
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 330;
+        const g1 = ctx.createGain(); g1.gain.value = 0.32;
+        s1.connect(lp); lp.connect(g1); g1.connect(this.master);
+        s1.start(t);
+        this.nodes = [s1];
+        this.crackleIv = setInterval(() => this.crackle(), 240);
+      }
+    } catch (e) {
+      console.warn('백색소음을 시작하지 못했어요.', e);
+      toast('소리를 시작하지 못했어요', 'bad');
+      return;
+    }
+    this.type = type;
+    DB.settings.ambientType = type;
+    DB.settings.ambientVol = this.vol;
+    persist();
+    renderAmbient();
+    const label = (AMB_KINDS.find(x => x.k === type) || {}).l || '백색소음';
+    toast(label + ' 사운드를 켰어요 🎧', 'ok');
+  },
+  crackle() {
+    if (!this.ctx || this.type !== 'fire') return;
+    if (Math.random() < 0.42) return;
+    try {
+      const ctx = this.ctx, t = ctx.currentTime;
+      const s = ctx.createBufferSource();
+      s.buffer = this.buffer();
+      s.playbackRate.value = 1.5 + Math.random();
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = 900 + Math.random() * 1900; bp.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.04 + Math.random() * 0.05, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07 + Math.random() * 0.09);
+      s.connect(bp); bp.connect(g); g.connect(this.master);
+      s.start(t); s.stop(t + 0.22);
+    } catch (e) {}
+  },
+  setVol(v) {
+    this.vol = clamp(Number(v) || 0, 0, 1);
+    if (this.master && this.ctx) {
+      try { this.master.gain.setTargetAtTime(this.vol, this.ctx.currentTime, 0.05); } catch (e) { this.master.gain.value = this.vol; }
+    }
+    DB.settings.ambientVol = this.vol;
+    clearTimeout(this.volTimer);
+    this.volTimer = setTimeout(() => { persist(); }, 350);
+  }
+};
+function renderAmbient() {
+  const active = Ambient.type;
+  const html =
+    '<div class="ambient-label"><svg class="ic"><use href="#i-headphones"/></svg>스터디 카페 사운드<b>' + (active ? '재생 중' : '꺼짐') + '</b></div>' +
+    '<div class="amb-chips">' + AMB_KINDS.map(k =>
+      '<button class="amb-btn' + (active === k.k ? ' active' : '') + '" data-act="amb" data-id="' + k.k + '" aria-pressed="' + (active === k.k) + '">' +
+      '<span class="e">' + k.e + '</span><span>' + k.l + '</span></button>').join('') + '</div>' +
+    '<div class="amb-row">' +
+      '<button class="amb-power' + (active ? ' on' : '') + '" data-act="ambStop" aria-label="소리 끄기" title="소리 끄기"><svg class="ic"><use href="#i-' + (active ? 'pause' : 'play') + '"/></svg></button>' +
+      '<input type="range" min="0" max="100" step="1" value="' + Math.round(Ambient.vol * 100) + '" data-amb-vol aria-label="백색소음 음량">' +
+      '<span class="tiny muted" style="width:32px;text-align:right;flex:none;font-variant-numeric:tabular-nums">' + Math.round(Ambient.vol * 100) + '%</span>' +
+    '</div>' +
+    '<div class="ambient-note">소리는 기기 안에서 합성돼요. 파일을 받아오지 않아요.</div>';
+  $$('[data-ambient-slot]').forEach(slot => { slot.innerHTML = html; });
+}
+ACT.amb = (el, id) => Ambient.play(id);
+ACT.ambStop = () => { Ambient.stop(); toast('백색소음을 껐어요', 'info'); };
+document.addEventListener('input', e => {
+  if (!e.target.matches || !e.target.matches('[data-amb-vol]')) return;
+  Ambient.setVol(Number(e.target.value) / 100);
+  $$('[data-amb-vol]').forEach(inp => {
+    if (inp !== e.target) inp.value = Math.round(Ambient.vol * 100);
+    const row = inp.closest('.amb-row');
+    const pct = row ? row.querySelector('span.tiny') : null;
+    if (pct) pct.textContent = Math.round(Ambient.vol * 100) + '%';
+  });
+});
+$('#topAmbientBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const pop = $('#ambPop');
+  const open = pop.classList.toggle('open');
+  if (open) {
+    if (window.innerWidth >= 960) {
+      const r = $('#topAmbientBtn').getBoundingClientRect();
+      pop.style.top = (r.bottom + 8) + 'px';
+      pop.style.right = Math.max(12, window.innerWidth - r.right) + 'px';
+      pop.style.left = 'auto';
+      pop.style.bottom = 'auto';
+    } else {
+      pop.style.top = '';
+      pop.style.right = '';
+      pop.style.left = '';
+      pop.style.bottom = '';
+    }
+  }
+});
+document.addEventListener('click', e => {
+  const pop = $('#ambPop');
+  if (!pop.classList.contains('open')) return;
+  const path = e.composedPath ? e.composedPath() : [];
+  if (path.indexOf(pop) > -1 || path.indexOf($('#topAmbientBtn')) > -1) return;
+  if (!e.target.isConnected) return; // 내부에서 다시 그려진 클릭은 무시
+  pop.classList.remove('open');
+});
+
 function init() {
   applyTheme(DB.settings.theme, true);
+  Ambient.init();
   if (DB.subjects[0]) Timer.subjectId = DB.subjects[0].id;
   const hash = (location.hash || '').replace('#', '');
   go(VIEW_IDS.includes(hash) ? hash : 'today', { noScroll: true });
@@ -3613,7 +5065,11 @@ function init() {
   });
   window.addEventListener('beforeunload', () => { if (Timer.running) persist(); });
   // 디버그/검증용 (앱 동작에는 영향 없음)
-  window.__app = { get DB() { return DB; }, persist, todayYmd, Timer, addStudyLog, seedSample, blankDB };
+  window.__app = {
+    get DB() { return DB; }, persist, todayYmd, Timer, addStudyLog, seedSample, blankDB,
+    Ambient, openReader, closeReader, renderNotes, ensureSelection,
+    growthSummary, studySeries, subjectTotals, workoutSeries, workoutStats, booksFromNotes
+  };
 }
 init();
 })();
