@@ -4280,7 +4280,9 @@ body.vr #arLayer{display:none}
     if (!voiceSupported) log('VOICE API UNAVAILABLE');
     initLensInit();
     var conn = navigator.connection || navigator.mozConnection || {};
-    if (conn.saveData !== true) {
+    var fastLink = conn.saveData !== true && (!conn.effectiveType || /4g/.test(conn.effectiveType));
+    if (fastLink) {
+      // 모델은 약 20MB · 빠른 회선에서만 미리 받고, 느린 회선은 카메라/스캔 시점에 받습니다.
       window.setTimeout(function () { ensureLens(); }, 2600);
     }
     runBoot();
