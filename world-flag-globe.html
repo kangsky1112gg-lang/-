@@ -313,6 +313,9 @@ button{cursor:pointer;border:0;background:none}
 }
 #playhead .gt{position:absolute;top:0;height:24px;left:-12px;width:26px;pointer-events:auto;cursor:ew-resize}
 
+#ratioPanelM{display:none}
+#ratioPanelM .seg2 button{font-size:11.5px}
+
 /* ---------- mobile sheet ---------- */
 #sheetBackdrop{
   position:fixed;inset:0;background:rgba(4,6,10,.62);backdrop-filter:blur(3px);z-index:40;display:none
@@ -414,6 +417,7 @@ body.sheet #toast{bottom:auto;top:12%}
   #cleanBar .cb{padding:8px 10px;font-size:11px}
   #cleanBar .cb.round{width:36px;height:36px}
   #cleanBar .cbTime{min-width:48px;font-size:11px}
+  #ratioPanelM{display:block}
   #topbar{gap:8px;padding:0 10px}
   .brand .txt{display:none}
   .projtitle{display:none}
@@ -537,6 +541,17 @@ body.sheet #toast{bottom:auto;top:12%}
             <button class="btn sm" id="btnPinHere">🎯 하이라이트</button>
           </div>
           <div class="swatches" id="pinColors" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <section class="panel" id="ratioPanelM">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></span>화면 비율<span class="r">녹화·내보내기</span></h3>
+        <div class="pbody">
+          <div class="seg2" id="ratioGroupM">
+            <button data-ratio="16:9">16:9 가로</button>
+            <button data-ratio="9:16">9:16 쇼츠</button>
+            <button data-ratio="1:1">1:1</button>
+          </div>
         </div>
       </section>
 
@@ -3252,6 +3267,7 @@ function applyRatio(ratio){
   cv.style.height = Math.round(h*s)+'px';
   Globe.setCanvas(cv); Globe.resize();
   $$('#ratioGroup .seg').forEach(b=> b.classList.toggle('on', b.dataset.ratio===ratio));
+  $$('#ratioGroupM button').forEach(b=> b.classList.toggle('on', b.dataset.ratio===ratio));
   App.dirty = true; requestRender();
 }
 function fitStage(){
@@ -3987,6 +4003,9 @@ function setClean(on, opts){
   requestAnimationFrame(()=>{ fitStage(); renderTimeline(); requestRender(); });
   setTimeout(()=>{ fitStage(); render(); }, 320);
   if (!(opts && opts.silent)) toast(on ? '클린 뷰 — 지구본만 크게 봅니다' : '편집 화면으로 돌아왔어요');
+  if (on && window.innerWidth <= 860 && App.ui.ratio !== '9:16' && !(opts && opts.silent)){
+    setTimeout(()=> toast('세로 화면을 꽉 채우려면 ☰ → 화면 비율에서 9:16 쇼츠를 고르세요'), 1900);
+  }
 }
 
 const REC_MIMES = ['video/mp4;codecs=avc1.4d002a','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4',
@@ -4207,6 +4226,7 @@ function loadProjectData(data){
     else addPinClip(App.ui.selectedCountry || 'KR');
   });
   $$('#ratioGroup .seg').forEach(b=> b.onclick = ()=> applyRatio(b.dataset.ratio));
+  $$('#ratioGroupM button').forEach(b=> b.onclick = ()=> applyRatio(b.dataset.ratio));
   $('#btnKfHere').onclick = ()=>{
     const co = GEO.byCode[App.ui.selectedCountry];
     if (!co) return;
