@@ -3781,15 +3781,19 @@ body.vr #arLayer{display:none}
   }
 
   /* gemini-flash-latest 가 혼잡(503)·한도(429)·미제공(404)이면 라이트 모델로 한 번 더 시도 */
+  var geminiBusyUntil = 0;  /* 혼잡이 확인되면 잠시 라이트 모델을 먼저 쓴다 */
   function geminiVision(model, prompt, b64, key, signal) {
-    var chain = [model];
-    if (GEMINI_FALLBACK && GEMINI_FALLBACK !== model) chain.push(GEMINI_FALLBACK);
+    var first = model;
+    if (model === GEMINI_MODEL && GEMINI_FALLBACK && Date.now() < geminiBusyUntil) first = GEMINI_FALLBACK;
+    var chain = [first];
+    if (GEMINI_FALLBACK && GEMINI_FALLBACK !== first) chain.push(GEMINI_FALLBACK);
     function attempt(i, lastErr) {
       if (i >= chain.length) return Promise.reject(lastErr || new Error('AI 요청 실패'));
       return geminiGenerate(chain[i], prompt, b64, key, signal).then(function (text) {
         return { text: text, model: chain[i] };
       }, function (err) {
         var code = err && err.code;
+        if ((code === 503 || code === 429) && chain[i] === GEMINI_MODEL) geminiBusyUntil = Date.now() + 10 * 60 * 1000;
         var retryable = code === 404 || code === 429 || code === 500 || code === 502 || code === 503 || code === 504;
         if (!retryable || i + 1 >= chain.length) throw err;
         return new Promise(function (res) { window.setTimeout(res, 1400); }).then(function () { return attempt(i + 1, err); });
