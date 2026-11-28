@@ -3639,7 +3639,7 @@ function jumpSnap(dir) {
 /* ---------------- boot ---------------- */
 function resizeStage() {
   const w = window.innerWidth, h = window.innerHeight;
-  const budget = (w < 720 ? 1000000 : 1700000);
+  const budget = (w < 720 ? 800000 : 1500000);
   let dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(budget / Math.max(1, w * h)));
   G.resize(w, h, Math.max(0.6, dpr));
 }
