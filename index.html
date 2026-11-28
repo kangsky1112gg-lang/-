@@ -1035,7 +1035,7 @@ body.vr #arLayer{display:none}
       </select>
       <label for="vsKey">API 키</label>
       <input id="vsKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AQ.… / AIza… / sk-…">
-      <p class="vs-hint">키는 이 브라우저의 localStorage에만 저장되며, 사진은 스캔하거나 “AI에게 자세히 묻기”를 눌렀을 때만 해당 제공자에게 전송됩니다. Gemini는 <code>gemini-flash-latest</code> 모델을 사용합니다.</p>
+      <p class="vs-hint">키는 이 브라우저의 localStorage에만 저장되며, 사진은 스캔하거나 “AI에게 자세히 묻기”를 눌렀을 때만 해당 제공자에게 전송됩니다. Gemini는 <code>gemini-flash-latest</code> 모델을 쓰고, 이 모델이 혼잡하면 <code>gemini-flash-lite-latest</code>로 자동 전환합니다.</p>
       <div class="btn-row">
         <button class="mini gold" data-act="vision-save">저장</button>
         <button class="mini" data-act="vision-clear">삭제</button>
@@ -3716,8 +3716,9 @@ body.vr #arLayer{display:none}
 
   /* Gemini Vision · 최신 Google AI Studio 모델(gemini-flash-latest) + X-goog-api-key 헤더 인증 */
   var GEMINI_MODEL = 'gemini-flash-latest';
+  var GEMINI_FALLBACK = 'gemini-flash-lite-latest';
   var GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
-  var AI_VISION_TIMEOUT = 30000;
+  var AI_VISION_TIMEOUT = 45000;
   var LENS_PROMPT = [
     '너는 구글 렌즈처럼 사진 속 물건을 정확히 알아보는 시각 도우미다.',
     '사진 한가운데(조준경 안)에 있는 물체를 가장 먼저 판단하고, 거기가 비어 있으면 화면에서 가장 크게 보이는 물체를 고른다.',
@@ -3735,6 +3736,66 @@ body.vr #arLayer{display:none}
 
   function visionModel() {
     return store.get('visionModel', '') || GEMINI_MODEL;
+  }
+
+  /* 모델 하나로 이미지 판독 요청. 실패하면 err.code 에 HTTP 상태를 담아 거절한다. */
+  function geminiGenerate(model, prompt, b64, key, signal) {
+    return fetch(GEMINI_ENDPOINT + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+        generationConfig: { temperature: 0.15, topP: 0.9, maxOutputTokens: 512 }
+      }),
+      signal: signal || undefined
+    }).then(function (r) {
+      return r.text().then(function (raw) {
+        var j = null;
+        try { j = JSON.parse(raw); } catch (e) {}
+        if (!r.ok) {
+          var d = (j && j.error && j.error.message) ? ' · ' + String(j.error.message).slice(0, 160) : '';
+          var msg;
+          if (r.status === 401 || r.status === 403) msg = 'Gemini API 키가 거부되었습니다 (' + r.status + ') · 🔑 버튼에서 키를 다시 확인해 주세요';
+          else if (r.status === 404) msg = '모델을 사용할 수 없습니다: ' + model + ' (' + r.status + ')';
+          else if (r.status === 429) msg = '요청 한도를 넘었습니다 (429) · 잠시 뒤 다시 시도해 주세요';
+          else if (r.status === 503) msg = 'Gemini 모델이 지금 매우 혼잡합니다 (503) · 잠시 뒤 다시 시도해 주세요';
+          else if (r.status === 400) msg = 'Gemini 요청이 거부되었습니다 (400) · 키 형식과 모델 이름을 확인해 주세요';
+          else msg = 'Gemini 오류 (' + r.status + ')';
+          var err = new Error(msg + d);
+          err.code = r.status;
+          throw err;
+        }
+        if (j && j.error) { var e2 = new Error(j.error.message || 'gemini'); e2.code = j.error.code; throw e2; }
+        if (j && j.promptFeedback && j.promptFeedback.blockReason) {
+          throw new Error('이 사진은 AI 안전 정책상 읽을 수 없습니다 (' + j.promptFeedback.blockReason + ')');
+        }
+        var c = j && j.candidates && j.candidates[0];
+        if (!c) return '';
+        if (c.finishReason && c.finishReason !== 'STOP' && c.finishReason !== 'MAX_TOKENS' && !(c.content && c.content.parts)) {
+          throw new Error('AI가 답을 끝내지 못했습니다 (' + c.finishReason + ')');
+        }
+        if (!c.content || !c.content.parts) return '';
+        return c.content.parts.map(function (p) { return p.text || ''; }).join('\n').trim();
+      });
+    });
+  }
+
+  /* gemini-flash-latest 가 혼잡(503)·한도(429)·미제공(404)이면 라이트 모델로 한 번 더 시도 */
+  function geminiVision(model, prompt, b64, key, signal) {
+    var chain = [model];
+    if (GEMINI_FALLBACK && GEMINI_FALLBACK !== model) chain.push(GEMINI_FALLBACK);
+    function attempt(i, lastErr) {
+      if (i >= chain.length) return Promise.reject(lastErr || new Error('AI 요청 실패'));
+      return geminiGenerate(chain[i], prompt, b64, key, signal).then(function (text) {
+        return { text: text, model: chain[i] };
+      }, function (err) {
+        var code = err && err.code;
+        var retryable = code === 404 || code === 429 || code === 500 || code === 502 || code === 503 || code === 504;
+        if (!retryable || i + 1 >= chain.length) throw err;
+        return new Promise(function (res) { window.setTimeout(res, 1400); }).then(function () { return attempt(i + 1, err); });
+      });
+    }
+    return attempt(0, null);
   }
 
   function cleanAiText(t) {
@@ -3865,48 +3926,14 @@ body.vr #arLayer{display:none}
         });
       });
     } else {
-      req = fetch(GEMINI_ENDPOINT + encodeURIComponent(model) + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-goog-api-key': cfg.key },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: LENS_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
-          generationConfig: { temperature: 0.15, topP: 0.9, maxOutputTokens: 512 }
-        }),
-        signal: ctrl ? ctrl.signal : undefined
-      }).then(function (r) {
-        return r.text().then(function (raw) {
-          var j = null;
-          try { j = JSON.parse(raw); } catch (e) {}
-          if (!r.ok) {
-            var d = (j && j.error && j.error.message) ? ' · ' + String(j.error.message).slice(0, 160) : '';
-            var msg;
-            if (r.status === 401 || r.status === 403) msg = 'Gemini API 키가 거부되었습니다 (' + r.status + ') · 🔑 버튼에서 키를 다시 확인해 주세요';
-            else if (r.status === 404) msg = '모델을 찾을 수 없습니다: ' + model + ' (' + r.status + ')';
-            else if (r.status === 429) msg = '요청 한도를 넘었습니다 (429) · 잠시 뒤 다시 시도해 주세요';
-            else if (r.status === 400) msg = 'Gemini 요청이 거부되었습니다 (400) · 키 형식과 모델 이름을 확인해 주세요';
-            else msg = 'Gemini 오류 (' + r.status + ')';
-            var err = new Error(msg + d);
-            err.code = r.status;
-            throw err;
-          }
-          if (j && j.error) throw new Error(j.error.message || 'gemini');
-          if (j && j.promptFeedback && j.promptFeedback.blockReason) {
-            throw new Error('이 사진은 AI 안전 정책상 읽을 수 없습니다 (' + j.promptFeedback.blockReason + ')');
-          }
-          var c = j && j.candidates && j.candidates[0];
-          if (!c) return '';
-          if (c.finishReason && c.finishReason !== 'STOP' && c.finishReason !== 'MAX_TOKENS' && !(c.content && c.content.parts)) {
-            throw new Error('AI가 답을 끝내지 못했습니다 (' + c.finishReason + ')');
-          }
-          if (!c.content || !c.content.parts) return '';
-          return c.content.parts.map(function (p) { return p.text || ''; }).join('\n').trim();
-        });
-      });
+      req = geminiVision(model, LENS_PROMPT, b64, cfg.key, ctrl ? ctrl.signal : null);
     }
-    req.then(function (text) {
+    req.then(function (res) {
       window.clearTimeout(to);
       if (seq !== aiSeq) return;
-      renderAiAnswer(text, (cfg.provider === 'openai' ? 'OpenAI · gpt-4o-mini' : 'Gemini · ' + model) + (opts.auto ? ' · 스캔 자동 판독' : ' · 다시 묻기'));
+      var text = (res && typeof res === 'object') ? res.text : res;
+      var used = (res && typeof res === 'object' && res.model) ? res.model : model;
+      renderAiAnswer(text, (cfg.provider === 'openai' ? 'OpenAI · gpt-4o-mini' : 'Gemini · ' + used) + (opts.auto ? ' · 스캔 자동 판독' : ' · 다시 묻기'));
       toast(pName + ' 판독 완료');
     }, function (e) {
       window.clearTimeout(to);
