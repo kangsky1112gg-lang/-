@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#02060e">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="J.A.R.V.I.S. AR/VR HUD — 카메라 스캔, 홀로그램, 전술 레이더를 하나의 화면에">
-<title>J.A.R.V.I.S. — AR / VR 비전 HUD</title>
+<meta name="description" content="J.A.R.V.I.S. LENS — 구글 렌즈형 사물 인식(COCO-SSD + MobileNet), AR 라벨, 홀로그램, 전술 레이더를 하나의 화면에">
+<title>J.A.R.V.I.S. LENS — 구글 렌즈형 사물 인식 AR/VR HUD</title>
 <style>
 /* ============================================================================
    0. TOKENS & RESET
@@ -375,7 +375,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
 
 /* Scan card */
 #scanPanel{right:16px;bottom:calc(var(--dock-h) + 16px);width:372px}
-#scanPanel .btn-row{position:sticky;bottom:0;margin-top:8px;padding:8px 0 1px;background:linear-gradient(180deg,rgba(3,12,24,0),rgba(3,12,24,.96) 45%)}
+#scanPanel .btn-row{position:static;margin-top:7px}
 #scNotes{max-height:52px;overflow:auto}
 #scNotes li{line-height:1.45}
 #scGrid .row{padding:1.5px 0}
@@ -388,6 +388,104 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
 #scNotes li{font-size:10.5px;line-height:1.5;color:rgba(180,225,255,.72);padding-left:11px;position:relative}
 #scNotes li::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;background:var(--gold);border-radius:1px;transform:rotate(45deg)}
 .swatch{width:11px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.35);display:inline-block;vertical-align:-1px;margin-right:4px}
+
+/* --------------------------------------------------------------------------
+   LENS: AR overlay + opaque recognition card
+   -------------------------------------------------------------------------- */
+#arLayer{
+  position:absolute;inset:0;width:100%;height:100%;
+  z-index:5;pointer-events:none;opacity:0;transition:opacity .22s ease;
+}
+body.lens-on #arLayer{opacity:1}
+body.vr #arLayer{display:none}
+
+/* Opaque / high-contrast translucent info card (구글 렌즈형 정보창) */
+#scanPanel{
+  background:linear-gradient(180deg,rgba(6,13,24,.92) 0%,rgba(4,10,19,.95) 62%,rgba(3,8,16,.96) 100%);
+  border:1px solid rgba(139,233,255,.55);
+  -webkit-backdrop-filter:blur(14px) saturate(1.28);
+  backdrop-filter:blur(14px) saturate(1.28);
+  box-shadow:
+    0 26px 64px rgba(0,0,0,.8),
+    0 0 0 1px rgba(2,10,20,.85) inset,
+    inset 0 0 24px rgba(79,209,255,.13),
+    0 0 26px rgba(34,140,190,.28);
+}
+#scanPanel .p-head{background:linear-gradient(180deg,rgba(14,46,72,.78),rgba(5,16,28,.5));border-bottom-color:rgba(79,209,255,.24)}
+#scanPanel .p-body{background:radial-gradient(ellipse 120% 80% at 50% 0%,rgba(20,72,104,.16),transparent 62%)}
+#scMeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+#scMeta .chip{background:rgba(2,10,18,.85);border-color:rgba(79,209,255,.36)}
+.lens-hero{display:flex;align-items:flex-start;gap:9px;margin-top:1px}
+.lens-ico{
+  width:36px;height:36px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;font-size:17px;line-height:1;
+  background:linear-gradient(160deg,rgba(79,209,255,.26),rgba(6,20,34,.92));
+  border:1px solid rgba(139,233,255,.5);
+  box-shadow:inset 0 0 12px rgba(79,209,255,.22),0 0 14px rgba(79,209,255,.12);
+}
+.lens-main{min-width:0;flex:1}
+#scTitle{font-size:16px;font-weight:700;color:#f2fbff;letter-spacing:-.01em;line-height:1.25}
+#scEn{font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;color:rgba(139,233,255,.62);margin-top:3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scBadgeRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+#scCat{background:-webkit-linear-gradient(180deg,var(--gold-2),var(--gold));color:#1d1303;border-color:rgba(245,199,106,.6);font-weight:700;letter-spacing:.06em}
+#scSummary{font-size:12px;line-height:1.58;color:rgba(232,248,255,.96);margin-top:8px;word-break:keep-all}
+#scInsight{font-size:10.5px;line-height:1.5;color:rgba(180,225,255,.78);margin-top:5px;padding-left:11px;position:relative;word-break:keep-all}
+#scInsight::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;background:var(--gold);border-radius:1px;transform:rotate(45deg)}
+#scObjects{margin-top:8px;border-top:1px solid rgba(79,209,255,.16);padding-top:5px;max-height:104px;overflow:auto}
+#scObjects:empty{display:none}
+.obj-row{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:11px;color:rgba(214,241,255,.94)}
+.obj-row .obj-name{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.obj-row .obj-cat{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:rgba(139,233,255,.5)}
+.obj-bar{position:relative;flex:1 1 34px;height:3px;min-width:26px;border-radius:2px;background:rgba(79,209,255,.16);overflow:hidden}
+.obj-bar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--deep),var(--cyan-2));box-shadow:0 0 6px rgba(79,209,255,.7)}
+.obj-row b{font-family:var(--mono);font-size:9px;color:var(--gold-2);min-width:28px;text-align:right;font-weight:600}
+#scBarcode{margin-top:7px;display:none;font-family:var(--mono);font-size:9.5px;color:var(--ok);word-break:break-all}
+#scBarcode.on{display:block}
+#scPixel{margin-top:9px;border-top:1px solid rgba(79,209,255,.14);padding-top:6px}
+#scPixel>summary{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:rgba(139,233,255,.62);cursor:pointer;list-style:none}
+#scPixel>summary::-webkit-details-marker{display:none}
+#scPixel>summary::before{content:"▸ ";color:var(--gold)}
+#scPixel[open]>summary::before{content:"▾ "}
+#scPixel[open]>summary{color:var(--cyan-2)}
+#scPixel .px-wrap{margin-top:5px}
+#scAiAnswer{margin-top:8px;font-size:11px;line-height:1.55;color:#eafaff;border-left:2px solid var(--gold);padding-left:8px;white-space:pre-wrap;word-break:keep-all}
+#scAiAnswer:empty{display:none}
+#scAiAnswer.loading{color:rgba(180,225,255,.7);border-left-color:rgba(79,209,255,.5)}
+#scanPanel .btn-row{gap:4px}
+#scanPanel .btn-row .mini{padding:7px 6px;font-size:9px}
+
+/* Vision engine status pill (under the reticle) */
+.lens-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;white-space:nowrap;
+  border:1px solid rgba(79,209,255,.3);color:rgba(180,225,255,.75);background:rgba(2,10,20,.62);
+  backdrop-filter:blur(4px);transition:color .2s,border-color .2s,box-shadow .2s;
+}
+.lens-pill .lp-dot{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.lens-pill.loading{color:var(--warn);border-color:rgba(251,191,36,.45)}
+.lens-pill.ready{color:#a7f3e6;border-color:rgba(94,234,212,.55);box-shadow:0 0 14px rgba(94,234,212,.18)}
+.lens-pill.fallback{color:rgba(251,113,133,.85);border-color:rgba(251,113,133,.4)}
+#reticleMeta{pointer-events:none}
+
+/* Vision API key setup dialog */
+#visionSetup{position:fixed;inset:0;z-index:90;display:none;padding:16px;background:rgba(1,5,12,.72);backdrop-filter:blur(6px)}
+#visionSetup.open{display:grid;place-items:center}
+.vs-box{
+  width:min(420px,100%);max-height:86vh;overflow:auto;border-radius:14px;padding:15px 16px 16px;
+  background:linear-gradient(180deg,rgba(7,17,29,.97),rgba(4,11,20,.98));
+  border:1px solid rgba(139,233,255,.45);
+  box-shadow:0 30px 70px rgba(0,0,0,.8),inset 0 0 26px rgba(79,209,255,.1);
+}
+.vs-box h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--cyan-2);margin-bottom:4px}
+.vs-box p{font-size:11px;line-height:1.55;color:rgba(180,225,255,.8);margin:6px 0}
+.vs-box label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:rgba(139,233,255,.65);margin-top:10px}
+.vs-box input,.vs-box select{
+  width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;font-family:var(--mono);font-size:11px;
+  background:rgba(2,10,18,.9);border:1px solid rgba(79,209,255,.3);color:#eafaff;
+}
+.vs-box input:focus,.vs-box select:focus{outline:none;border-color:rgba(139,233,255,.7);box-shadow:0 0 0 2px rgba(79,209,255,.16)}
+.vs-box .vs-hint{font-size:9.5px;color:rgba(139,233,255,.5);margin-top:9px}
+.vs-box .btn-row{margin-top:12px}
 
 /* Help */
 #helpPanel{z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 24px));max-height:min(80vh,640px)}
@@ -534,7 +632,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
   #telemetry{max-height:calc(48vh - 84px)}
   #radarPanel{max-height:calc(48vh - 84px)}
   #holoPanel{max-height:max(200px,calc(100vh - var(--dock-h) - 416px))}
-  #scanPanel{max-height:max(200px,calc(100vh - var(--dock-h) - 416px))}
+  #scanPanel{max-height:calc(100vh - var(--dock-h) - 96px)}
   #scanPanel .p-body{max-height:none}
 }
 
@@ -655,6 +753,9 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     <div class="view" id="viewMain"><canvas id="sceneMain" aria-hidden="true"></canvas></div>
   </div>
 
+  <!-- LENS AR overlay: bounding boxes, lock-on brackets, labels -->
+  <canvas id="arLayer" aria-hidden="true"></canvas>
+
   <!-- overlays -->
   <div id="fxShade" class="fx"></div>
   <div id="fxScan" class="fx"></div>
@@ -697,6 +798,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     <div id="reticleHost"></div>
     <div id="reticleMeta">
       <span id="reticleState">응시 자동 스캔 · 1.1s</span>
+      <span id="lensBadge" class="lens-pill"><i class="lp-dot"></i><b id="lensBadgeText">비전 대기</b></span>
       <span id="reticleTarget">TGT-00 · 대기</span>
     </div>
   </div>
@@ -745,6 +847,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
         <div class="row" style="border:0;padding:0"><span class="row-k">응시 GAZE</span><span class="row-v gold" id="tGaze">1.1s AUTO</span></div>
         <div class="bar gold"><i id="tGazeBar"></i></div>
       </div>
+      <div class="row"><span class="row-k">비전 VISION</span><span class="row-v" id="tVision">대기</span></div>
       <div class="row"><span class="row-k">음성 VOICE</span><span class="row-v" id="tVoice">IDLE</span></div>
       <div class="tl-mini opt-hide">
         <div><b id="tMotion">--</b><span>MOTION</span></div>
@@ -818,23 +921,50 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     <div class="p-body">
       <div id="scMeta">
         <span class="chip" id="scSource">SIM</span>
-        <span class="chip gold" id="scConf">신뢰도 --</span>
+        <span class="chip gold" id="scConf">정확도 --</span>
+        <span class="chip" id="scCount">객체 0</span>
         <span class="chip" id="scTime">--:--:--</span>
       </div>
-      <h3 id="scTitle">아직 스캔하지 않았습니다</h3>
-      <p id="scSummary">조준경을 1.1초 응시하거나 화면을 탭하면, 지금 보이는 화면의 밝기·대비·색조·윤곽·움직임을 실제 픽셀로 분석합니다.</p>
-      <div id="scGrid">
-        <div class="row"><span class="row-k">조도</span><span class="row-v" id="scLuma">--</span></div>
-        <div class="row"><span class="row-k">대비</span><span class="row-v" id="scContrast">--</span></div>
-        <div class="row"><span class="row-k">색조</span><span class="row-v" id="scTone">--</span></div>
-        <div class="row"><span class="row-k">윤곽</span><span class="row-v" id="scEdge">--</span></div>
-        <div class="row"><span class="row-k">움직임</span><span class="row-v" id="scMotion">--</span></div>
-        <div class="row"><span class="row-k">채도</span><span class="row-v" id="scSat">--</span></div>
+      <div class="lens-hero">
+        <div class="lens-ico" id="scIco">🔍</div>
+        <div class="lens-main">
+          <h3 id="scTitle">아직 스캔하지 않았습니다</h3>
+          <div id="scEn">LENS OBJECT RECOGNITION</div>
+        </div>
       </div>
-      <ul id="scNotes"></ul>
+      <div id="scBadgeRow">
+        <span class="chip" id="scCat">대기</span>
+        <span class="chip" id="scEngine">COCO-SSD · MobileNet</span>
+        <span class="chip" id="scMs">--ms</span>
+      </div>
+      <p id="scSummary">조준경을 1.1초 응시하거나 화면을 탭하면 카메라 속 사물을 인식해 상자와 이름표를 띄웁니다. 색이 아니라 물체 자체를 읽습니다.</p>
+      <p id="scInsight">카메라를 켜거나 사진을 불러오면 바로 인식합니다.</p>
+      <div id="scObjects"></div>
+      <div id="scBarcode"></div>
+      <div id="scAiAnswer"></div>
+      <details id="scPixel">
+        <summary>화면 픽셀 분석</summary>
+        <div class="px-wrap">
+          <div id="scGrid">
+            <div class="row"><span class="row-k">조도</span><span class="row-v" id="scLuma">--</span></div>
+            <div class="row"><span class="row-k">대비</span><span class="row-v" id="scContrast">--</span></div>
+            <div class="row"><span class="row-k">색조</span><span class="row-v" id="scTone">--</span></div>
+            <div class="row"><span class="row-k">윤곽</span><span class="row-v" id="scEdge">--</span></div>
+            <div class="row"><span class="row-k">움직임</span><span class="row-v" id="scMotion">--</span></div>
+            <div class="row"><span class="row-k">채도</span><span class="row-v" id="scSat">--</span></div>
+          </div>
+          <ul id="scNotes"></ul>
+        </div>
+      </details>
       <div class="btn-row">
-        <button class="mini gold" id="scRead" data-act="scan-read">🔊 음성으로 읽기</button>
+        <button class="mini gold" id="scRead" data-act="scan-read">🔊 TTS 읽기</button>
+        <button class="mini" id="scSearch" data-act="scan-search">🔍 Google 검색</button>
+        <button class="mini" id="scLive" data-act="ar-live">AR 추적 ON</button>
         <button class="mini" data-act="panel-close" data-target="scan">닫기</button>
+      </div>
+      <div class="btn-row">
+        <button class="mini" data-act="scan-ask">🤖 AI에게 자세히 묻기</button>
+        <button class="mini" data-act="vision-setup">🔑 AI 비전 키</button>
       </div>
     </div>
   </section>
@@ -865,6 +995,12 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
         <li><b>🎙</b>마이크 버튼을 누르면 "자비스"로 깨운 뒤 스캔·지도·홀로그램·플래시·VR·음소거를 말할 수 있습니다.</li>
         <li><b>⌨</b>아래 입력창에 같은 명령을 직접 입력해도 됩니다. 예: "스캔", "레이더", "플래시 켜".</li>
       </ul>
+      <h4>사물 인식 (LENS)</h4>
+      <ul>
+        <li><b>🔍</b>카메라 화면 속 사물을 실시간으로 찾아 상자·이름표를 띄웁니다. COCO-SSD(사물 찾기) + MobileNet(정밀 분류)을 브라우저에서 바로 실행하며, API 키가 없어도 동작합니다.</li>
+        <li><b>AR 추적</b>스캔 결과 카드의 버튼으로 실시간 추적을 켜고 끕니다. 배터리를 아끼려면 끄세요.</li>
+        <li><b>AI 비전 키</b>선택 사항입니다. Gemini 또는 OpenAI 키를 넣으면 “AI에게 자세히 묻기”로 더 깊은 설명을 받을 수 있습니다.</li>
+      </ul>
       <h4>키보드</h4>
       <ul>
         <li><b>Space</b>스캔 · <b>V</b> VR · <b>H</b> 홀로그램 · <b>R</b> 레이더 · <b>G</b> 격자 · <b>T</b> 조명 · <b>M</b> 음소거 · <b>Esc</b> 패널 닫기</li>
@@ -874,8 +1010,34 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
         <li>실시간 카메라는 HTTPS 또는 localhost에서만 열립니다. 파일로 열었을 때는 시뮬레이션 화면과 사진 업로드를 사용하세요.</li>
         <li>화면 조명은 카메라 플래시가 아니라 화면 전체를 흰색으로 밝히는 방식입니다.</li>
       </ul>
+      <div class="btn-row">
+        <button class="mini gold" data-act="vision-setup">🔑 AI 비전 API 키 설정</button>
+        <button class="mini" data-act="lens-reload">♻ 비전 엔진 다시 로드</button>
+      </div>
+      <p class="vs-hint" id="vsCurrent">AI 비전 키: 등록 안 됨</p>
     </div>
   </section>
+
+  <!-- AI vision key setup -->
+  <div id="visionSetup" role="dialog" aria-modal="true" aria-label="AI 비전 API 키 설정">
+    <div class="vs-box">
+      <h4>AI VISION · OPTIONAL</h4>
+      <p>구글 렌즈형 인식(COCO-SSD + MobileNet)은 <b>키 없이 바로</b> 동작합니다. 키를 넣으면 사진을 AI 모델에 보내 더 자세한 설명을 받을 수 있습니다.</p>
+      <label for="vsProvider">제공자</label>
+      <select id="vsProvider">
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI</option>
+      </select>
+      <label for="vsKey">API 키</label>
+      <input id="vsKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza… / sk-…">
+      <p class="vs-hint">키는 이 브라우저의 localStorage에만 저장되며, 사진은 “AI에게 자세히 묻기”를 눌렀을 때만 해당 제공자에게 전송됩니다.</p>
+      <div class="btn-row">
+        <button class="mini gold" data-act="vision-save">저장</button>
+        <button class="mini" data-act="vision-clear">삭제</button>
+        <button class="mini" data-act="vision-close">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <!-- camera fallback banner -->
   <div id="banner" role="status">
@@ -980,6 +1142,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     camReady: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
     photoReady: false,
     scan: null,
+    lens: null,
     holoModel: store.get('holoModel', 'helmet'),
     holoSpin: true,
     mode: 'SCAN'
@@ -1633,90 +1796,63 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     return 'hsl(' + Math.round(m.hue) + ',72%,58%)';
   }
 
-  function renderScan(m) {
-    var el;
-    el = $('#scSource'); if (el) el.textContent = m.srcLabel;
-    el = $('#scConf'); if (el) el.textContent = '신뢰도 ' + m.conf + '%';
-    el = $('#scTime'); if (el) el.textContent = pad2(m.time.getHours()) + ':' + pad2(m.time.getMinutes()) + ':' + pad2(m.time.getSeconds());
-    el = $('#scTitle'); if (el) el.textContent = m.brightName + ' 장면 · ' + m.toneName + ' 톤';
-
-    var centerNote = m.centerDelta > 4 ? '중심 영역이 주변보다 밝고' : (m.centerDelta < -4 ? '중심 영역이 주변보다 어둡고' : '중심과 주변이 비슷한 밝기이고');
-    var summary = UNAME + ' 님, ' + centerNote + ', 조도 ' + Math.round(m.luma / 255 * 100) + '% · 대비 ' +
-      Math.round(clamp(m.contrast / 1.28, 0, 100)) + '% · 윤곽 밀도 ' + (m.edgeRatio * 100).toFixed(0) +
-      '%로 측정되었습니다. ' + m.motionName + ' 상태이며 ' + m.toneName + ' 계열이 우세합니다.';
-    el = $('#scSummary'); if (el) el.textContent = summary;
-
-    el = $('#scLuma'); if (el) el.textContent = Math.round(m.luma / 255 * 100) + '%';
-    el = $('#scContrast'); if (el) el.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
-    el = $('#scTone'); if (el) el.innerHTML = '<span class="swatch" style="background:' + swatchColor(m) + '"></span>' + m.toneName;
-    el = $('#scEdge'); if (el) el.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
-    el = $('#scMotion'); if (el) el.textContent = m.motion.toFixed(1);
-    el = $('#scSat'); if (el) el.textContent = Math.round(m.sat * 100) + '%';
-
-    var notes = $('#scNotes');
-    if (notes) {
-      notes.innerHTML = '';
-      m.notes.forEach(function (t) {
-        var li = document.createElement('li');
-        li.textContent = t;
-        notes.appendChild(li);
-      });
-    }
-
-    var tgt = $('#reticleTarget');
-    if (tgt) tgt.textContent = 'TGT-' + pad2((m.conf % 80) + 10) + ' · ' + m.toneName + ' / ' + Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
-    document.body.classList.add('has-target');
-
-    var tl; 
-    tl = $('#tLuma'); if (tl) tl.textContent = Math.round(m.luma / 255 * 100) + '%';
-    tl = $('#tContrast'); if (tl) tl.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
-    tl = $('#tContrastBar'); if (tl) tl.style.width = clamp(m.contrast / 1.28, 0, 100) + '%';
-    tl = $('#tTone'); if (tl) tl.textContent = m.toneName;
-    tl = $('#tEdge'); if (tl) tl.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
-    tl = $('#tConf'); if (tl) tl.textContent = m.conf + '%';
-    tl = $('#tMotion'); if (tl) tl.textContent = m.motion.toFixed(1);
-
-    state.mode = 'SCAN';
-    updateDials();
-  }
-
   function scan(trigger) {
     if (state.scanning) return;
     if (state.torch) { toast('조명을 끄고 스캔해 주세요', 'warn'); return; }
     state.scanning = true;
     document.body.classList.add('scanning');
     SFX.sweep();
-    setReticleState('스캔 중 · 픽셀 분석');
+    setReticleState('스캔 중 · 사물 인식');
     log('SCAN · ' + (trigger || 'tap').toUpperCase());
-    setTimeout(function () {
-      var m = sampleScene();
-      state.scanning = false;
-      document.body.classList.remove('scanning');
-      if (!m) {
-        setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
-        SFX.err();
-        toast('화면을 읽지 못했습니다 · 카메라나 사진을 확인해 주세요', 'warn');
-        coolUntil = now() + 1600;
-        return;
-      }
-      state.scan = m;
-      renderScan(m);
-      if (trigger !== 'gaze' || !isMobile()) openPanel('scan');
-      SFX.lock();
-      coolUntil = now() + 2600;
-      dwellP = 0;
-      setReticleState('스캔 완료 · ' + m.toneName + ' / ' + m.conf + '%');
-      window.setTimeout(function () {
-        setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
-      }, 1800);
-      toast('스캔 완료 · ' + m.brightName + ' ' + m.toneName + ' 톤');
-    }, 640);
+    var px = null;
+    window.setTimeout(function () {
+      px = sampleScene();
+      var canAi = LENS.status !== 'fallback' && !!sourceMedia() && !state.torch;
+      var job = canAi ? ensureLens().then(function (ready) {
+        if (!ready) return null;
+        setReticleState('스캔 중 · AI 판독');
+        return runLens();
+      }) : Promise.resolve(null);
+      job.then(function (ai) {
+        state.scanning = false;
+        document.body.classList.remove('scanning');
+        if (!px && !ai) {
+          setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+          SFX.err();
+          toast('화면을 읽지 못했습니다 · 카메라나 사진을 확인해 주세요', 'warn');
+          coolUntil = now() + 1600;
+          return;
+        }
+        state.scan = px;
+        state.lens = ai;
+        renderCard({ px: px, ai: ai });
+        if (trigger !== 'gaze' || !isMobile()) openPanel('scan');
+        SFX.lock();
+        coolUntil = now() + (ai ? 3400 : 2600);
+        dwellP = 0;
+        var top = ai && ai.top;
+        if (top) {
+          setReticleState('스캔 완료 · ' + top.ko + ' ' + top.conf + '%');
+          toast('인식 · ' + top.ko + ' (' + top.conf + '%)');
+        } else if (ai) {
+          setReticleState('스캔 완료 · 사물 미검출');
+          toast('사물을 찾지 못했습니다 · 다시 조준해 주세요', 'warn');
+        } else {
+          setReticleState('스캔 완료 · ' + px.toneName + ' / ' + px.conf + '%');
+          toast('스캔 완료 · ' + px.brightName + ' 화면');
+        }
+        window.setTimeout(function () {
+          setReticleState(state.autoGaze ? '응시 자동 스캔 · ' + (state.dwellMs / 1000).toFixed(1) + 's' : '탭하여 스캔');
+        }, 2100);
+      });
+    }, 320);
   }
 
   function readScan() {
+    if (readLens()) return;
     if (!state.scan) { toast('먼저 스캔해 주세요'); return; }
     var m = state.scan;
-    var text = m.brightName + ' 장면, ' + m.toneName + ' 톤. 조도 ' + Math.round(m.luma / 255 * 100) + '퍼센트, 대비 ' +
+    var text = m.brightName + ' 화면, ' + m.toneName + ' 톤. 조도 ' + Math.round(m.luma / 255 * 100) + '퍼센트, 대비 ' +
       Math.round(clamp(m.contrast / 1.28, 0, 100)) + '퍼센트, 윤곽 밀도 ' + (m.edgeRatio * 100).toFixed(0) + '퍼센트. ' +
       m.motionName + ' 상태입니다. ' + m.notes[0];
     if (!say(text)) toast(state.muted ? '음소거 상태입니다' : '이 브라우저는 음성 읽기를 지원하지 않습니다', 'warn');
@@ -2526,6 +2662,1125 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
   }
 
   /* ==========================================================================
+     12b. LENS — GOOGLE-LENS STYLE OBJECT RECOGNITION (COCO-SSD + MobileNet)
+     ========================================================================== */
+  var CAT_ICON = {
+    '인물': '👤', '동물': '🐾', '탈것': '🚗', '교통시설': '🚦', '소지품': '🎒',
+    '스포츠': '🏀', '음식': '🍽️', '가구·생활': '🪑', '전자기기': '💻',
+    '주방': '🍳', '식물': '🌿', '기타': '📦'
+  };
+
+  /* COCO-SSD 80 classes — [한국어, 분류, 한 줄 설명] */
+  var COCO_KO = {
+    person: ['사람', '인물', '상반신·전신 실루엣을 인식했습니다. 얼굴 특징은 저장하지 않습니다.'],
+    bicycle: ['자전거', '탈것', '바퀴 두 개와 프레임이 함께 보이면 인식률이 올라갑니다.'],
+    car: ['자동차', '탈것', '차체 윤곽과 번호판 영역을 함께 조준하면 더 정확합니다.'],
+    motorcycle: ['오토바이', '탈것', '바퀴와 핸들·시트 형태로 구분합니다.'],
+    airplane: ['비행기', '탈것', '날개와 동체 비율로 판별합니다.'],
+    bus: ['버스', '탈것', '길게 늘어진 차체와 창문 배열이 특징입니다.'],
+    train: ['기차', '탈것', '레일 위 긴 차체를 인식합니다.'],
+    truck: ['트럭', '탈것', '적재함이 있는 큰 차체를 인식합니다.'],
+    boat: ['보트', '탈것', '물 위 선체 형태로 판별합니다.'],
+    'traffic light': ['신호등', '교통시설', '세로로 늘어선 등이 있으면 현재 점등 색을 직접 확인하세요.'],
+    'fire hydrant': ['소화전', '교통시설', '거리에서 급수 지점을 찾을 때 유용합니다.'],
+    'stop sign': ['정지 표지판', '교통시설', '팔각형 표지의 글자를 함께 읽으면 확실합니다.'],
+    'parking meter': ['주차 계량기', '교통시설', '주차 요금 결제 위치를 확인할 때 씁니다.'],
+    bench: ['벤치', '가구·생활', '앉을 자리를 찾을 때 쓰는 인식입니다.'],
+    bird: ['새', '동물', '깃털·부리 형태로 새로 분류했습니다.'],
+    cat: ['고양이', '동물', '귀와 얼굴 윤곽이 또렷할수록 정확합니다.'],
+    dog: ['개', '동물', '얼굴과 몸통이 함께 보이면 인식률이 높습니다.'],
+    horse: ['말', '동물', '긴 다리와 목선으로 판별합니다.'],
+    sheep: ['양', '동물', '복슬복슬한 털 질감이 단서입니다.'],
+    cow: ['소', '동물', '몸집과 무늬로 판별합니다.'],
+    elephant: ['코끼리', '동물', '긴 코와 큰 귀가 특징입니다.'],
+    bear: ['곰', '동물', '둥근 몸통과 큰 머리로 판별합니다.'],
+    zebra: ['얼룩말', '동물', '줄무늬 패턴이 강한 단서입니다.'],
+    giraffe: ['기린', '동물', '긴 목과 다리로 판별합니다.'],
+    backpack: ['백팩', '소지품', '어깨끈과 본체 형태를 인식합니다.'],
+    umbrella: ['우산', '소지품', '펼친 우산의 둥근 지붕 형태로 판별합니다.'],
+    handbag: ['핸드백', '소지품', '손잡이와 본체 비율로 구분합니다.'],
+    tie: ['넥타이', '소지품', '좁고 긴 천 형태로 판별합니다.'],
+    suitcase: ['캐리어', '소지품', '손잡이와 직육면체 몸체가 특징입니다.'],
+    frisbee: ['프리스비', '스포츠', '납작한 원반 형태로 인식합니다.'],
+    skis: ['스키', '스포츠', '길고 좁은 판 두 개로 판별합니다.'],
+    snowboard: ['스노보드', '스포츠', '한 장의 넓은 판으로 구분합니다.'],
+    'sports ball': ['공', '스포츠', '둥근 형태로 인식했습니다. 종류는 크기와 무늬로 추정하세요.'],
+    kite: ['연', '스포츠', '하늘에 뜬 마름모 형태로 인식합니다.'],
+    'baseball bat': ['야구 배트', '스포츠', '가늘고 긴 나무·금속 막대로 판별합니다.'],
+    'baseball glove': ['야구 글러브', '스포츠', '손가락 홈이 있는 가죽 형태가 특징입니다.'],
+    skateboard: ['스케이트보드', '스포츠', '바퀴 네 개가 달린 판으로 인식합니다.'],
+    surfboard: ['서핑보드', '스포츠', '길쭉하고 뾰족한 판 형태입니다.'],
+    'tennis racket': ['테니스 라켓', '스포츠', '타원형 헤드와 손잡이로 판별합니다.'],
+    bottle: ['병', '주방', '라벨을 함께 조준하면 제품까지 확인할 수 있습니다.'],
+    'wine glass': ['와인 잔', '주방', '가느다란 다리와 잔 모양으로 판별합니다.'],
+    cup: ['컵', '주방', '원통형 용기로 인식했습니다. 액체 높이는 조명에 따라 달라집니다.'],
+    fork: ['포크', '주방', '가느다란 가닥이 여러 개인 식기입니다.'],
+    knife: ['칼', '주방', '날과 손잡이 형태로 판별합니다.'],
+    spoon: ['숟가락', '주방', '오목한 머리와 손잡이로 판별합니다.'],
+    bowl: ['그릇', '주방', '둥글게 파인 용기로 인식합니다.'],
+    banana: ['바나나', '음식', '길고 굽은 노란 열매로 판별합니다.'],
+    apple: ['사과', '음식', '둥근 과일 형태로 인식했습니다.'],
+    sandwich: ['샌드위치', '음식', '빵 사이 속재료 층이 단서입니다.'],
+    orange: ['오렌지', '음식', '둥글고 주황색인 감귤류로 판별합니다.'],
+    broccoli: ['브로콜리', '음식', '울퉁불퉁한 녹색 꽃봉오리가 특징입니다.'],
+    carrot: ['당근', '음식', '길고 주황색인 뿌리채소로 판별합니다.'],
+    'hot dog': ['핫도그', '음식', '빵 사이 소시지 형태로 판별합니다.'],
+    pizza: ['피자', '음식', '둥근 도우와 토핑 배열이 단서입니다.'],
+    donut: ['도넛', '음식', '가운데 구멍이 뚫린 둥근 과자입니다.'],
+    cake: ['케이크', '음식', '층을 이룬 디저트 형태로 판별합니다.'],
+    chair: ['의자', '가구·생활', '등받이와 다리 구조로 인식합니다.'],
+    couch: ['소파', '가구·생활', '길게 늘어진 좌석과 팔걸이가 특징입니다.'],
+    'potted plant': ['화분', '식물', '화분과 잎의 조합을 인식했습니다.'],
+    bed: ['침대', '가구·생활', '넓은 매트리스와 프레임으로 판별합니다.'],
+    'dining table': ['식탁', '가구·생활', '평평한 상판과 다리로 인식합니다.'],
+    toilet: ['변기', '가구·생활', '욕실 위생기구로 인식했습니다.'],
+    tv: ['텔레비전', '전자기기', '큰 화면과 베젤 구조로 판별합니다.'],
+    laptop: ['노트북', '전자기기', '화면과 키보드가 붙은 형태로 인식했습니다.'],
+    mouse: ['마우스', '전자기기', '손에 쥐는 작은 입력 장치로 판별합니다.'],
+    remote: ['리모컨', '전자기기', '버튼이 몰린 긴 막대 형태입니다.'],
+    keyboard: ['키보드', '전자기기', '키 배열이 규칙적으로 늘어선 판으로 판별합니다.'],
+    'cell phone': ['스마트폰', '전자기기', '화면이 대부분인 얇은 판 형태로 인식합니다.'],
+    microwave: ['전자레인지', '주방', '문과 조작부가 있는 상자 형태입니다.'],
+    oven: ['오븐', '주방', '문과 손잡이가 있는 조리 기구로 판별합니다.'],
+    toaster: ['토스터', '주방', '위가 열린 홈이 있는 조리 기구입니다.'],
+    sink: ['싱크대', '주방', '수전과 물받이 구조로 인식합니다.'],
+    refrigerator: ['냉장고', '주방', '문과 손잡이가 있는 큰 상자 형태입니다.'],
+    book: ['책', '소지품', '표지와 페이지 단면으로 인식했습니다. 글자는 읽지 않습니다.'],
+    clock: ['시계', '가구·생활', '원형 문자판과 바늘로 판별합니다.'],
+    vase: ['꽃병', '가구·생활', '목이 좁은 용기 형태로 인식합니다.'],
+    scissors: ['가위', '소지품', '두 날이 교차하는 형태로 판별합니다.'],
+    'teddy bear': ['곰인형', '소지품', '봉제 인형의 몸통과 귀 형태로 인식합니다.'],
+    'hair drier': ['드라이어', '전자기기', '손잡이와 분사구 구조로 판별합니다.'],
+    toothbrush: ['칫솔', '소지품', '가느다란 손잡이와 솔 부분으로 판별합니다.']
+  };
+
+  /* MobileNet(ImageNet) 자주 만나는 클래스 — 사물 이름과 맥락 설명 */
+  var IMAGE_KO = [
+    { k: ['laptop', 'notebook, notebook computer'], ko: '노트북', cat: '전자기기', desc: '화면과 키보드가 붙은 휴대용 컴퓨터입니다. 화면 각도를 조준하면 반사가 줄어 정확도가 올라갑니다.' },
+    { k: ['desktop computer', 'computer, personal computer'], ko: '데스크톱 컴퓨터', cat: '전자기기', desc: '본체와 모니터로 이루어진 컴퓨터입니다.' },
+    { k: ['computer keyboard', 'keyboard', 'space bar'], ko: '키보드', cat: '전자기기', desc: '자판 배열이 규칙적인 입력 장치입니다. 키캡의 글자까지 읽지는 않습니다.' },
+    { k: ['mouse, computer mouse', 'computer mouse'], ko: '마우스', cat: '전자기기', desc: '손에 쥐는 포인팅 장치입니다.' },
+    { k: ['monitor', 'screen, crt screen', 'flat screen', 'display'], ko: '모니터', cat: '전자기기', desc: '영상을 비추는 화면입니다. 화면에 비친 내용은 인식하지 않고 형태만 봅니다.' },
+    { k: ['television, television system', 'television'], ko: '텔레비전', cat: '전자기기', desc: '큰 화면이 있는 영상 기기입니다.' },
+    { k: ['cellular telephone, cellular phone, cellphone, cell phone, mobile phone', 'cellphone', 'smartphone'], ko: '스마트폰', cat: '전자기기', desc: '화면이 대부분인 휴대전화입니다. 카메라 렌즈 위치로 앞·뒷면을 구분할 수 있습니다.' },
+    { k: ['coffee mug', 'mug'], ko: '커피 머그', cat: '주방', desc: '손잡이가 달린 머그잔입니다. 음료 온도는 알 수 없으니 직접 확인하세요.' },
+    { k: ['cup'], ko: '컵', cat: '주방', desc: '음료를 담는 용기입니다.' },
+    { k: ['water bottle'], ko: '물병', cat: '주방', desc: '물을 담는 병입니다. 라벨을 함께 조준하면 브랜드까지 확인할 수 있습니다.' },
+    { k: ['pop bottle, soda bottle', 'beer bottle', 'wine bottle', 'bottle'], ko: '병', cat: '주방', desc: '목이 좁은 용기입니다. 라벨을 정면으로 맞추면 더 많은 정보를 읽을 수 있습니다.' },
+    { k: ['beer can', 'can'], ko: '캔', cat: '주방', desc: '금속 캔 용기입니다.' },
+    { k: ['book jacket, dust cover, dust jacket, dust wrapper', 'comic book'], ko: '책', cat: '소지품', desc: '표지가 있는 책입니다. 제목·글자는 OCR이 아니라 형태로만 인식합니다.' },
+    { k: ['book'], ko: '책', cat: '소지품', desc: '여러 장이 겹친 인쇄물입니다.' },
+    { k: ['notebook, notebook computer'], ko: '노트북', cat: '전자기기', desc: '휴대용 컴퓨터입니다.' },
+    { k: ['binder, ring-binder'], ko: '바인더', cat: '소지품', desc: '서류를 철하는 표지입니다.' },
+    { k: ['envelope'], ko: '봉투', cat: '소지품', desc: '종이 봉투입니다.' },
+    { k: ['backpack, back pack, knapsack, packsack, rucksack, haversack', 'backpack'], ko: '백팩', cat: '소지품', desc: '어깨에 메는 가방입니다.' },
+    { k: ['purse', 'wallet, billfold, notecase, pocketbook'], ko: '지갑', cat: '소지품', desc: '카드와 현금을 넣는 소지품입니다.' },
+    { k: ['sunglasses, dark glasses, shades', 'sunglasses'], ko: '선글라스', cat: '소지품', desc: '빛을 가리는 안경입니다.' },
+    { k: ['ballpoint, ballpoint pen, ballpen, Biro', 'fountain pen', 'quill', 'pen'], ko: '펜', cat: '소지품', desc: '글을 쓰는 필기구입니다.' },
+    { k: ['pencil sharpener', 'pencil box, pencil case'], ko: '필기 도구', cat: '소지품', desc: '필기 도구입니다.' },
+    { k: ['scissors'], ko: '가위', cat: '소지품', desc: '두 날이 교차하는 절단 도구입니다.' },
+    { k: ['tape player', 'cassette player', 'radio, wireless'], ko: '오디오 기기', cat: '전자기기', desc: '소리를 재생하는 기기입니다.' },
+    { k: ['loudspeaker, speaker, speaker unit, loudspeaker system, speaker system', 'speaker'], ko: '스피커', cat: '전자기기', desc: '소리를 내는 기기입니다.' },
+    { k: ['headphone', 'earphone'], ko: '헤드폰', cat: '전자기기', desc: '귀에 쓰는 음향 기기입니다.' },
+    { k: ['table lamp'], ko: '스탠드 조명', cat: '가구·생활', desc: '책상 위에 두는 조명입니다. 조명 아래 사물은 색이 왜곡될 수 있습니다.' },
+    { k: ['lampshade, lamp shade', 'lamp'], ko: '조명', cat: '가구·생활', desc: '빛을 비추는 기구입니다.' },
+    { k: ['chandelier'], ko: '샹들리에', cat: '가구·생활', desc: '천장에 매다는 장식 조명입니다.' },
+    { k: ['folding chair', 'barber chair', 'rocking chair, rocker', 'highchair', 'chair'], ko: '의자', cat: '가구·생활', desc: '앉는 가구입니다.' },
+    { k: ['table'], ko: '테이블', cat: '가구·생활', desc: '평평한 상판이 있는 가구입니다.' },
+    { k: ['desk'], ko: '책상', cat: '가구·생활', desc: '작업용 상판이 있는 가구입니다.' },
+    { k: ['wardrobe, closet, press', 'chest'], ko: '수납장', cat: '가구·생활', desc: '옷이나 물건을 넣는 가구입니다.' },
+    { k: ['refrigerator, icebox', 'refrigerator'], ko: '냉장고', cat: '주방', desc: '식품을 차갑게 보관하는 가전입니다.' },
+    { k: ['microwave, microwave oven'], ko: '전자레인지', cat: '주방', desc: '전자파로 음식을 데우는 기기입니다.' },
+    { k: ['toaster'], ko: '토스터', cat: '주방', desc: '빵을 굽는 조리 기구입니다.' },
+    { k: ['waffle iron'], ko: '와플 메이커', cat: '주방', desc: '와플을 굽는 조리 기구입니다.' },
+    { k: ['coffeepot', 'espresso maker', 'coffee maker'], ko: '커피 메이커', cat: '주방', desc: '커피를 내리는 기기입니다.' },
+    { k: ['frying pan, frypan, skillet', 'wok'], ko: '프라이팬', cat: '주방', desc: '음식을 볶거나 굽는 조리 도구입니다.' },
+    { k: ['pot, flowerpot'], ko: '화분', cat: '식물', desc: '식물을 심은 용기입니다.' },
+    { k: ['daisy', 'yellow lady\u2019s slipper', 'sunflower'], ko: '꽃', cat: '식물', desc: '꽃이 피어 있는 식물입니다. 종은 꽃잎 모양으로 추정합니다.' },
+    { k: ['tree'], ko: '나무', cat: '식물', desc: '줄기와 잎이 있는 나무입니다.' },
+    { k: ['vase'], ko: '꽃병', cat: '가구·생활', desc: '꽃을 꽂는 용기입니다.' },
+    { k: ['clock'], ko: '시계', cat: '가구·생활', desc: '시간을 보여 주는 기구입니다. 바늘 위치를 읽어 시각을 알려면 확대해서 조준하세요.' },
+    { k: ['digital watch', 'stopwatch, stop watch'], ko: '손목시계', cat: '소지품', desc: '손목에 차는 시계입니다.' },
+    { k: ['umbrella'], ko: '우산', cat: '소지품', desc: '비를 막는 도구입니다.' },
+    { k: ['shopping basket'], ko: '장바구니', cat: '소지품', desc: '물건을 담는 바구니입니다.' },
+    { k: ['carton'], ko: '종이 상자', cat: '소지품', desc: '판지로 만든 상자입니다.' },
+    { k: ['crate'], ko: '나무 상자', cat: '소지품', desc: '목재 상자입니다.' },
+    { k: ['remote control, remote', 'remote'], ko: '리모컨', cat: '전자기기', desc: '기기를 무선으로 조작하는 장치입니다.' },
+    { k: ['joystick'], ko: '조이스틱', cat: '전자기기', desc: '방향을 조작하는 입력 장치입니다.' },
+    { k: ['printer'], ko: '프린터', cat: '전자기기', desc: '종이에 인쇄하는 기기입니다.' },
+    { k: ['photocopier'], ko: '복사기', cat: '전자기기', desc: '문서를 복사하는 기기입니다.' },
+    { k: ['modem'], ko: '모뎀', cat: '전자기기', desc: '통신 신호를 변환하는 장치입니다.' },
+    { k: ['hard disc, hard disk, fixed disk', 'disc drive, disk drive'], ko: '저장장치', cat: '전자기기', desc: '데이터를 저장하는 장치입니다.' },
+    { k: ['cd player', 'dvd player'], ko: '미디어 플레이어', cat: '전자기기', desc: '디스크를 재생하는 기기입니다.' },
+    { k: ['iPod'], ko: '휴대용 음악 플레이어', cat: '전자기기', desc: '음악을 재생하는 휴대 기기입니다.' },
+    { k: ['digital clock'], ko: '디지털 시계', cat: '가구·생활', desc: '숫자로 시간을 보여 주는 시계입니다.' },
+    { k: ['wall clock'], ko: '벽시계', cat: '가구·생활', desc: '벽에 거는 시계입니다.' },
+    { k: ['hourglass'], ko: '모래시계', cat: '가구·생활', desc: '모래로 시간을 재는 기구입니다.' },
+    { k: ['candle'], ko: '양초', cat: '가구·생활', desc: '불을 밝히는 초입니다.' },
+    { k: ['pill bottle'], ko: '약통', cat: '소지품', desc: '약을 담는 통입니다. 복용량은 라벨을 직접 확인하세요.' },
+    { k: ['band aid', 'Band Aid'], ko: '반창고', cat: '소지품', desc: '상처를 덮는 의료 소모품입니다.' },
+    { k: ['syringe'], ko: '주사기', cat: '소지품', desc: '주사 도구입니다.' },
+    { k: ['stethoscope'], ko: '청진기', cat: '소지품', desc: '소리를 듣는 의료 기구입니다.' },
+    { k: ['crutch'], ko: '목발', cat: '소지품', desc: '걸음을 돕는 보조 기구입니다.' },
+    { k: ['running shoe'], ko: '운동화', cat: '소지품', desc: '달리기용 신발입니다.' },
+    { k: ['sandal'], ko: '샌들', cat: '소지품', desc: '끈으로 고정하는 신발입니다.' },
+    { k: ['sock'], ko: '양말', cat: '소지품', desc: '발에 신는 옷입니다.' },
+    { k: ['jersey, T-shirt, tee shirt', 'sweatshirt', 'cardigan'], ko: '상의', cat: '소지품', desc: '입는 옷입니다.' },
+    { k: ['jean, blue jean, denim'], ko: '청바지', cat: '소지품', desc: '데님 소재 바지입니다.' },
+    { k: ['lab coat, laboratory coat', 'suit, suit of clothes'], ko: '겉옷', cat: '소지품', desc: '걸치는 옷입니다.' },
+    { k: ['bow tie, bow-tie, bowtie', 'Windsor tie'], ko: '넥타이', cat: '소지품', desc: '목에 매는 장식입니다.' },
+    { k: ['mortarboard'], ko: '학사모', cat: '소지품', desc: '졸업식 모자입니다.' },
+    { k: ['feather boa, boa'], ko: '목도리', cat: '소지품', desc: '목에 두르는 장식입니다.' },
+    { k: ['drumstick'], ko: '드럼 스틱', cat: '소지품', desc: '드럼을 치는 막대입니다.' },
+    { k: ['guitar', 'acoustic guitar', 'electric guitar'], ko: '기타', cat: '소지품', desc: '현악기입니다.' },
+    { k: ['violin'], ko: '바이올린', cat: '소지품', desc: '활로 켜는 현악기입니다.' },
+    { k: ['piano'], ko: '피아노', cat: '소지품', desc: '건반 악기입니다.' },
+    { k: ['harmonica'], ko: '하모니카', cat: '소지품', desc: '입으로 부는 악기입니다.' },
+    { k: ['flute'], ko: '플루트', cat: '소지품', desc: '관악기입니다.' },
+    { k: ['trumpet'], ko: '트럼펫', cat: '소지품', desc: '관악기입니다.' },
+    { k: ['plate'], ko: '접시', cat: '주방', desc: '음식을 담는 평평한 그릇입니다.' },
+    { k: ['frying pan'], ko: '프라이팬', cat: '주방', desc: '음식을 굽는 팬입니다.' },
+    { k: ['wooden spoon'], ko: '나무 숟가락', cat: '주방', desc: '나무로 만든 조리 도구입니다.' },
+    { k: ['ladle'], ko: '국자', cat: '주방', desc: '국물을 뜨는 도구입니다.' },
+    { k: ['strainer'], ko: '체', cat: '주방', desc: '거르는 도구입니다.' },
+    { k: ['mixing bowl'], ko: '볼', cat: '주방', desc: '반죽이나 재료를 담는 그릇입니다.' },
+    { k: ['saltshaker, salt shaker'], ko: '소금통', cat: '주방', desc: '소금을 담는 통입니다.' },
+    { k: ['water jug'], ko: '물주전자', cat: '주방', desc: '물을 담는 주전자입니다.' },
+    { k: ['petri dish'], ko: '배양 접시', cat: '기타', desc: '실험용 접시입니다.' },
+    { k: ['camera'], ko: '카메라', cat: '전자기기', desc: '사진을 찍는 기기입니다.' },
+    { k: ['tripod'], ko: '삼각대', cat: '전자기기', desc: '카메라를 고정하는 받침입니다.' },
+    { k: ['binoculars'], ko: '쌍안경', cat: '소지품', desc: '멀리 보는 광학 기구입니다.' },
+    { k: ['magnifying glass'], ko: '돋보기', cat: '소지품', desc: '작은 것을 확대하는 도구입니다.' },
+    { k: ['beaker'], ko: '비커', cat: '기타', desc: '실험용 용기입니다.' },
+    { k: ['scale'], ko: '저울', cat: '가구·생활', desc: '무게를 재는 기구입니다.' },
+    { k: ['ruler, rule'], ko: '자', cat: '소지품', desc: '길이를 재는 도구입니다.' },
+    { k: ['screwdriver'], ko: '드라이버', cat: '소지품', desc: '나사를 조이는 공구입니다.' },
+    { k: ['hammer'], ko: '망치', cat: '소지품', desc: '못을 치는 공구입니다.' },
+    { k: ['wrench'], ko: '렌치', cat: '소지품', desc: '너트를 조이는 공구입니다.' },
+    { k: ['padlock'], ko: '자물쇠', cat: '소지품', desc: '잠그는 도구입니다.' },
+    { k: ['key'], ko: '열쇠', cat: '소지품', desc: '자물쇠를 여는 도구입니다.' },
+    { k: ['basket'], ko: '바구니', cat: '소지품', desc: '물건을 담는 용기입니다.' },
+    { k: ['bucket, pail'], ko: '양동이', cat: '가구·생활', desc: '물을 담는 통입니다.' },
+    { k: ['broom'], ko: '빗자루', cat: '가구·생활', desc: '바닥을 쓸는 도구입니다.' },
+    { k: ['vacuum'], ko: '청소기', cat: '가전', desc: '먼지를 빨아들이는 기기입니다.' },
+    { k: ['power drill'], ko: '전동 드릴', cat: '소지품', desc: '구멍을 뚫는 공구입니다.' },
+    { k: ['mousetrap'], ko: '쥐덫', cat: '가구·생활', desc: '쥐를 잡는 장치입니다.' },
+    { k: ['ring'], ko: '반지', cat: '소지품', desc: '손가락에 끼는 장신구입니다.' },
+    { k: ['necklace'], ko: '목걸이', cat: '소지품', desc: '목에 거는 장신구입니다.' },
+    { k: ['bracelet'], ko: '팔찌', cat: '소지품', desc: '손목에 차는 장신구입니다.' },
+    { k: ['earring'], ko: '귀걸이', cat: '소지품', desc: '귀에 다는 장신구입니다.' },
+    { k: ['hat'], ko: '모자', cat: '소지품', desc: '머리에 쓰는 것' + '입니다.' },
+    { k: ['helmet'], ko: '헬멧', cat: '소지품', desc: '머리를 보호하는 장비입니다.' },
+    { k: ['gas mask, respirator, gas helmet'], ko: '방독면', cat: '소지품', desc: '호흡을 보호하는 장비입니다.' },
+    { k: ['baby buggy, baby carriage, carriage, perambulator, pram, stroller, go-cart, pushchair, pusher'], ko: '유모차', cat: '소지품', desc: '아기를 태우는 이동 수단입니다.' },
+    { k: ['wheelchair'], ko: '휠체어', cat: '소지품', desc: '바퀴로 이동을 돕는 의자입니다.' },
+    { k: ['mountain bike, all-terrain bike, off-roader', 'bicycle'], ko: '자전거', cat: '탈것', desc: '두 바퀴로 달리는 탈것입니다.' },
+    { k: ['unicycle'], ko: '외발자전거', cat: '탈것', desc: '바퀴 하나인 자전거입니다.' },
+    { k: ['tricycle, trike, velocipede'], ko: '세발자전거', cat: '탈것', desc: '바퀴 세 개인 자전거입니다.' },
+    { k: ['motor scooter, scooter'], ko: '스쿠터', cat: '탈것', desc: '발판이 있는 이륜차입니다.' },
+    { k: ['moped'], ko: '모페드', cat: '탈것', desc: '페달이 달린 이륜차입니다.' },
+    { k: ['golfcart, golf cart'], ko: '골프카트', cat: '탈것', desc: '골프장 이동 차량입니다.' },
+    { k: ['snowmobile'], ko: '스노모빌', cat: '탈것', desc: '눈 위를 달리는 차량입니다.' },
+    { k: ['fire engine, fire truck'], ko: '소방차', cat: '탈것', desc: '화재를 진압하는 차량입니다.' },
+    { k: ['ambulance'], ko: '구급차', cat: '탈것', desc: '환자를 이송하는 차량입니다.' },
+    { k: ['police van, police wagon, paddy wagon, patrol wagon, wagon, black Maria'], ko: '경찰차', cat: '탈것', desc: '경찰 업무용 차량입니다.' },
+    { k: ['minibus'], ko: '미니버스', cat: '탈것', desc: '소형 버스입니다.' },
+    { k: ['school bus'], ko: '스쿨버스', cat: '탈것', desc: '학생을 태우는 버스입니다.' },
+    { k: ['jeep, landrover'], ko: '지프', cat: '탈것', desc: '험로용 차량입니다.' },
+    { k: ['limousine, limo'], ko: '리무진', cat: '탈것', desc: '긴 고급 승용차입니다.' },
+    { k: ['sports car, sport car'], ko: '스포츠카', cat: '탈것', desc: '고성능 승용차입니다.' },
+    { k: ['convertible'], ko: '컨버터블', cat: '탈것', desc: '지붕이 열리는 승용차입니다.' },
+    { k: ['taxi, hack, cab'], ko: '택시', cat: '탈것', desc: '유료 승객 운송 차량입니다.' },
+    { k: ['moving van'], ko: '이사 차량', cat: '탈것', desc: '짐을 옮기는 차량입니다.' },
+    { k: ['trailer truck, tractor trailer, trucking rig, rig, articulated lorry, semi'], ko: '트레일러 트럭', cat: '탈것', desc: '대형 화물 차량입니다.' },
+    { k: ['forklift'], ko: '지게차', cat: '탈것', desc: '화물을 들어 올리는 차량입니다.' },
+    { k: ['bulldozer, dozer'], ko: '불도저', cat: '탈것', desc: '땅을 미는 중장비입니다.' },
+    { k: ['crane'], ko: '기중기', cat: '탈것', desc: '무거운 것을 드는 장비입니다.' },
+    { k: ['tractor'], ko: '트랙터', cat: '탈것', desc: '농업용 차량입니다.' },
+    { k: ['harvester, reaper'], ko: '수확기', cat: '탈것', desc: '곡물을 수확하는 기계입니다.' },
+    { k: ['thresher, thrasher, threshing machine'], ko: '탈곡기', cat: '탈것', desc: '곡물을 터는 기계입니다.' },
+    { k: ['lawn mower, mower'], ko: '잔디깎기', cat: '가구·생활', desc: '잔디를 깎는 기계입니다.' },
+    { k: ['chain saw, chainsaw'], ko: '전기톱', cat: '소지품', desc: '나무를 자르는 공구입니다.' },
+    { k: ['shovel'], ko: '삽', cat: '소지품', desc: '흙을 파는 도구입니다.' },
+    { k: ['plunger, plumber\u2019s helper'], ko: '압축기', cat: '주방', desc: '막힌 배관을 뚫는 도구입니다.' },
+    { k: ['plunger'], ko: '뚫음기', cat: '가구·생활', desc: '배관을 뚫는 도구입니다.' },
+    { k: ['toilet seat'], ko: '변기 시트', cat: '가구·생활', desc: '변기 위에 얹는 시트입니다.' },
+    { k: ['bath towel'], ko: '수건', cat: '가구·생활', desc: '몸을 닦는 천입니다.' },
+    { k: ['soap dispenser'], ko: '비누 디스펜서', cat: '가구·생활', desc: '비누를 짜는 용기입니다.' },
+    { k: ['washbasin, handbasin, washbowl, lavabo, wash-hand basin'], ko: '세면대', cat: '가구·생활', desc: '손을 씻는 시설입니다.' },
+    { k: ['medicine chest, medicine cabinet'], ko: '약장', cat: '가구·생활', desc: '약을 보관하는 수납장입니다.' },
+    { k: ['thimble'], ko: '골무', cat: '소지품', desc: '바느질 도구입니다.' },
+    { k: ['safety pin'], ko: '안전핀', cat: '소지품', desc: '옷을 고정하는 핀입니다.' },
+    { k: ['hair slide'], ko: '머리핀', cat: '소지품', desc: '머리를 고정하는 핀입니다.' },
+    { k: ['comb'], ko: '빗', cat: '소지품', desc: '머리를 빗는 도구입니다.' },
+    { k: ['lipstick'], ko: '립스틱', cat: '소지품', desc: '입술 화장품입니다.' },
+    { k: ['lotion'], ko: '로션', cat: '소지품', desc: '피부에 바르는 화장품입니다.' },
+    { k: ['sunscreen, sunblock, sun blocker'], ko: '선크림', cat: '소지품', desc: '자외선을 막는 제품입니다.' },
+    { k: ['perfume'], ko: '향수', cat: '소지품', desc: '향을 내는 제품입니다.' },
+    { k: ['hair spray'], ko: '헤어 스프레이', cat: '소지품', desc: '머리 모양을 고정하는 제품입니다.' },
+    { k: ['teapot'], ko: '찻주전자', cat: '주방', desc: '차를 우려내는 주전자입니다.' },
+  ];
+
+  /* 이름에 들어 있는 단어로 분류하는 보조 규칙 (ImageNet 세부 클래스) */
+  var IMAGE_RULES = [
+    { k: ['retriever', 'terrier', 'spaniel', 'poodle', 'shepherd', 'husky', 'pug', 'beagle', 'bulldog', 'corgi', 'chihuahua', 'dachshund', 'schnauzer', 'maltese', 'pomeranian', 'collie', 'setter', 'spitz', 'malamute', 'samoyed', 'dalmatian', 'greyhound', 'whippet', 'sheepdog', 'pinscher', 'mastiff', 'hound', 'newfoundland', 'groenendael', 'kelpie', 'dingo', 'dingoe'], ko: '개', cat: '동물', desc: '개의 형체를 인식했습니다. 품종은 털과 귀 모양으로 추정합니다.' },
+    { k: ['tabby', 'siamese', 'persian cat', 'egyptian cat', 'lynx', 'kitten', 'tiger cat', 'tom', 'tomcat'], ko: '고양이', cat: '동물', desc: '고양이의 형태를 인식했습니다.' },
+    { k: ['hummingbird', 'jay', 'magpie', 'robin', 'finch', 'sparrow', 'eagle', 'owl', 'parrot', 'cockatoo', 'duck', 'goose', 'swan', 'penguin', 'ostrich', 'peacock', 'hen', 'rooster', 'vulture', 'kite bird', 'albatross'], ko: '새', cat: '동물', desc: '새의 형태를 인식했습니다.' },
+    { k: ['fox', 'wolf', 'coyote', 'lion', 'tiger', 'leopard', 'jaguar', 'cheetah', 'lynx', 'puma', 'cougar', 'hyena'], ko: '야생 동물', cat: '동물', desc: '야생 포유류로 추정했습니다.' },
+    { k: ['monkey', 'ape', 'gorilla', 'chimpanzee', 'baboon', 'macaque', 'lemur'], ko: '원숭이', cat: '동물', desc: '영장류의 형태를 인식했습니다.' },
+    { k: ['rabbit', 'hare', 'guinea pig', 'hamster', 'squirrel', 'mouse', 'rat'], ko: '설치류', cat: '동물', desc: '작은 포유류의 형태를 인식했습니다.' },
+    { k: ['fish', 'shark', 'ray', 'goldfish', 'tench', 'carp'], ko: '물고기', cat: '동물', desc: '수중 생물로 인식했습니다.' },
+    { k: ['snake', 'lizard', 'gecko', 'iguana', 'chameleon', 'crocodile', 'alligator', 'turtle', 'tortoise'], ko: '파충류', cat: '동물', desc: '파충류로 인식했습니다.' },
+    { k: ['spider', 'scorpion', 'beetle', 'butterfly', 'moth', 'bee', 'ant', 'grasshopper', 'dragonfly', 'fly insect'], ko: '곤충', cat: '동물', desc: '곤충으로 인식했습니다.' },
+    { k: ['car wheel', 'wheel'], ko: '바퀴', cat: '탈것', desc: '차량 바퀴입니다.' },
+    { k: ['cab', 'taxi'], ko: '택시', cat: '탈것', desc: '승객 운송 차량입니다.' },
+    { k: ['traffic light'], ko: '신호등', cat: '교통시설', desc: '교통 신호등입니다.' },
+    { k: ['street sign', 'signboard'], ko: '표지판', cat: '교통시설', desc: '길 안내 표지판입니다.' },
+    { k: ['bottle'], ko: '병', cat: '주방', desc: '병 용기입니다.' },
+    { k: ['shirt', 'jersey', 'sweatshirt', 'pullover', 'sweater', 'cardigan', 'tank top', 'kimono', 'sari', 'apron'], ko: '상의', cat: '소지품', desc: '옷 상의입니다.' },
+    { k: ['trouser', 'jean', 'short', 'skirt'], ko: '하의', cat: '소지품', desc: '옷 하의입니다.' },
+    { k: ['shoe', 'sneaker', 'sandal', 'boot', 'clog', 'loafer', 'slipper'], ko: '신발', cat: '소지품', desc: '신발입니다.' },
+    { k: ['bag', 'purse', 'backpack'], ko: '가방', cat: '소지품', desc: '가방입니다.' }
+  ];
+
+  function titleCase(s) {
+    return String(s || '').replace(/(^|\s|\()([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  function cocoMeta(cls) {
+    var r = COCO_KO[cls];
+    if (!r) return { ko: titleCase(cls), en: titleCase(cls), cat: '기타', desc: '사물로 인식되었습니다.' };
+    return { ko: r[0], en: titleCase(cls), cat: r[1], desc: r[2] };
+  }
+  function aliasList(name) {
+    return String(name || '').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function imageMeta(name) {
+    var al = aliasList(name);
+    var i, j, a;
+    for (i = 0; i < IMAGE_KO.length; i++) {
+      var e = IMAGE_KO[i];
+      if (!e || !e.k) continue;
+      for (j = 0; j < e.k.length; j++) {
+        var key = e.k[j];
+        for (a = 0; a < al.length; a++) {
+          if (al[a] === key) return { ko: e.ko, en: titleCase(al[0]), cat: e.cat, desc: e.desc };
+          if (key.length >= 5 && al[a].indexOf(key) >= 0) return { ko: e.ko, en: titleCase(al[0]), cat: e.cat, desc: e.desc };
+        }
+      }
+    }
+    for (i = 0; i < IMAGE_RULES.length; i++) {
+      var r = IMAGE_RULES[i];
+      for (j = 0; j < r.k.length; j++) {
+        var re = new RegExp('(^|[^a-z])' + r.k[j].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])');
+        if (re.test(al[0] || '')) return { ko: r.ko, en: titleCase(al[0]), cat: r.cat, desc: r.desc };
+      }
+    }
+    return {
+      ko: titleCase(al[0] || name),
+      en: titleCase(al[0] || name),
+      cat: '기타',
+      desc: '형태 특징으로 분류했습니다. 물체를 화면 중앙에 크게 두면 정확도가 올라갑니다.'
+    };
+  }
+
+  /* ---- engine state ---- */
+  var LENS = {
+    status: 'idle',       // idle | loading | ready | fallback
+    error: '',
+    loading: null,
+    coco: null,
+    mobile: null,
+    objects: [],
+    top: null,
+    barcode: null,
+    ms: 0,
+    busy: false,
+    live: store.get('liveAR', true),
+    timer: null,
+    failedAt: 0
+  };
+
+  var VISION_CDN = {
+    tf: [
+      'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js',
+      'https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.min.js'
+    ],
+    coco: [
+      'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js',
+      'https://unpkg.com/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js'
+    ],
+    mobile: [
+      'https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js',
+      'https://unpkg.com/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js'
+    ]
+  };
+  var MOBILE_MODEL_URL = 'https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json';
+
+  function loadScriptAny(urls) {
+    return new Promise(function (resolve, reject) {
+      var i = 0;
+      function tryNext() {
+        if (i >= urls.length) { reject(new Error('cdn')); return; }
+        var s = document.createElement('script');
+        s.src = urls[i++];
+        s.async = true;
+        s.onload = function () { resolve(s.src); };
+        s.onerror = function () {
+          if (s.parentNode) s.parentNode.removeChild(s);
+          tryNext();
+        };
+        document.head.appendChild(s);
+      }
+      tryNext();
+    });
+  }
+
+  function setLensStatus(status, text) {
+    LENS.status = status;
+    var badge = $('#lensBadge');
+    var bt = $('#lensBadgeText');
+    var tv = $('#tVision');
+    var map = {
+      idle: ['비전 대기', 'lens-pill', '대기'],
+      loading: ['비전 엔진 로딩 중…', 'lens-pill loading', '로딩 중'],
+      ready: ['LENS AI READY', 'lens-pill ready', 'COCO+MobileNet'],
+      fallback: ['LENS AI 오프라인', 'lens-pill fallback', '픽셀 분석']
+    };
+    var m = map[status] || map.idle;
+    if (bt) bt.textContent = text || m[0];
+    if (badge) badge.className = m[1];
+    if (tv) tv.textContent = m[2];
+  }
+
+  function initLens() {
+    if (LENS.status === 'ready') return Promise.resolve(true);
+    if (LENS.loading) return LENS.loading;
+    setLensStatus('loading');
+    var hard = new Promise(function (resolve, reject) {
+      window.setTimeout(function () { reject(new Error('timeout')); }, 60000);
+    });
+    LENS.loading = Promise.race([hard, (function () {
+      return loadScriptAny(VISION_CDN.tf)
+        .then(function () {
+          if (!window.tf) throw new Error('tfjs');
+          return loadScriptAny(VISION_CDN.coco);
+        })
+        .then(function () { return loadScriptAny(VISION_CDN.mobile); })
+        .then(function () {
+          if (!window.cocoSsd || !window.mobilenet) throw new Error('models');
+          return Promise.all([
+            window.cocoSsd.load({ base: 'lite_mobilenet_v2' }),
+            window.mobilenet.load({ version: 2, alpha: 1.0, modelUrl: MOBILE_MODEL_URL })
+          ]);
+        })
+        .then(function (r) {
+          LENS.coco = r[0];
+          LENS.mobile = r[1];
+          LENS.error = '';
+          setLensStatus('ready');
+          log('LENS AI READY');
+          toast('LENS AI 준비 완료 · 사물 인식을 시작합니다');
+          startLiveAR();
+          return true;
+        });
+    })()]).then(null, function (e) {
+      LENS.error = (e && e.message) || 'load';
+      LENS.failedAt = Date.now();
+      setLensStatus('fallback');
+      log('LENS AI OFFLINE · ' + LENS.error);
+      toast('비전 엔진을 불러오지 못했습니다 · 픽셀 분석으로 계속', 'warn');
+      return false;
+    }).then(function (ok) {
+      LENS.loading = null;
+      return ok;
+    });
+    return LENS.loading;
+  }
+
+  function ensureLens() {
+    if (LENS.status === 'ready') return Promise.resolve(true);
+    if (LENS.loading) return LENS.loading;
+    if (LENS.status === 'fallback' && Date.now() - LENS.failedAt < 45000) return Promise.resolve(false);
+    return initLens();
+  }
+
+  function reloadLens() {
+    LENS.status = 'idle';
+    LENS.failedAt = 0;
+    LENS.loading = null;
+    LENS.objects = [];
+    LENS_SMOOTH.length = 0;
+    toast('비전 엔진을 다시 불러옵니다');
+    initLens();
+  }
+
+  /* ---- inference helpers ---- */
+  var detCanvas = document.createElement('canvas');
+  var detCtx = detCanvas.getContext('2d');
+  var cropCanvas = document.createElement('canvas');
+  cropCanvas.width = 224;
+  cropCanvas.height = 224;
+  var cropCtx = cropCanvas.getContext('2d');
+
+  function sourceMedia() {
+    if (state.source === 'cam' && camVideo && camVideo.readyState >= 2 && camVideo.videoWidth) return camVideo;
+    if (state.source === 'photo' && photoImg && photoImg.complete && photoImg.naturalWidth) return photoImg;
+    return null;
+  }
+
+  function framing() {
+    var stageEl = $('#stage');
+    var w = stageEl ? stageEl.clientWidth : window.innerWidth;
+    var h = stageEl ? stageEl.clientHeight : window.innerHeight;
+    var k = Math.min(1, 640 / Math.max(w || 1, h || 1));
+    return { w: Math.max(64, Math.round(w * k)), h: Math.max(64, Math.round(h * k)) };
+  }
+
+  function prepareDet() {
+    var media = sourceMedia();
+    if (!media || !detCtx) return false;
+    var f = framing();
+    if (detCanvas.width !== f.w || detCanvas.height !== f.h) {
+      detCanvas.width = f.w;
+      detCanvas.height = f.h;
+    }
+    detCtx.setTransform(1, 0, 0, 1, 0, 0);
+    detCtx.clearRect(0, 0, f.w, f.h);
+    try {
+      return drawCover(detCtx, media, f.w, f.h, state.source === 'cam' && state.facing === 'user') !== false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function focusBox(objects, W, H) {
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < objects.length; i++) {
+      var o = objects[i];
+      if (o.score < 0.34) continue;
+      var b = o.bbox;
+      var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+      var d = Math.abs(cx - W / 2) / W + Math.abs(cy - H / 2) / H;
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    return best ? best.bbox : null;
+  }
+
+  function classifyCrop(bbox) {
+    if (!LENS.mobile) return Promise.resolve([]);
+    var W = detCanvas.width, H = detCanvas.height;
+    var cx, cy, side;
+    if (bbox) {
+      cx = bbox[0] + bbox[2] / 2;
+      cy = bbox[1] + bbox[3] / 2;
+      side = Math.max(bbox[2], bbox[3]) * 1.18;
+    } else {
+      cx = W / 2;
+      cy = H / 2;
+      side = Math.min(W, H) * 0.62;
+    }
+    side = Math.max(48, Math.min(side, Math.min(W, H)));
+    var sx = clamp(cx - side / 2, 0, Math.max(0, W - side));
+    var sy = clamp(cy - side / 2, 0, Math.max(0, H - side));
+    cropCtx.setTransform(1, 0, 0, 1, 0, 0);
+    cropCtx.clearRect(0, 0, 224, 224);
+    try {
+      cropCtx.drawImage(detCanvas, sx, sy, side, side, 0, 0, 224, 224);
+    } catch (e) {
+      return Promise.resolve([]);
+    }
+    return LENS.mobile.classify(cropCanvas, 5).then(null, function () { return []; });
+  }
+
+  var bcDetector = null, bcChecked = false;
+  function detectBarcode() {
+    if (!('BarcodeDetector' in window) || !detCanvas.width) return Promise.resolve(null);
+    if (bcChecked && !bcDetector) return Promise.resolve(null);
+    try {
+      if (!bcDetector) {
+        bcDetector = new window.BarcodeDetector({
+          formats: ['qr_code', 'ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e', 'code_39']
+        });
+        bcChecked = true;
+      }
+    } catch (e) {
+      bcChecked = true;
+      bcDetector = null;
+      return Promise.resolve(null);
+    }
+    try {
+      var p = bcDetector.detect(detCanvas);
+      if (!p || !p.then) return Promise.resolve(null);
+      return p.then(function (codes) {
+        if (!codes || !codes.length) return null;
+        return { value: codes[0].rawValue || '', format: codes[0].format || '' };
+      }, function () { return null; });
+    } catch (e) {
+      return Promise.resolve(null);
+    }
+  }
+
+  function objToTop(o) {
+    return { ko: o.ko, en: o.en, cat: o.cat, desc: o.desc, conf: Math.round(o.score * 100), via: 'coco', alt: [] };
+  }
+
+  function pickClass(cls, objs) {
+    var best = cls && cls[0] ? cls[0] : null;
+    var mn = best ? imageMeta(best.className) : null;
+    var mnConf = best ? best.probability : 0;
+    var coco = objs[0] || null;
+    var alts = [];
+    for (var i = 1; i < (cls ? cls.length : 0); i++) {
+      if (cls[i].probability < 0.1) continue;
+      var m2 = imageMeta(cls[i].className);
+      if (m2.ko) alts.push({ ko: m2.ko, conf: Math.round(cls[i].probability * 100) });
+      if (alts.length >= 2) break;
+    }
+    // MobileNet is trusted for naming only when it is confident,
+    // or when COCO-SSD found nothing convincing nearby.
+    var useMn = mn && (mnConf >= 0.5 || (mnConf >= 0.25 && (!coco || coco.score < 0.4)));
+    if (useMn) {
+      return {
+        ko: mn.ko, en: mn.en, cat: mn.cat, desc: mn.desc,
+        conf: Math.round(clamp(mnConf * 100, 1, 99)), via: 'mobilenet', alt: alts,
+        coco: coco ? { ko: coco.ko, en: coco.en, score: Math.round(coco.score * 100) } : null
+      };
+    }
+    if (coco) {
+      var t = objToTop(coco);
+      if (mn && mnConf >= 0.12 && mn.ko !== t.ko) t.alt = [{ ko: mn.ko, conf: Math.round(mnConf * 100) }];
+      else t.alt = alts;
+      return t;
+    }
+    if (mn && mnConf >= 0.1) {
+      return { ko: mn.ko, en: mn.en, cat: mn.cat, desc: mn.desc, conf: Math.round(mnConf * 100), via: 'mobilenet-low', alt: alts };
+    }
+    return null;
+  }
+
+  function runLens() {
+    if (LENS.status !== 'ready' || LENS.busy) return Promise.resolve(null);
+    if (!prepareDet()) return Promise.resolve(null);
+    LENS.busy = true;
+    var W = detCanvas.width, H = detCanvas.height;
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    return LENS.coco.detect(detCanvas, 24, 0.3).then(function (raw) {
+      var objs = (raw || []).filter(function (o) { return o.score >= 0.3; }).map(function (o) {
+        var meta = cocoMeta(o.class);
+        return { en: o.class, ko: meta.ko, cat: meta.cat, desc: meta.desc, score: o.score, bbox: o.bbox };
+      }).sort(function (a, b) { return b.score - a.score; });
+      var fb = focusBox(objs, W, H);
+      return classifyCrop(fb).then(function (cls) {
+        LENS.objects = objs;
+        LENS.top = pickClass(cls, objs);
+        LENS.ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+        return detectBarcode().then(function (bc) {
+          LENS.barcode = bc;
+          syncSmooth(objs);
+          return { objects: objs, top: LENS.top, barcode: bc, ms: LENS.ms, engine: 'coco' };
+        });
+      });
+    }).then(function (r) {
+      LENS.busy = false;
+      return r;
+    }, function (e) {
+      LENS.busy = false;
+      LENS.error = (e && e.message) || 'infer';
+      return null;
+    });
+  }
+
+  /* ---- AR overlay ---- */
+  var arLayer = $('#arLayer');
+  var arCtx = arLayer ? arLayer.getContext('2d') : null;
+  var LENS_SMOOTH = [];
+
+  function syncSmooth(objs) {
+    var used = {};
+    for (var i = 0; i < objs.length; i++) {
+      var o = objs[i];
+      var found = -1, bestD = 1e9;
+      for (var j = 0; j < LENS_SMOOTH.length; j++) {
+        if (used[j]) continue;
+        var s = LENS_SMOOTH[j];
+        if (s.en !== o.en) continue;
+        var ref = s.target || s.cur;
+        var d = Math.abs(ref[0] - o.bbox[0]) + Math.abs(ref[1] - o.bbox[1]);
+        if (d < bestD) { bestD = d; found = j; }
+      }
+      if (found < 0) {
+        LENS_SMOOTH.push({ en: o.en, ko: o.ko, score: o.score, cur: o.bbox.slice(), target: o.bbox.slice(), alpha: 0 });
+        used[LENS_SMOOTH.length - 1] = true;
+      } else {
+        var s2 = LENS_SMOOTH[found];
+        s2.target = o.bbox.slice();
+        s2.score = o.score;
+        s2.ko = o.ko;
+        used[found] = true;
+      }
+    }
+    for (var k = 0; k < LENS_SMOOTH.length; k++) {
+      if (!used[k]) LENS_SMOOTH[k].target = null;
+    }
+    LENS_SMOOTH.sort(function (a, b) { return (b.target ? b.score : -1) - (a.target ? a.score : -1); });
+  }
+
+  function rrPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawAR(ts) {
+    if (!arCtx) return;
+    if (!LENS_SMOOTH.length && !document.body.classList.contains('lens-on')) return;
+    var stageEl = $('#stage');
+    var w = stageEl ? stageEl.clientWidth : 0;
+    var h = stageEl ? stageEl.clientHeight : 0;
+    if (!w || !h) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (arLayer.width !== pw || arLayer.height !== ph) {
+      arLayer.width = pw;
+      arLayer.height = ph;
+    }
+    arCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    arCtx.clearRect(0, 0, w, h);
+    if (state.vr || !LENS_SMOOTH.length) {
+      document.body.classList.remove('lens-on');
+      return;
+    }
+    document.body.classList.add('lens-on');
+    var kx = detCanvas.width ? w / detCanvas.width : 1;
+    var ky = detCanvas.height ? h / detCanvas.height : 1;
+    var t = ts || ((window.performance && performance.now) ? performance.now() : Date.now());
+    var pulse = 0.62 + 0.38 * Math.sin(t / 300);
+    var font = '700 11.5px -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",sans-serif';
+
+    for (var i = LENS_SMOOTH.length - 1; i >= 0; i--) {
+      var s = LENS_SMOOTH[i];
+      var tgt = s.target || s.cur;
+      var ease = s.target ? 0.38 : 0;
+      for (var n = 0; n < 4; n++) s.cur[n] += (tgt[n] - s.cur[n]) * ease;
+      if (!s.target) {
+        s.alpha -= 0.07;
+        if (s.alpha <= 0) { LENS_SMOOTH.splice(i, 1); continue; }
+      } else {
+        s.alpha = Math.min(1, s.alpha + 0.2);
+      }
+      var a = s.alpha;
+      var x = s.cur[0] * kx, y = s.cur[1] * ky, bw = s.cur[2] * kx, bh = s.cur[3] * ky;
+      if (bw < 6 || bh < 6) continue;
+      var primary = (i === 0);
+      var col = primary ? '245,199,106' : '79,209,255';
+
+      arCtx.save();
+      arCtx.lineWidth = primary ? 1.8 : 1.3;
+      arCtx.strokeStyle = 'rgba(' + col + ',' + (0.5 * a) + ')';
+      arCtx.setLineDash([7, 6]);
+      arCtx.lineDashOffset = -(t / 46) % 13;
+      arCtx.strokeRect(x, y, bw, bh);
+      arCtx.setLineDash([]);
+
+      var c = Math.min(20, Math.max(9, Math.min(bw, bh) * 0.22));
+      arCtx.strokeStyle = 'rgba(' + col + ',' + (0.95 * a * pulse) + ')';
+      arCtx.lineWidth = primary ? 3 : 2;
+      arCtx.lineJoin = 'miter';
+      arCtx.beginPath();
+      arCtx.moveTo(x, y + c); arCtx.lineTo(x, y); arCtx.lineTo(x + c, y);
+      arCtx.moveTo(x + bw - c, y); arCtx.lineTo(x + bw, y); arCtx.lineTo(x + bw, y + c);
+      arCtx.moveTo(x + bw, y + bh - c); arCtx.lineTo(x + bw, y + bh); arCtx.lineTo(x + bw - c, y + bh);
+      arCtx.moveTo(x + c, y + bh); arCtx.lineTo(x, y + bh); arCtx.lineTo(x, y + bh - c);
+      arCtx.stroke();
+
+      var label = s.ko + '  ' + Math.round(s.score * 100) + '%';
+      arCtx.font = font;
+      var tw = arCtx.measureText(label).width;
+      var lw = Math.min(w - 8, tw + 16), lh = 21;
+      var lx = clamp(x, 4, Math.max(4, w - lw - 4));
+      var ly = y - lh - 6;
+      if (ly < 4) ly = y + 6;
+      ly = clamp(ly, 62, Math.max(62, h - lh - 4));
+      rrPath(arCtx, lx, ly, lw, lh, 5);
+      arCtx.fillStyle = 'rgba(4,11,20,' + (0.92 * a) + ')';
+      arCtx.fill();
+      arCtx.strokeStyle = 'rgba(' + col + ',' + (0.9 * a) + ')';
+      arCtx.lineWidth = 1;
+      arCtx.stroke();
+      arCtx.fillStyle = primary ? 'rgba(255,231,175,' + a + ')' : 'rgba(214,241,255,' + a + ')';
+      arCtx.textBaseline = 'middle';
+      arCtx.fillText(label, lx + 8, ly + lh / 2 + 0.5);
+
+      if (primary) {
+        var mx = x + bw / 2, my = y + bh / 2;
+        arCtx.strokeStyle = 'rgba(245,199,106,' + (0.75 * a * pulse) + ')';
+        arCtx.lineWidth = 1.4;
+        arCtx.beginPath(); arCtx.arc(mx, my, 3.4, 0, Math.PI * 2); arCtx.stroke();
+        arCtx.beginPath();
+        arCtx.moveTo(mx - 9, my); arCtx.lineTo(mx - 4, my);
+        arCtx.moveTo(mx + 4, my); arCtx.lineTo(mx + 9, my);
+        arCtx.moveTo(mx, my - 9); arCtx.lineTo(mx, my - 4);
+        arCtx.moveTo(mx, my + 4); arCtx.lineTo(mx, my + 9);
+        arCtx.stroke();
+      }
+      arCtx.restore();
+    }
+  }
+
+  /* ---- live AR tracking ---- */
+  function startLiveAR() {
+    stopLiveAR();
+    if (!LENS.live) return;
+    LENS.timer = window.setInterval(function () {
+      if (!LENS.live || LENS.status !== 'ready') return;
+      if (document.hidden || state.vr || state.torch || state.scanning) return;
+      if (!sourceMedia()) return;
+      runLens().then(function (r) {
+        if (!r) return;
+        var tv = $('#tVision');
+        if (tv) tv.textContent = r.objects.length + '개 · ' + r.ms + 'ms';
+        if (r.objects.length && state.lens) {
+          var tg = $('#reticleTarget');
+          if (tg && LENS.top) tg.textContent = 'TGT-' + pad2((r.objects.length * 7) % 90 + 10) + ' · ' + LENS.top.ko + ' ' + LENS.top.conf + '%';
+        }
+      });
+    }, 1600);
+  }
+  function stopLiveAR() {
+    if (LENS.timer) { window.clearInterval(LENS.timer); LENS.timer = null; }
+  }
+  function setLiveAR(v) {
+    LENS.live = !!v;
+    store.set('liveAR', LENS.live);
+    if (LENS.live) {
+      startLiveAR();
+      toast('실시간 AR 추적 켜짐');
+    } else {
+      stopLiveAR();
+      LENS_SMOOTH.length = 0;
+      document.body.classList.remove('lens-on');
+      toast('실시간 AR 추적 꺼짐');
+    }
+    syncLiveBtn();
+    SFX.tick();
+  }
+  function syncLiveBtn() {
+    var b = $('#scLive');
+    if (!b) return;
+    b.textContent = LENS.live ? 'AR 추적 ON' : 'AR 추적 OFF';
+    b.classList.toggle('on', LENS.live);
+  }
+
+  /* ---- card rendering ---- */
+  function setText(id, v) {
+    var el = $(id);
+    if (el) el.textContent = v;
+  }
+
+  function renderCard(res) {
+    var px = res.px, ai = res.ai;
+    var ansEl = $('#scAiAnswer');
+    if (ansEl) { ansEl.className = ''; ansEl.textContent = ''; }
+    var srcLabel = state.source === 'cam' ? (state.facing === 'environment' ? '후면 카메라' : '전면 카메라')
+      : state.source === 'photo' ? '업로드 사진' : '시뮬레이션';
+    setText('#scSource', srcLabel);
+    var d = new Date();
+    setText('#scTime', pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()));
+    syncLiveBtn();
+
+    var engineLabel = ai ? 'COCO-SSD · MobileNet' : (LENS.status === 'fallback' ? '픽셀 분석 · AI 오프라인' : '픽셀 분석');
+    setText('#scEngine', engineLabel);
+    setText('#scMs', ai ? ai.ms + 'ms' : '--ms');
+
+    var list = $('#scObjects');
+    if (list) list.innerHTML = '';
+    var bcEl = $('#scBarcode');
+
+    if (ai && ai.objects && ai.objects.length) {
+      var top = ai.top || objToTop(ai.objects[0]);
+      setText('#scTitle', top.ko + (ai.objects.length > 1 ? ' 외 ' + (ai.objects.length - 1) + '개' : ''));
+      setText('#scEn', top.en || '');
+      setText('#scCat', top.cat || '사물');
+      var ico = $('#scIco');
+      if (ico) ico.textContent = CAT_ICON[top.cat] || '🔍';
+      setText('#scConf', '정확도 ' + top.conf + '%');
+      setText('#scCount', '객체 ' + ai.objects.length);
+      setText('#scSummary', top.desc);
+      var insight = [];
+      if (top.coco && top.coco.ko !== top.ko) insight.push('사물 검출: ' + top.coco.ko + ' ' + top.coco.score + '%');
+      if (top.alt && top.alt.length) insight.push('다른 후보: ' + top.alt.map(function (a) { return a.ko + ' ' + a.conf + '%'; }).join(', '));
+      if (px) insight.push('조도 ' + Math.round(px.luma / 255 * 100) + '% · ' + px.motionName);
+      setText('#scInsight', insight.join(' · ') || '실시간 추적 중입니다.');
+      if (list) {
+        var seen = {};
+        var rows = [];
+        ai.objects.forEach(function (o) {
+          if (seen[o.ko]) { seen[o.ko].n++; if (o.score > seen[o.ko].score) seen[o.ko].score = o.score; return; }
+          seen[o.ko] = { ko: o.ko, cat: o.cat, score: o.score, n: 1 };
+          rows.push(seen[o.ko]);
+        });
+        rows.sort(function (a, b) { return b.score - a.score; });
+        rows.slice(0, 6).forEach(function (o) {
+          list.appendChild(objRow(o.ko + (o.n > 1 ? ' ×' + o.n : ''), o.cat, Math.round(o.score * 100)));
+        });
+      }
+      if (bcEl) {
+        if (ai.barcode && ai.barcode.value) {
+          bcEl.textContent = '▣ ' + (ai.barcode.format || 'CODE') + ' · ' + ai.barcode.value;
+          bcEl.classList.add('on');
+        } else {
+          bcEl.classList.remove('on');
+          bcEl.textContent = '';
+        }
+      }
+      var tg = $('#reticleTarget');
+      if (tg) tg.textContent = 'TGT-' + pad2((ai.objects.length * 7) % 90 + 10) + ' · ' + top.ko + ' ' + top.conf + '%';
+      document.body.classList.add('has-target');
+    } else if (ai) {
+      var alt = ai.top;
+      setText('#scTitle', '사물을 찾지 못했습니다');
+      setText('#scEn', alt ? 'BEST GUESS · ' + (alt.en || '') : 'NO OBJECT DETECTED');
+      setText('#scCat', '재시도');
+      var ico2 = $('#scIco');
+      if (ico2) ico2.textContent = '🎯';
+      setText('#scConf', alt ? '추정 ' + alt.conf + '%' : '정확도 --');
+      setText('#scCount', '객체 0');
+      setText('#scSummary', '화면에서 또렷한 사물을 찾지 못했습니다. 물체를 화면 중앙에 두고 30~60cm 거리에서 다시 스캔해 보세요.');
+      setText('#scInsight', alt ? '가장 가까운 분류: ' + alt.ko + ' ' + alt.conf + '% · ' + (px ? px.motionName : '') : (px ? ('조도 ' + Math.round(px.luma / 255 * 100) + '% · ' + px.contrastName) : '카메라나 사진을 먼저 준비해 주세요.'));
+      if (bcEl) { bcEl.classList.remove('on'); bcEl.textContent = ''; }
+      document.body.classList.remove('has-target');
+      var tg2 = $('#reticleTarget');
+      if (tg2) tg2.textContent = 'TGT-00 · 미검출';
+    } else {
+      setText('#scTitle', px ? (px.brightName + ' 장면 · ' + px.toneName + ' 톤') : '화면을 읽지 못했습니다');
+      setText('#scEn', LENS.status === 'fallback' ? 'PIXEL ANALYSIS · AI OFFLINE' : 'PIXEL ANALYSIS');
+      setText('#scCat', px ? px.toneName : '대기');
+      var ico3 = $('#scIco');
+      if (ico3) ico3.textContent = '🔍';
+      setText('#scConf', px ? '신뢰도 ' + px.conf + '%' : '정확도 --');
+      setText('#scCount', '객체 0');
+      setText('#scSummary', px ?
+        (UNAME + ' 님, ' + px.brightName + ' 화면입니다. 조도 ' + Math.round(px.luma / 255 * 100) + '% · 대비 ' +
+          Math.round(clamp(px.contrast / 1.28, 0, 100)) + '% · ' + px.motionName + ' 상태입니다.') : '카메라나 사진을 준비해 주세요.');
+      setText('#scInsight', state.source === 'sim'
+        ? '사물 인식은 카메라나 사진에서 동작합니다. [카메라] 또는 [사진]으로 실제 화면을 가져오세요.'
+        : (LENS.status === 'fallback' ? '비전 엔진을 불러오지 못해 픽셀 분석으로 표시합니다. [비전 엔진 다시 로드]를 눌러 보세요.' : '사물이 보이면 다시 스캔해 주세요.'));
+      if (bcEl) { bcEl.classList.remove('on'); bcEl.textContent = ''; }
+      var tg3 = $('#reticleTarget');
+      if (tg3 && px) tg3.textContent = 'TGT-' + pad2((px.conf % 80) + 10) + ' · ' + px.toneName + ' / ' + Math.round(clamp(px.contrast / 1.28, 0, 100)) + '%';
+      if (px) document.body.classList.add('has-target');
+    }
+
+    // pixel telemetry (details section + left telemetry strip)
+    if (px) renderPixel(px);
+  }
+
+  function objRow(name, cat, conf) {
+    var row = document.createElement('div');
+    row.className = 'obj-row';
+    var nm = document.createElement('span');
+    nm.className = 'obj-name';
+    nm.textContent = name;
+    var ct = document.createElement('span');
+    ct.className = 'obj-cat';
+    ct.textContent = cat || '';
+    var bar = document.createElement('span');
+    bar.className = 'obj-bar';
+    var fill = document.createElement('i');
+    fill.style.width = clamp(conf, 0, 100) + '%';
+    bar.appendChild(fill);
+    var val = document.createElement('b');
+    val.textContent = conf + '%';
+    row.appendChild(nm);
+    if (cat) row.appendChild(ct);
+    row.appendChild(bar);
+    row.appendChild(val);
+    return row;
+  }
+
+  function renderPixel(m) {
+    var el;
+    el = $('#scLuma'); if (el) el.textContent = Math.round(m.luma / 255 * 100) + '%';
+    el = $('#scContrast'); if (el) el.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
+    el = $('#scTone'); if (el) el.innerHTML = '<span class="swatch" style="background:' + swatchColor(m) + '"></span>' + m.toneName;
+    el = $('#scEdge'); if (el) el.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
+    el = $('#scMotion'); if (el) el.textContent = m.motion.toFixed(1);
+    el = $('#scSat'); if (el) el.textContent = Math.round(m.sat * 100) + '%';
+    var notes = $('#scNotes');
+    if (notes) {
+      notes.innerHTML = '';
+      m.notes.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        notes.appendChild(li);
+      });
+    }
+    var tl;
+    tl = $('#tLuma'); if (tl) tl.textContent = Math.round(m.luma / 255 * 100) + '%';
+    tl = $('#tContrast'); if (tl) tl.textContent = Math.round(clamp(m.contrast / 1.28, 0, 100)) + '%';
+    tl = $('#tContrastBar'); if (tl) tl.style.width = clamp(m.contrast / 1.28, 0, 100) + '%';
+    tl = $('#tTone'); if (tl) tl.textContent = m.toneName;
+    tl = $('#tEdge'); if (tl) tl.textContent = (m.edgeRatio * 100).toFixed(0) + '%';
+    tl = $('#tMotion'); if (tl) tl.textContent = m.motion.toFixed(1);
+    state.mode = 'SCAN';
+    updateDials();
+  }
+
+  /* ---- quick actions ---- */
+  function searchLens() {
+    var q = '';
+    var top = (state.lens && state.lens.top) || LENS.top;
+    if (top) q = top.ko + ' ' + (top.en || '');
+    else if (state.scan) q = state.scan.toneName;
+    if (!q) { toast('먼저 사물을 인식해 주세요', 'warn'); return; }
+    var url = 'https://www.google.com/search?q=' + encodeURIComponent(q.trim());
+    window.open(url, '_blank', 'noopener');
+    log('SEARCH ' + q.trim().slice(0, 18));
+    toast('Google 검색: ' + q.trim());
+  }
+
+  function readLens() {
+    var top = (state.lens && state.lens.top) || LENS.top;
+    if (top) {
+      var objs = (state.lens && state.lens.objects) || LENS.objects;
+      var text = '인식된 사물은 ' + top.ko + '입니다. 정확도 ' + top.conf + '퍼센트. ' + top.desc;
+      if (objs.length > 1) text += ' 화면에 모두 ' + objs.length + '개의 사물이 보입니다.';
+      if (state.lens && state.lens.barcode && state.lens.barcode.value) text += ' 바코드 값은 ' + state.lens.barcode.value + '입니다.';
+      if (!say(text)) toast(state.muted ? '음소거 상태입니다' : '이 브라우저는 음성 읽기를 지원하지 않습니다', 'warn');
+      else toast('음성으로 읽는 중…');
+      return true;
+    }
+    return false;
+  }
+
+  /* ---- optional LLM vision (Gemini / OpenAI, user key) ---- */
+  function visionCfg() {
+    return { key: store.get('visionKey', ''), provider: store.get('visionProvider', 'gemini') };
+  }
+  function syncVisionHint() {
+    var cfg = visionCfg();
+    var el = $('#vsCurrent');
+    if (!el) return;
+    el.textContent = cfg.key
+      ? ('AI 비전 키: 등록됨 (' + (cfg.provider === 'openai' ? 'OpenAI' : 'Gemini') + ' ····' + String(cfg.key).slice(-4) + ')')
+      : 'AI 비전 키: 등록 안 됨';
+  }
+  function openVisionSetup() {
+    var cfg = visionCfg();
+    var dlg = $('#visionSetup');
+    var k = $('#vsKey');
+    var p = $('#vsProvider');
+    if (k) k.value = cfg.key || '';
+    if (p) p.value = cfg.provider || 'gemini';
+    if (dlg) dlg.classList.add('open');
+    syncVisionHint();
+  }
+  function closeVisionSetup() {
+    var dlg = $('#visionSetup');
+    if (dlg) dlg.classList.remove('open');
+  }
+  function saveVisionSetup() {
+    var k = $('#vsKey');
+    var p = $('#vsProvider');
+    var key = k ? String(k.value || '').trim() : '';
+    var prov = p ? p.value : 'gemini';
+    if (!key) { toast('API 키를 입력해 주세요', 'warn'); return; }
+    store.set('visionKey', key);
+    store.set('visionProvider', prov);
+    syncVisionHint();
+    closeVisionSetup();
+    toast('AI 비전 키를 저장했습니다 · 이 브라우저에만 보관됩니다');
+    SFX.chime();
+  }
+  function clearVisionSetup() {
+    store.del('visionKey');
+    store.del('visionProvider');
+    var k = $('#vsKey');
+    if (k) k.value = '';
+    syncVisionHint();
+    toast('AI 비전 키를 삭제했습니다');
+  }
+
+  function askVision() {
+    var cfg = visionCfg();
+    if (!cfg.key) {
+      openVisionSetup();
+      toast('AI 비전 키를 먼저 등록해 주세요', 'warn');
+      return;
+    }
+    if (!prepareDet()) {
+      toast('먼저 카메라나 사진으로 화면을 준비해 주세요', 'warn');
+      return;
+    }
+    var ans = $('#scAiAnswer');
+    if (ans) {
+      ans.className = 'loading';
+      ans.textContent = 'AI가 사진을 읽는 중…';
+    }
+    var dataUrl;
+    try {
+      dataUrl = detCanvas.toDataURL('image/jpeg', 0.82);
+    } catch (e) {
+      if (ans) { ans.className = ''; ans.textContent = '이미지를 준비하지 못했습니다.'; }
+      return;
+    }
+    var b64 = String(dataUrl).split(',')[1];
+    var prompt = '이 사진에서 가장 중심에 있는 사물이 무엇인지 한국어로 3문장 이내로 알려줘. 확실하지 않으면 추측이라고 밝혀줘.';
+    var req;
+    if (cfg.provider === 'openai') {
+      req = fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'text', text: prompt },
+              { type: 'image_url', image_url: { url: dataUrl } }
+            ]
+          }],
+          max_tokens: 320
+        })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.error) throw new Error(j.error.message || 'openai');
+        return j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : '';
+      });
+    } else {
+      req = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(cfg.key), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
+          generationConfig: { maxOutputTokens: 320 }
+        })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.error) throw new Error(j.error.message || 'gemini');
+        var c = j.candidates && j.candidates[0];
+        if (!c || !c.content || !c.content.parts) return '';
+        return c.content.parts.map(function (p) { return p.text || ''; }).join(' ').trim();
+      });
+    }
+    req.then(function (text) {
+      if (ans) {
+        ans.className = '';
+        ans.textContent = text || 'AI가 답을 주지 않았습니다.';
+      }
+      toast('AI 설명 도착');
+    }).then(null, function (e) {
+      if (ans) {
+        ans.className = '';
+        ans.textContent = 'AI 요청 실패: ' + ((e && e.message) || '네트워크 오류');
+      }
+      toast('AI 요청 실패', 'warn');
+    });
+  }
+
+  /* ==========================================================================
      13. MODE SETTERS
      ========================================================================== */
   function setMute(v) {
@@ -2687,6 +3942,10 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     }
     if (has('음소거', '무음', '소리꺼', '조용')) { setMute(true); return true; }
     if (has('소리켜', '음량', '볼륨')) { setMute(false); return true; }
+    if (has('검색', '찾아')) { searchLens(); return true; }
+    if (has('추적', '라이브', '실시간')) { setLiveAR(!LENS.live); return true; }
+    if (has('인식', '렌즈', 'lens', '사물')) { scan('voice'); return true; }
+    if (has('다시읽', '자세히', '설명해')) { askVision(); return true; }
     if (has('스캔', 'scan', '분석', '살펴')) { scan('voice'); return true; }
     if (has('지도', '레이더', 'radar', '경로', '목적지')) {
       openPanel('radar'); say('전술 레이더를 열었습니다.'); return true;
@@ -2745,6 +4004,14 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
       case 'reset': resetLayout(); break;
       case 'voice': if (state.listening) stopVoice(); else startVoice(); break;
       case 'scan-read': readScan(); break;
+      case 'scan-search': searchLens(); break;
+      case 'scan-ask': askVision(); break;
+      case 'ar-live': setLiveAR(!LENS.live); break;
+      case 'lens-reload': reloadLens(); break;
+      case 'vision-setup': openVisionSetup(); break;
+      case 'vision-save': saveVisionSetup(); break;
+      case 'vision-clear': clearVisionSetup(); break;
+      case 'vision-close': closeVisionSetup(); break;
       case 'holo-model': if (el) setHoloModel(el.getAttribute('data-model')); break;
       case 'holo-spin': setHoloSpin(!holo.spin); break;
       case 'holo-reset': resetHoloView(); break;
@@ -2777,6 +4044,14 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
 
   function bindHandlers() {
     document.addEventListener('pointerdown', function () { engaged = true; SFX.unlock(); }, { passive: true });
+    var vsDialog = $('#visionSetup');
+    if (vsDialog) {
+      vsDialog.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('.vs-box')) return;
+        if (e.target && e.target.closest && e.target.closest('[data-act]')) return;
+        closeVisionSetup();
+      });
+    }
     document.addEventListener('click', function (e) {
       var target = e.target;
       var el = null;
@@ -2892,6 +4167,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
       'HOLO PROJECTOR ......... OK',
       'GAZE TRACKER ........... OK',
       'AUDIO SYNTH ............ OK',
+      'VISION LENS ............ LOADING',
       'VOICE INTERFACE ........ READY'
     ];
     var box = $('#bootLines');
@@ -2961,6 +4237,7 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
 
     tickDwell(dt);
     tickTelemetry(ts);
+    drawAR(ts);
 
     var hp2 = panelEl('holo');
     if (hp2 && hp2.classList.contains('open')) drawHolo(ts);
@@ -2968,6 +4245,12 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     if (rp2 && rp2.classList.contains('open')) drawRadar(ts);
 
     window.requestAnimationFrame(frame);
+  }
+
+  function initLensInit() {
+    syncLiveBtn();
+    syncVisionHint();
+    setLensStatus('idle');
   }
 
   function init() {
@@ -2995,6 +4278,11 @@ body.vr .eye-badge{display:block;position:absolute;bottom:12px;left:50%;transfor
     }
     if (!('speechSynthesis' in window)) log('TTS UNAVAILABLE');
     if (!voiceSupported) log('VOICE API UNAVAILABLE');
+    initLensInit();
+    var conn = navigator.connection || navigator.mozConnection || {};
+    if (conn.saveData !== true) {
+      window.setTimeout(function () { ensureLens(); }, 2600);
+    }
     runBoot();
     log('BOOT SEQUENCE');
     window.requestAnimationFrame(frame);
