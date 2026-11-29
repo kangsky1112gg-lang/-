@@ -605,11 +605,171 @@ textarea{resize:vertical; line-height:1.7}
   .rt-name{width:auto; flex:1 1 auto}
 }
 
+/* ================= IMAGE ATTACH & MOTION (v3) ================= */
+/* --- ambient night-library: candle glow + floating dust --- */
+#ambient{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+#ambient i{position:absolute; display:block; border-radius:50%;
+  background:radial-gradient(circle,#ffe8b6 0%,rgba(255,214,142,.55) 42%,rgba(255,200,120,0) 72%);
+  animation:moteUp linear infinite; opacity:0; will-change:transform,opacity}
+@keyframes moteUp{
+  0%{transform:translate3d(0,26px,0) scale(.55); opacity:0}
+  14%{opacity:.7}
+  62%{opacity:.5}
+  100%{transform:translate3d(var(--dx,18px),-150px,0) scale(1.15); opacity:0}
+}
+#ambient u{position:absolute; display:block; width:210px; height:210px; border-radius:50%;
+  background:radial-gradient(circle,rgba(255,196,110,.17),rgba(255,180,90,0) 68%);
+  animation:candleFloat 7.5s ease-in-out infinite alternate; opacity:.6}
+@keyframes candleFloat{from{opacity:.35; transform:scale(.92)}to{opacity:.9; transform:scale(1.07)}}
+
+/* --- chapter image --- */
+.turn-img{margin-top:14px; display:block; width:100%; padding:0; position:relative; overflow:hidden;
+  border-radius:13px; border:1px solid rgba(245,196,105,.24); background:#0a0e18;
+  box-shadow:0 16px 34px -26px #000; transition:transform .22s, border-color .22s}
+.turn-img:hover{border-color:rgba(245,196,105,.45); transform:translateY(-2px)}
+.turn-img img{display:block; width:100%; max-height:340px; object-fit:cover}
+.turn-img::after{content:'🔍 크게 보기'; position:absolute; right:8px; bottom:8px; font-size:10px; font-weight:700;
+  padding:4px 9px; border-radius:999px; background:rgba(9,12,22,.74); color:#f3e6c8;
+  border:1px solid rgba(245,196,105,.3); backdrop-filter:blur(4px)}
+@media(max-width:560px){ .turn-img img{max-height:250px} .turn-img::after{content:'🔍' } }
+
+/* --- motion badge on a chapter --- */
+.mvtag{color:#e8d7ff !important; border-color:rgba(167,139,250,.4) !important; background:rgba(167,139,250,.14) !important}
+
+/* --- motion presets --- */
+@keyframes mvFade{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+@keyframes mvSlideL{from{opacity:0; transform:translateX(-26px)}to{opacity:1; transform:none}}
+@keyframes mvSlideImg{from{opacity:0; transform:translateX(20px) scale(.97)}to{opacity:1; transform:none}}
+@keyframes mvPulseIn{0%{opacity:0; transform:scale(.985)}55%{opacity:1; transform:scale(1.006)}100%{opacity:1; transform:none}}
+@keyframes mvHeart{0%,100%{transform:scale(1)}16%{transform:scale(1.028)}33%{transform:scale(1)}50%{transform:scale(1.022)}68%{transform:scale(1)}}
+@keyframes twIn{from{opacity:.05}to{opacity:1}}
+@keyframes sparkFly{0%{opacity:0; transform:translate(0,0) scale(.35)}18%{opacity:1}100%{opacity:0; transform:translate(var(--dx,10px),var(--dy,-40px)) scale(1.05)}}
+.turn{transition:border-color .22s, box-shadow .22s, transform .18s}
+.turn:hover{border-color:rgba(245,196,105,.26)}
+.turn.mvgo.mv-fade .turn-text{animation:mvFade .72s ease both}
+.turn.mvgo.mv-fade .turn-img{animation:mvFade .8s ease both .05s}
+.turn.mvgo.mv-slide .turn-text{animation:mvSlideL .62s cubic-bezier(.2,.8,.25,1) both}
+.turn.mvgo.mv-slide .turn-img{animation:mvSlideImg .72s cubic-bezier(.2,.8,.25,1) both .08s}
+.turn.mvgo.mv-pulse{animation:mvPulseIn .55s ease both}
+.turn.mvgo.mv-pulse .turn-text{animation:mvHeart 1.7s ease-in-out 1 both}
+.turn.mvgo.mv-pulse .turn-img{animation:mvHeart 1.7s ease-in-out 1 both}
+.turn.mv-typewriter .tw-w{opacity:1}
+.turn.mv-typewriter.mvgo .tw-w{opacity:0; animation:twIn .01s linear forwards;
+  animation-delay:calc(var(--i) * var(--twstep,14ms))}
+.turn .sparkwrap{position:absolute; inset:0; pointer-events:none; overflow:hidden; border-radius:inherit; opacity:0; z-index:3}
+.turn.mvgo .sparkwrap{opacity:1}
+.turn .sparkwrap b{position:absolute; display:block; width:6px; height:6px; border-radius:50%;
+  background:#fff1c9; box-shadow:0 0 10px 3px rgba(245,196,105,.8); animation:sparkFly 1.6s ease-out forwards}
+
+/* --- celebration burst on live arrival --- */
+.burstlayer{position:fixed; inset:0; z-index:94; pointer-events:none; overflow:hidden}
+.burstlayer i{position:absolute; display:block; width:8px; height:8px; border-radius:50%;
+  background:#ffe9b0; box-shadow:0 0 14px 4px rgba(245,196,105,.75); animation:burstUp 1.35s ease-out forwards}
+@keyframes burstUp{0%{opacity:0; transform:translate(0,0) scale(.4)}22%{opacity:1}100%{opacity:0; transform:translate(var(--dx,0),var(--dy,-140px)) scale(1.15)}}
+
+/* --- play HUD --- */
+#playhud{position:fixed; left:50%; bottom:62px; z-index:96; transform:translate(-50%,18px); display:none;
+  align-items:center; gap:9px; padding:8px 10px 8px 15px; border-radius:999px;
+  background:linear-gradient(160deg,rgba(26,33,54,.97),rgba(12,16,28,.98));
+  border:1px solid rgba(245,196,105,.35); box-shadow:0 18px 40px -18px #000;
+  font-size:12px; font-weight:700; color:#eee3c8; white-space:nowrap; max-width:92vw;
+  transition:opacity .2s, transform .2s}
+#playhud.on{display:flex; transform:translate(-50%,0)}
+#playhud .btn{padding:6px 10px; font-size:11px; border-radius:999px}
+
+/* --- lightbox --- */
+.lightbox{position:fixed; inset:0; z-index:88; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; padding:16px; background:rgba(4,6,12,.93); backdrop-filter:blur(9px); animation:fade .2s ease}
+.lightbox img{max-width:min(1080px,100%); max-height:80vh; width:auto; border-radius:12px; object-fit:contain;
+  background:#0a0e18; border:1px solid rgba(245,196,105,.26); box-shadow:0 40px 90px -32px #000}
+.lightbox .lb-cap{font-size:11.5px; color:var(--muted); text-align:center; max-width:60ch}
+.lightbox .lb-x{position:absolute; top:14px; right:14px}
+
+/* --- composer image + motion --- */
+.imgrow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 10px}
+.imgrow .hint{font-size:10.5px}
+.imgprev{position:relative; margin:0 0 12px; border-radius:12px; overflow:hidden; border:1px solid rgba(245,196,105,.28); background:#0a0e18; animation:mvFade .3s ease both}
+.imgprev img{display:block; width:100%; max-height:190px; object-fit:cover}
+.imgprev .meta{position:absolute; left:8px; bottom:8px; font-size:10px; font-weight:700; color:#f3e6c8;
+  padding:3px 8px; border-radius:999px; background:rgba(9,12,22,.74); border:1px solid rgba(245,196,105,.24)}
+.imgprev .rm{position:absolute; top:7px; right:7px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  background:rgba(9,12,22,.8); color:#ffc7c7; border:1px solid rgba(255,120,120,.4); font-size:13px}
+.imgprev .rm:hover{background:rgba(255,80,80,.3)}
+.mvpick{margin:0 0 10px; padding:10px 11px; border-radius:11px; border:1px solid var(--soft); background:rgba(167,139,250,.045)}
+.mvpick .mvlab{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; font-weight:800; color:#cfd3e0; margin-bottom:8px}
+.mvpick .mvlab em{font-style:normal; font-size:9.5px; color:var(--dim); font-weight:600}
+.mvgrid{display:flex; flex-wrap:wrap; gap:5px}
+.mvchip{display:inline-flex; align-items:center; gap:5px; padding:6px 9px; border-radius:8px; font-size:10.5px; font-weight:800;
+  color:var(--muted); border:1px solid var(--soft); background:rgba(255,255,255,.028); transition:.16s}
+.mvchip:hover{color:var(--text); border-color:rgba(167,139,250,.4)}
+.mvchip.on{color:#efe6ff; border-color:rgba(167,139,250,.62); background:linear-gradient(150deg,rgba(167,139,250,.24),rgba(167,139,250,.08));
+  box-shadow:0 0 0 1px rgba(167,139,250,.18), 0 10px 22px -16px rgba(167,139,250,.9)}
+.mvchip span{font-size:11px}
+
+/* --- lore thumbnails --- */
+.lore-item .lthumb{width:42px; height:42px; flex:0 0 42px; border-radius:8px; overflow:hidden; border:1px solid rgba(245,196,105,.24); background:#0a0e18; padding:0; display:block}
+.lore-item .lthumb img{width:100%; height:100%; object-fit:cover; display:block}
+.lore-item .lpic{margin-left:auto; align-self:flex-start; font-size:10px; padding:3px 6px; border-radius:6px;
+  color:var(--dim); border:1px solid var(--soft); background:rgba(255,255,255,.03); white-space:nowrap}
+.lore-item .lpic:hover{color:var(--gold); border-color:rgba(245,196,105,.4)}
+.lore-item .who{margin-left:6px}
+.lore-item.hasimg{padding:7px 9px}
+.lore-item.hasimg .lthumb + div{min-width:0}
+.lchip .lmini{width:18px; height:18px; border-radius:4px; object-fit:cover; display:block}
+
+/* --- setup lore image --- */
+.lore-form .imgslot{display:flex; align-items:center; gap:6px}
+.sloreprev{position:relative; width:46px; height:46px; border-radius:8px; overflow:hidden; border:1px solid rgba(245,196,105,.3); background:#0a0e18; flex:0 0 46px}
+.sloreprev img{width:100%; height:100%; object-fit:cover; display:block}
+.sloreprev .rm{position:absolute; inset:0; display:grid; place-items:center; background:rgba(9,12,22,.62); color:#ffc7c7; font-size:12px}
+
+/* --- book figure --- */
+.ch-fig{margin:0 0 18px; border-radius:4px; overflow:hidden; border:1px solid rgba(120,90,40,.28); background:#e5d6b8}
+.ch-fig img{display:block; width:100%; max-height:330px; object-fit:cover; filter:saturate(.96) contrast(1.02)}
+
+/* --- live pill pulse --- */
+.rt-pill.live{padding-left:22px}
+.rt-pill.live::before{content:''; position:absolute; left:9px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%;
+  background:#5ef29a; animation:rtPulse 1.9s ease-out infinite}
+.rt-pill{position:relative}
+@keyframes rtPulse{0%{box-shadow:0 0 0 0 rgba(94,242,154,.6)}70%{box-shadow:0 0 0 7px rgba(94,242,154,0)}100%{box-shadow:0 0 0 0 rgba(94,242,154,0)}}
+
+/* --- chess motion --- */
+.sq .pc{will-change:transform}
+.sq .pc.glide{transition:transform .26s cubic-bezier(.2,.75,.25,1)}
+.cap-burst{position:absolute; left:50%; top:50%; width:78%; height:78%; transform:translate(-50%,-50%);
+  pointer-events:none; border-radius:50%; background:radial-gradient(circle,rgba(255,232,170,.92),rgba(245,196,105,0) 70%);
+  animation:capPop .55s ease-out forwards; z-index:2}
+@keyframes capPop{0%{opacity:0; transform:translate(-50%,-50%) scale(.35)}28%{opacity:1}100%{opacity:0; transform:translate(-50%,-50%) scale(1.55)}}
+.sq.justto::before{content:''; position:absolute; inset:0; background:rgba(245,196,105,.2);
+  animation:lastFlash .95s ease-out forwards; pointer-events:none}
+@keyframes lastFlash{0%{opacity:.85}100%{opacity:0}}
+.sq.chk{animation:chkGlow 1.05s ease-in-out infinite alternate}
+@keyframes chkGlow{from{box-shadow:inset 0 0 12px rgba(255,90,90,.55); filter:brightness(1)}
+  to{box-shadow:inset 0 0 26px rgba(255,120,120,.95), 0 0 16px rgba(255,80,80,.42); filter:brightness(1.06)}}
+.status.check{animation:statusPulse 1.4s ease-in-out infinite alternate}
+@keyframes statusPulse{from{opacity:.75}to{opacity:1}}
+.lib-card:active{transform:scale(.988)}
+.btn:active{transform:scale(.975)}
+
+/* --- respect reduced motion --- */
+@media (prefers-reduced-motion: reduce){
+  body::before{animation:none}
+  #ambient{display:none}
+  .turn,.modal,.modal-bg,.lightbox,.imgprev,.turn-img,#playhud,.burstlayer i,.rt-pill.live::before{animation:none !important; transition:none !important}
+  .turn.mvgo .turn-text,.turn.mvgo .turn-img,.turn.mvgo.mv-pulse{animation:none !important}
+  .turn.mv-typewriter .tw-w{opacity:1 !important; animation:none !important}
+  .turn .sparkwrap{display:none}
+  .sq .pc.glide{transition:none !important}
+  .sq.chk{animation:none !important}
+  .status.check{animation:none !important}
+}
+
 /* ---------- print (book) ---------- */
 @media print{
   body{background:#fff !important}
   body::before,body::after{display:none !important}
-  .topbar,.book-bar,.book-nav,#toast{display:none !important}
+  .topbar,.book-bar,.book-nav,#toast,#ambient,#playhud,.lightbox{display:none !important}
   .book{position:static; display:block; background:#fff; height:auto}
   .book-scroll{overflow:visible; padding:0}
   .page{box-shadow:none; margin:0 auto; break-after:page; page-break-after:always; width:100%; max-width:none; border-radius:0}
@@ -653,19 +813,37 @@ var GENRES=[
 ];
 function genreOf(id){ for(var i=0;i<GENRES.length;i++) if(GENRES[i].id===id) return GENRES[i]; return GENRES[2]; }
 var LORE_TYPES={char:{emoji:'👤',label:'인물'},place:{emoji:'🗺️',label:'장소'},rule:{emoji:'📜',label:'설정'}};
+var MOTIONS=[
+  {id:'none',icon:'·',label:'없음'},
+  {id:'fade',icon:'🌙',label:'부드럽게'},
+  {id:'slide',icon:'➡️',label:'슬라이드'},
+  {id:'typewriter',icon:'⌨️',label:'타자기'},
+  {id:'pulse',icon:'💗',label:'두근두근'},
+  {id:'sparkle',icon:'✨',label:'반짝임'}
+];
+var MOTION_MAP={}; MOTIONS.forEach(function(m){ MOTION_MAP[m.id]=m; });
+var MV_SEEN={};
+var REDUCE=false;
+var PLAY_GO=false, PLAY_TIMER=null, PLAY_IX=0;
 
 var LS_W='pickleRelay.worlds.v1';
 var worlds=[];
 var S={
   app:'story', screen:'home', world:null, writeSlot:0, modal:null, pending:null, importName:'',
-  draft:{text:'',mission:'',a:'',b:'',loreName:'',loreNote:'',loreType:'char'},
-  setup:{title:'',genre:'mystery',name:'나의 피클',lore:[],loreType:'char',loreName:'',loreNote:''},
+  draft:{text:'',mission:'',a:'',b:'',loreName:'',loreNote:'',loreType:'char',
+    image:'',motion:'fade',loreImage:''},
+  setup:{title:'',genre:'mystery',name:'나의 피클',lore:[],loreType:'char',loreName:'',loreNote:'',loreImage:''},
   ui:{mission:false,choices:false,lore:false}
 };
+function draftReset(){
+  S.draft={text:'',mission:'',a:'',b:'',loreName:'',loreNote:'',loreType:'char',
+    image:'',motion:S.draft&&S.draft.motion?S.draft.motion:'fade',loreImage:''};
+  S.ui={mission:false,choices:false,lore:false};
+}
 function loadStore(){
   try{ var raw=localStorage.getItem(LS_W); if(raw){ var arr=JSON.parse(raw); if(Array.isArray(arr)) worlds=arr.filter(function(w){return w&&w.turns&&w.title;}); } }catch(e){}
 }
-function persist(){ try{ localStorage.setItem(LS_W,JSON.stringify(worlds)); }catch(e){ toast('저장 공간이 부족해요'); } }
+function persist(){ try{ localStorage.setItem(LS_W,JSON.stringify(worlds)); }catch(e){ toast('저장 공간이 부족해요 · 사진이 많은 세계는 턴 코드로 내보낸 뒤 정리해 주세요'); } }
 function saveWorld(w){
   w.updatedAt=new Date().toISOString();
   var i=-1; for(var k=0;k<worlds.length;k++) if(worlds[k].id===w.id){i=k;break;}
@@ -714,6 +892,7 @@ function rtLink(kind){ return location.href.split('#')[0]+'#'+(kind==='chess'?'c
 
 function rtConnect(kind,code,role){
   rtStop();
+  RT_LAST.story=''; RT_LAST.chess='';
   RT.kind=kind; RT.code=code; RT.role=role; RT.rev=RT.rev||0;
   rtStatus('connecting');
   if(typeof EventSource==='function'){
@@ -758,6 +937,7 @@ function rtMissing(){
   if(wasGuest) toast('그 방 번호를 찾지 못했어요 · 번호를 다시 확인해 주세요');
   rtRerender();
 }
+var RT_LAST={story:'',chess:''};
 function rtAccept(d){
   var r=typeof d.rev==='number'?d.rev:0;
   if(r<RT.rev) return false;
@@ -791,8 +971,15 @@ function rtSaveLocal(w){
 /* ---- story rooms ---- */
 function rtApplyStory(d,force){
   if(!d.world || d.kind!=='story') return;
+  /* ignore a re-delivery of the exact same room state (SSE put + fetch echo);
+     re-applying it would wipe the composer selection/focus and re-toast */
+  var sig='';
+  try{ sig=JSON.stringify(d.world); }catch(e){ sig=''; }
+  if(!force && sig && sig===RT_LAST.story) return;
   if(force){ RT.rev=typeof d.rev==='number'?d.rev:0; }
   else if(!rtAccept(d)) return;
+  if(sig) RT_LAST.story=sig;
+  var prevN=(S.world&&S.world.id==='w_rt_'+RT.code)?S.world.turns.length:-1;
   var w=d.world;
   w.id='w_rt_'+RT.code;
   if(!w.players||w.players.length<2) w.players=[{name:'별빛 피클'},{name:'달빛 피클'}];
@@ -807,6 +994,7 @@ function rtApplyStory(d,force){
   rtRerender();
   var last=w.turns&&w.turns.length?w.turns[w.turns.length-1]:null;
   toast(last?('📖 '+last.n+'장 도착 · '+last.author):'📖 이야기가 도착했어요');
+  if(last&&prevN>=0&&w.turns.length>prevN) celebrate();
 }
 function rtPushStory(w){
   if(!rtActive('story')||!w) return;
@@ -898,13 +1086,19 @@ function rtChessPayload(code,rev){
 }
 function rtApplyChess(d,force){
   if(!d||d.kind!=='chess'||!d.fen) return;
+  var csig=String(d.fen)+'|'+(Array.isArray(d.log)?d.log.length:0)+'|'+(d.hostColor||'');
+  if(!force && csig===RT_LAST.chess) return;
   if(force){ RT.rev=typeof d.rev==='number'?d.rev:0; }
   else if(!rtAccept(d)) return;
+  RT_LAST.chess=csig;
+  var prev=CH.game;
   var st=parseFEN(d.fen);
   st.log=Array.isArray(d.log)?d.log.map(function(san,i){ return {ply:i+1,san:String(san),color:(i%2===0?'w':'b'),n:Math.floor(i/2)+1}; }):[];
   st.captured=(d.cap&&d.cap.w)?d.cap:{w:[],b:[]};
   syncResult(st);
-  var before=CH.game?CH.game.log.length:0;
+  var imv=inferMove(prev,st);
+  if(imv) st.last={from:imv.from,to:imv.to,piece:imv.piece,captured:imv.captured||null,castle:imv.castle||''};
+  var before=prev?prev.log.length:0;
   CH.game=st; CH.sel=null; CH.targets=[]; CH.pendingPromo=null; CH.thinking=false; CH.mode='live';
   RT.hostColor=d.hostColor==='b'?'b':'w';
   RT.hostName=d.hostName||RT.hostName||'상대 피클';
@@ -966,6 +1160,7 @@ function rtJoinChess(code){
 function rtLeave(silent){
   var wasKind=RT.kind;
   rtStop();
+  RT_LAST.story=''; RT_LAST.chess='';
   RT.kind=''; RT.code=''; RT.role=''; RT.status='off'; RT.rev=0;
   if(wasKind) RT.saved[wasKind]=null;
   rtHashClear();
@@ -1043,6 +1238,82 @@ function para(text){
   return String(text||'').split(/\n{2,}/).map(function(p){ return '<p>'+esc(p).replace(/\n/g,'<br>')+'</p>'; }).join('');
 }
 
+/* ---------- image helpers (canvas compression) ---------- */
+var IMG_MAX_EDGE=720, IMG_TARGET=60*1024, WEBP_OK=null;
+function webpOK(){
+  if(WEBP_OK!==null) return WEBP_OK;
+  try{
+    var c=document.createElement('canvas'); c.width=2; c.height=2;
+    WEBP_OK=c.toDataURL('image/webp').indexOf('data:image/webp')===0;
+  }catch(e){ WEBP_OK=false; }
+  return WEBP_OK;
+}
+function dataBytes(du){
+  var s=String(du||''), i=s.indexOf(',');
+  return i<0 ? 0 : Math.round((s.length-i-1)*3/4);
+}
+function sanImg(v){
+  if(typeof v!=='string'||!v) return '';
+  if(v.length>460000) return '';
+  return /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : '';
+}
+function compressImage(file){
+  return new Promise(function(res,rej){
+    if(!file){ rej(new Error('이미지가 없어요')); return; }
+    var t=String(file.type||'');
+    if(t && t.indexOf('image/')!==0){ rej(new Error('이미지 파일만 붙일 수 있어요')); return; }
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      try{
+        var w0=img.naturalWidth||img.width, h0=img.naturalHeight||img.height;
+        if(!w0||!h0) throw new Error('이미지를 읽을 수 없어요');
+        var sc=Math.min(1,IMG_MAX_EDGE/Math.max(w0,h0));
+        var w=Math.max(1,Math.round(w0*sc)), h=Math.max(1,Math.round(h0*sc));
+        var type=webpOK()?'image/webp':'image/jpeg';
+        var c=document.createElement('canvas'), out='', q=0.72;
+        for(var k=0;k<7;k++){
+          c.width=w; c.height=h;
+          var ctx=c.getContext('2d');
+          ctx.fillStyle='#101423'; ctx.fillRect(0,0,w,h);
+          ctx.drawImage(img,0,0,w,h);
+          out=c.toDataURL(type,q);
+          if(out.indexOf('data:image/')!==0){ type='image/jpeg'; out=c.toDataURL(type,0.72); }
+          if(dataBytes(out)<=IMG_TARGET) break;
+          if(q>0.46){ q=Math.max(0.42,q-0.1); }
+          else { w=Math.max(160,Math.round(w*0.82)); h=Math.max(160,Math.round(h*0.82)); q=0.6; }
+        }
+        URL.revokeObjectURL(url);
+        res(sanImg(out)||'');
+      }catch(e){ URL.revokeObjectURL(url); rej(e); }
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('이미지를 읽을 수 없어요 · JPG/PNG로 다시 시도해 주세요')); };
+    img.src=url;
+  });
+}
+function attachDraftImage(file){
+  toast('이미지를 압축하는 중…');
+  compressImage(file).then(function(du){
+    if(!du){ toast('이미지를 붙이지 못했어요'); return; }
+    S.draft.image=du;
+    render();
+    toast('이미지를 붙였어요 · '+Math.max(1,Math.round(dataBytes(du)/1024))+'KB');
+  }).catch(function(e){ toast(e&&e.message?e.message:'이미지를 붙이지 못했어요'); });
+}
+function attachLoreImage(file, id){
+  toast('이미지를 압축하는 중…');
+  compressImage(file).then(function(du){
+    if(!du){ toast('이미지를 붙이지 못했어요'); return; }
+    var w=S.world, done=false;
+    if(w&&id){
+      for(var i=0;i<w.lore.length;i++){ if(w.lore[i].id===id){ w.lore[i].image=du; done=true; break; } }
+    }
+    if(!done) S.draft.loreImage=du;
+    if(done&&w){ saveWorld(w); if(rtActive('story')) rtPushStory(w); }
+    render();
+    toast('세계관 카드에 사진을 붙였어요');
+  }).catch(function(e){ toast(e&&e.message?e.message:'이미지를 붙이지 못했어요'); });
+}
+
 /* ---------- base64 helpers ---------- */
 function b64url(bytes){
   var s=''; for(var i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]);
@@ -1103,7 +1374,7 @@ function normalizeWorld(raw){
   };
   (Array.isArray(raw.lore)?raw.lore:[]).forEach(function(c){
     if(!c||!c.name) return;
-    w.lore.push({id:c.id||uid('l_'),type:LORE_TYPES[c.type]?c.type:'rule',name:String(c.name).slice(0,40),note:String(c.note||'').slice(0,160),by:(c.by|0)===1?1:0,turn:c.turn||0});
+    w.lore.push({id:c.id||uid('l_'),type:LORE_TYPES[c.type]?c.type:'rule',name:String(c.name).slice(0,40),note:String(c.note||'').slice(0,160),by:(c.by|0)===1?1:0,turn:c.turn||0,image:sanImg(c.image)});
   });
   raw.turns.forEach(function(t){
     if(!t) return;
@@ -1114,7 +1385,9 @@ function normalizeWorld(raw){
       text:String(t.text||'').slice(0,20000),
       mission:String(t.mission||'').slice(0,300),
       choices:Array.isArray(t.choices)?t.choices.filter(Boolean).slice(0,2).map(function(c){return String(c).slice(0,120);}):[],
-      lore:Array.isArray(t.lore)?t.lore.filter(function(x){return typeof x==='string';}):[]
+      lore:Array.isArray(t.lore)?t.lore.filter(function(x){return typeof x==='string';}):[],
+      image:sanImg(t.image),
+      motion:(t.motion&&MOTION_MAP[t.motion]&&t.motion!=='none')?t.motion:''
     });
   });
   return w;
@@ -1231,9 +1504,14 @@ function viewSetup(){
         '<input id="s-lore-name" type="text" maxlength="30" placeholder="이름 (예: 윤슬)" value="'+esc(s.loreName)+'">'+
         '<input id="s-lore-note" type="text" maxlength="100" placeholder="한 줄 설명 (예: 자정에만 나타나는 야간 사서)" value="'+esc(s.loreNote)+'">'+
         '<button class="btn ghost" data-act="setup-lore-add">＋ 추가</button>'+
+        '<div class="imgslot" style="grid-column:1/-1">'+
+          '<label class="btn ghost sm filelab">🖼 카드 사진<input type="file" id="s-lore-img" accept="image/*" hidden></label>'+
+          (s.loreImage?'<span class="sloreprev"><img src="'+s.loreImage+'" alt="카드 사진 미리보기"><button class="rm" data-act="setup-lore-img-clear" aria-label="사진 빼기">✕</button></span>':
+            '<span class="hint">인물 초상·장소 사진을 함께 붙일 수 있어요 (선택)</span>')+
+        '</div>'+
       '</div>'+
       (s.lore.length?'<div class="chips" style="margin-top:4px">'+s.lore.map(function(c,i){
-        return '<span class="lchip">'+LORE_TYPES[c.type].emoji+' <b>'+esc(c.name)+'</b><span>'+esc(c.note)+'</span><button class="x" data-act="setup-lore-del" data-i="'+i+'" aria-label="삭제">×</button></span>';
+        return '<span class="lchip">'+(sanImg(c.image)?'<img class="lmini" src="'+c.image+'" alt="">':LORE_TYPES[c.type].emoji)+' <b>'+esc(c.name)+'</b><span>'+esc(c.note)+'</span><button class="x" data-act="setup-lore-del" data-i="'+i+'" aria-label="삭제">×</button></span>';
       }).join('')+'</div>':'<p class="hint">아직 카드가 없어요. 비워 두고 시작해도 괜찮아요.</p>')+
     '</div>'+
     '<div class="setup-foot"><span>첫 장은 당신이 씁니다. 상대 피클은 턴 코드를 받아 이어 써요.</span>'+
@@ -1245,12 +1523,18 @@ function turnCard(t,i,last){
   var w=S.world;
   var added=(t.lore||[]).map(function(id){ for(var k=0;k<w.lore.length;k++) if(w.lore[k].id===id) return w.lore[k]; return null; }).filter(Boolean);
   var ch=(t.choices||[]).filter(Boolean);
-  return '<article class="turn s'+((t.slot|0)+1)+'">'+
+  var mv=(t.motion&&MOTION_MAP[t.motion]&&t.motion!=='none')?t.motion:'';
+  var img=sanImg(t.image);
+  return '<article class="turn s'+((t.slot|0)+1)+(mv?' mv mv-'+mv:'')+'"'+
+      ' data-tn="'+t.n+'" data-mv="'+(mv||'none')+'">'+
     '<div class="turn-top"><span class="badge">'+((t.slot|0)+1)+'P · '+esc(t.author)+'</span>'+
       '<span class="turn-no">'+t.n+'장</span>'+
       (last?'<span class="tag gold">최신</span>':'')+
+      (mv?'<span class="tag mvtag">'+MOTION_MAP[mv].icon+' '+esc(MOTION_MAP[mv].label)+'</span>':'')+
       '<time>'+fmt(t.at)+'</time></div>'+
     '<div class="turn-text">'+para(t.text)+'</div>'+
+    (img?'<button class="turn-img" data-act="img-open" data-kind="turn" data-n="'+t.n+'" aria-label="'+t.n+'장 이미지를 크게 보기">'+
+      '<img src="'+img+'" alt="'+t.n+'장 삽화" loading="lazy" decoding="async"></button>':'')+
     (t.mission?'<div class="mission"><span>다음 턴 미션</span><p>'+esc(t.mission)+'</p></div>':'')+
     (ch.length?'<div class="choices">'+ch.map(function(c,ci){
       return '<div class="chc"><b>'+String.fromCharCode(65+ci)+'</b>'+esc(c)+'</div>';
@@ -1258,6 +1542,7 @@ function turnCard(t,i,last){
     (added.length?'<div class="turn-lore">'+added.map(function(c){
       return '<span class="lchip">'+LORE_TYPES[c.type].emoji+' <b>'+esc(c.name)+'</b></span>';
     }).join('')+'</div>':'')+
+    (mv==='sparkle'?'<span class="sparkwrap" aria-hidden="true"></span>':'')+
   '</article>';
 }
 
@@ -1285,6 +1570,17 @@ function composer(){
     '</div>':'')+
     '<textarea id="d-text" class="story-input" rows="7" placeholder="이야기를 이어서 써 주세요. 장면 하나, 대사 하나면 충분해요.">'+esc(d.text)+'</textarea>'+
     '<div class="cnt"><div class="bar"><i id="char-bar" style="width:'+pct+'%"></i></div><span id="char-count">'+chars+'자</span></div>'+
+    '<div class="imgrow">'+
+      '<label class="btn ghost sm filelab">📷 이미지 첨부<input type="file" id="d-img" accept="image/*" hidden></label>'+
+      '<span class="hint">휴대폰은 카메라·갤러리에서 고르고, 붙여넣기(Ctrl+V)도 돼요.</span>'+
+    '</div>'+
+    (d.image?'<div class="imgprev"><img src="'+d.image+'" alt="첨부한 이미지 미리보기">'+
+      '<span class="meta">🖼 '+Math.max(1,Math.round(dataBytes(d.image)/1024))+'KB · 자동 압축됨</span>'+
+      '<button class="rm" data-act="img-clear" aria-label="이미지 빼기">✕</button></div>':'')+
+    '<div class="mvpick"><div class="mvlab"><span>✨ 장면 움직임</span><em>저장한 장이 화면에 나타날 때 연출</em></div>'+
+      '<div class="mvgrid">'+MOTIONS.map(function(m){
+        return '<button class="mvchip '+(d.motion===m.id?'on':'')+'" data-act="mv-set" data-m="'+m.id+'" aria-pressed="'+(d.motion===m.id?'true':'false')+'"><span>'+m.icon+'</span>'+m.label+'</button>';
+      }).join('')+'</div></div>'+
     '<button class="acc" data-act="acc" data-k="mission">＋ 다음 사람에게 미션·선택지 남기기 <em>'+(S.ui.mission?'접기':'선택')+'</em></button>'+
     (S.ui.mission?'<div class="acc-body">'+
       '<input id="d-mission" class="mini" type="text" maxlength="90" placeholder="다음 턴에 던질 미션 (예: 문 너머의 목소리에 대답할까?)" value="'+esc(d.mission)+'">'+
@@ -1296,6 +1592,8 @@ function composer(){
         return '<button data-act="lore-type" data-t="'+k+'" class="'+(d.loreType===k?'on':'')+'">'+LORE_TYPES[k].emoji+' '+LORE_TYPES[k].label+'</button>';
       }).join('')+'</div>'+
       '<div class="two"><input id="d-lore-name" class="mini" type="text" maxlength="30" placeholder="이름 (예: 제13서가)" value="'+esc(d.loreName)+'"><input id="d-lore-note" class="mini" type="text" maxlength="100" placeholder="한 줄 설명" value="'+esc(d.loreNote)+'"></div>'+
+      '<div class="imgrow"><label class="btn ghost sm filelab">🖼 카드 사진<input type="file" id="d-lore-img" accept="image/*" hidden></label>'+
+        (d.loreImage?'<span class="sloreprev"><img src="'+d.loreImage+'" alt="카드 사진 미리보기"><button class="rm" data-act="lore-img-clear" aria-label="사진 빼기">✕</button></span>':'<span class="hint">인물 초상·장소 사진을 붙일 수 있어요</span>')+'</div>'+
     '</div>':'')+
     '<div class="cmp-foot" style="margin-top:12px">'+
       '<button class="btn gold block" data-act="submit-turn">'+esc(p.name)+' · '+(w.turns.length+1)+'장 쓰기 →</button>'+
@@ -1311,11 +1609,18 @@ function lorePanel(){
     var items=w.lore.filter(function(c){return c.type===g;});
     if(!items.length) return;
     html+=items.map(function(c){
-      return '<div class="lore-item"><span class="li">'+LORE_TYPES[g].emoji+'</span><div><b>'+esc(c.name)+'</b><p>'+esc(c.note)+'</p></div><span class="who">'+((c.by|0)+1)+'P</span></div>';
+      var im=sanImg(c.image);
+      return '<div class="lore-item'+(im?' hasimg':'')+'">'+
+        (im?'<button class="lthumb" data-act="img-open" data-kind="lore" data-id="'+esc(c.id)+'" aria-label="'+esc(c.name)+' 사진 크게 보기"><img src="'+im+'" alt="" loading="lazy"></button>':
+          '<span class="li">'+LORE_TYPES[g].emoji+'</span>')+
+        '<div><b>'+esc(c.name)+'</b><p>'+esc(c.note)+'</p></div>'+
+        '<button class="lpic" data-act="lore-img-pick" data-id="'+esc(c.id)+'" title="사진 붙이기 / 바꾸기">'+(im?'🖼 바꾸기':'🖼 사진')+'</button>'+
+        '<span class="who">'+((c.by|0)+1)+'P</span></div>';
     }).join('');
   });
   return '<div class="panel lore-panel"><div class="panel-head"><h3>함께 쌓은 세계관</h3><span>'+w.lore.length+'장</span></div>'+
     (html?'<div class="lore-list">'+html+'</div>':'<p class="hint">아직 카드가 없어요. 아래 작성 칸에서 ＋ 세계관 카드 추가로 인물·장소·설정을 남길 수 있어요.</p>')+
+    '<input type="file" id="lore-img-file" accept="image/*" hidden>'+
   '</div>';
 }
 
@@ -1341,6 +1646,7 @@ function viewWorld(){
         '<span class="tag">'+fmt(w.updatedAt)+' 저장</span>'+
       '</div></div>'+
     '<div class="wactions">'+
+      '<button class="btn gold sm" data-act="play-story">▶ 스토리 움직임 재생</button>'+
       '<button class="btn ghost sm" data-act="open-book">📖 처음부터 읽기</button>'+
       '<button class="btn ghost sm" data-act="open-export">📤 턴 넘기기</button>'+
       '<button class="btn ghost sm" data-act="open-import">📥 불러오기</button>'+
@@ -1362,6 +1668,7 @@ function viewWorld(){
 /* ---------- modal views ---------- */
 function modalView(m){
   if(m.type==='book') return bookView(S.world);
+  if(m.type==='lightbox') return lightboxView(m);
   if(m.type==='export') return exportModal();
   if(m.type==='import') return importModal();
   if(m.type==='confirm') return confirmModal(m);
@@ -1451,10 +1758,12 @@ function bookView(w){
     '</section>';
   pages+=w.turns.map(function(t,i){
     var title=bookTitle(t);
+    var bim=sanImg(t.image);
     return '<section class="page" data-i="'+(i+1)+'">'+
       '<div class="ch-eyebrow">제 '+(i+1)+' 장</div>'+
       '<h2 class="ch-title">'+esc(title)+'</h2>'+
       '<div class="ch-by"><span class="cd s'+((t.slot|0)+1)+'"></span>'+esc(t.author)+' · '+fmt(t.at)+'</div>'+
+      (bim?'<figure class="ch-fig"><img src="'+bim+'" alt="'+t.n+'장 삽화"></figure>':'')+
       '<div class="ch-body">'+para(t.text)+'</div>'+
       (t.mission?'<p class="ch-mission">— 다음 턴의 미션 · '+esc(t.mission)+'</p>':'')+
       '<div class="ch-orn">✦</div>'+
@@ -1492,14 +1801,174 @@ function bookTitle(t){
   return cut||((t.n)+'장');
 }
 
+/* ---------- image lightbox ---------- */
+function lightboxView(m){
+  var src='', cap='', w=S.world;
+  if(m.kind==='lore'&&w&&w.lore){
+    for(var i=0;i<w.lore.length;i++){
+      if(w.lore[i].id===m.id){ src=sanImg(w.lore[i].image); cap=LORE_TYPES[w.lore[i].type].label+' · '+w.lore[i].name; break; }
+    }
+  } else if(w&&w.turns){
+    for(var k=0;k<w.turns.length;k++){
+      if(w.turns[k].n===m.n){ src=sanImg(w.turns[k].image); cap=w.turns[k].n+'장 · '+w.turns[k].author; break; }
+    }
+  }
+  return '<div class="lightbox" data-act="lightbox-bg">'+
+    '<button class="btn ghost sm lb-x" data-act="close-modal" aria-label="닫기">✕ 닫기</button>'+
+    (src?'<img src="'+src+'" alt="'+esc(cap||'이미지')+'">':'<p class="hint">이미지를 찾지 못했어요</p>')+
+    '<div class="lb-cap">'+esc(cap||'')+'</div></div>';
+}
+
+/* ---------- motion presets ---------- */
+function mvKey(w,t){ return (w?w.id:'')+'#'+t.n+'#'+(t.motion||''); }
+function markSeenAll(w){
+  if(!w||!w.turns) return;
+  w.turns.forEach(function(t){ MV_SEEN[mvKey(w,t)]=1; });
+}
+function wrapWords(card){
+  var el=card.querySelector('.turn-text');
+  if(!el||el.getAttribute('data-tw')==='1') return;
+  el.setAttribute('data-tw','1');
+  var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  if(nodes.length>2600) return;
+  var idx=0;
+  nodes.forEach(function(node){
+    var text=node.nodeValue;
+    if(!text||!text.trim()) return;
+    var parts=text.split(/(\s+)/), frag=document.createDocumentFragment();
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i]; if(!p) continue;
+      if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(p)); continue; }
+      var sp=document.createElement('span');
+      sp.className='tw-w';
+      sp.style.setProperty('--i',String(idx++));
+      sp.textContent=p;
+      frag.appendChild(sp);
+    }
+    if(node.parentNode) node.parentNode.replaceChild(frag,node);
+  });
+  if(!idx) return;
+  var step=Math.max(4,Math.min(20,1900/idx));
+  el.style.setProperty('--twstep',step.toFixed(1)+'ms');
+}
+function ensureSparkles(card){
+  var wrap=card.querySelector('.sparkwrap');
+  if(!wrap||wrap.getAttribute('data-fx')==='1') return;
+  wrap.setAttribute('data-fx','1');
+  for(var i=0;i<13;i++){
+    var b=document.createElement('b');
+    b.style.left=(6+Math.random()*88).toFixed(1)+'%';
+    b.style.top=(8+Math.random()*78).toFixed(1)+'%';
+    b.style.animationDelay=(Math.random()*0.55).toFixed(2)+'s';
+    b.style.setProperty('--dx',(Math.random()*32-16).toFixed(0)+'px');
+    b.style.setProperty('--dy',(-34-Math.random()*46).toFixed(0)+'px');
+    wrap.appendChild(b);
+  }
+  setTimeout(function(){ try{ wrap.innerHTML=''; wrap.removeAttribute('data-fx'); }catch(e){} },3000);
+}
+function armMotion(){
+  var w=S.world; if(!w) return;
+  var cards=app.querySelectorAll('.turn[data-tn]');
+  for(var i=0;i<cards.length;i++){
+    var c=cards[i], mv=c.getAttribute('data-mv')||'none';
+    var key=mvKey(w,{n:parseInt(c.getAttribute('data-tn'),10)||0,motion:mv});
+    if(mv==='none'){ MV_SEEN[key]=1; continue; }
+    if(MV_SEEN[key]) continue;
+    if(mv==='typewriter') wrapWords(c);
+    c.classList.add('mvgo');
+    MV_SEEN[key]=1;
+    if(mv==='sparkle') ensureSparkles(c);
+  }
+}
+function celebrate(){
+  if(REDUCE) return;
+  try{
+    var d=document.createElement('div'); d.className='burstlayer';
+    for(var i=0;i<16;i++){
+      var s=document.createElement('i');
+      s.style.left=(28+Math.random()*44).toFixed(1)+'%';
+      s.style.top=(34+Math.random()*30).toFixed(1)+'%';
+      s.style.animationDelay=(Math.random()*0.3).toFixed(2)+'s';
+      s.style.setProperty('--dx',(Math.random()*180-90).toFixed(0)+'px');
+      s.style.setProperty('--dy',(-110-Math.random()*130).toFixed(0)+'px');
+      d.appendChild(s);
+    }
+    document.body.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },1900);
+  }catch(e){}
+}
+
+/* ---------- story motion playback ---------- */
+function playHud(){
+  var el=document.getElementById('playhud');
+  if(!el){
+    el=document.createElement('div'); el.id='playhud';
+    el.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('[data-act]'):null;
+      if(b&&b.getAttribute('data-act')==='play-stop'){ ev.stopPropagation(); stopPlay(); }
+    });
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function stopPlay(quiet){
+  var was=PLAY_GO;
+  PLAY_GO=false;
+  if(PLAY_TIMER){ clearTimeout(PLAY_TIMER); PLAY_TIMER=null; }
+  var hud=document.getElementById('playhud'); if(hud) hud.classList.remove('on');
+  var cards=app.querySelectorAll('.turn.mvgo');
+  for(var i=0;i<cards.length;i++) cards[i].classList.remove('mvgo');
+  if(was&&!quiet) toast('움직임 재생을 멈췄어요');
+}
+function playStory(){
+  var w=S.world;
+  if(!w||!w.turns.length){ toast('아직 장이 없어요 · 먼저 첫 장을 써 주세요'); return; }
+  if(PLAY_GO){ stopPlay(); return; }
+  var cards=app.querySelectorAll('.turn[data-tn]');
+  if(!cards.length){ toast('재생할 장이 없어요'); return; }
+  PLAY_GO=true; PLAY_IX=0;
+  var hud=playHud(); hud.classList.add('on');
+  try{ window.scrollTo({top:0,behavior:'auto'}); }catch(e){ window.scrollTo(0,0); }
+  stepPlay();
+}
+function stepPlay(){
+  if(!PLAY_GO) return;
+  var cards=app.querySelectorAll('.turn[data-tn]');
+  if(PLAY_IX>=cards.length){
+    var hud=document.getElementById('playhud'); if(hud) hud.classList.remove('on');
+    PLAY_GO=false; PLAY_IX=0;
+    toast('🎬 '+cards.length+'장 움직임 재생 끝');
+    return;
+  }
+  var c=cards[PLAY_IX];
+  var mv=c.getAttribute('data-mv')||'none';
+  if(mv==='typewriter') wrapWords(c);
+  c.classList.remove('mvgo');
+  void c.offsetWidth;
+  c.classList.add('mvgo');
+  if(mv==='sparkle') ensureSparkles(c);
+  try{ c.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'center'}); }catch(e){}
+  var hud=document.getElementById('playhud');
+  if(hud){
+    hud.innerHTML='<span>🎬 '+(PLAY_IX+1)+' / '+cards.length+' · '+(mv!=='none'&&MOTION_MAP[mv]?MOTION_MAP[mv].icon+' '+MOTION_MAP[mv].label:'움직임 없음')+'</span>'+
+      '<button class="btn ghost sm" data-act="play-stop">■ 멈춤</button>';
+  }
+  PLAY_IX++;
+  PLAY_TIMER=setTimeout(stepPlay,REDUCE?850:(mv==='typewriter'?3400:2500));
+}
+
 /* ---------- render ---------- */
 function render(focus){
+  if(PLAY_GO&&!(S.app==='story'&&S.screen==='world'&&S.world)) stopPlay(true);
   var m=S.modal;
   app.innerHTML=header()+bodyView()+(m?modalView(m):'');
-  document.body.classList.toggle('lock', !!(m&&m.type==='book'));
+  document.body.classList.toggle('lock', !!(m&&(m.type==='book'||m.type==='lightbox')));
   fitBoard();
+  armMotion();
+  animateChess();
   if(m&&m.type==='book'){ var bs=document.getElementById('book-scroll'); if(bs){ bs.scrollTop=0; } S.bookIdx=0; }
-  if(typeof requestAnimationFrame==='function'){ requestAnimationFrame(fitBoard); }
+  if(typeof requestAnimationFrame==='function'){ requestAnimationFrame(function(){ fitBoard(); animateChess(); }); }
   if(m&&m.type==='export'&&m.code){ var tc=document.getElementById('turn-code'); }
   var ml=document.querySelector('.mlog'); if(ml) ml.scrollTop=ml.scrollHeight;
   if(focus){ var e=document.getElementById(focus); if(e){ try{ e.focus(); if(e.setSelectionRange&&typeof e.value==='string') e.setSelectionRange(e.value.length,e.value.length); }catch(_){} } }
@@ -1517,15 +1986,16 @@ function bodyView(){
 function openWorld(w){
   S.world=w; S.screen='world'; S.app='story'; S.modal=null;
   S.writeSlot=rtActive('story')?(RT.role==='guest'?1:0):nextSlot(w);
-  S.draft={text:'',mission:'',a:'',b:'',loreName:'',loreNote:'',loreType:'char'};
-  S.ui={mission:false,choices:false,lore:false};
+  draftReset();
+  markSeenAll(w);
+  if(w.turns&&w.turns.length) delete MV_SEEN[mvKey(w,w.turns[w.turns.length-1])];
   render();
 }
 function addSetupLore(){
   var s=S.setup, name=s.loreName.trim();
   if(!name){ toast('카드 이름을 적어 주세요'); return; }
-  s.lore.push({id:uid('l_'),type:s.loreType,name:name.slice(0,30),note:s.loreNote.trim().slice(0,100),by:0,turn:0});
-  s.loreName=''; s.loreNote='';
+  s.lore.push({id:uid('l_'),type:s.loreType,name:name.slice(0,30),note:s.loreNote.trim().slice(0,100),by:0,turn:0,image:sanImg(s.loreImage)});
+  s.loreName=''; s.loreNote=''; s.loreImage='';
   render('s-lore-name');
 }
 function startWorld(){
@@ -1536,7 +2006,7 @@ function startWorld(){
     players:[{name:(s.name.trim()||'나의 피클').slice(0,20)},{name:'두 번째 피클'}],
     meSlot:0,lore:s.lore.slice(),turns:[]};
   saveWorld(w);
-  S.setup={title:'',genre:'mystery',name:'나의 피클',lore:[],loreType:'char',loreName:'',loreNote:''};
+  S.setup={title:'',genre:'mystery',name:'나의 피클',lore:[],loreType:'char',loreName:'',loreNote:'',loreImage:''};
   openWorld(w);
   toast('세계관을 열었어요. 첫 장을 써 보세요');
 }
@@ -1549,19 +2019,20 @@ function submitTurn(){
   var n=w.turns.length+1;
   var loreIds=[];
   if(S.draft.loreName.trim()){
-    var card={id:uid('l_'),type:S.draft.loreType,name:S.draft.loreName.trim().slice(0,30),note:S.draft.loreNote.trim().slice(0,100),by:slot,turn:n};
+    var card={id:uid('l_'),type:S.draft.loreType,name:S.draft.loreName.trim().slice(0,30),note:S.draft.loreNote.trim().slice(0,100),by:slot,turn:n,image:sanImg(S.draft.loreImage)};
     w.lore.push(card); loreIds.push(card.id);
   }
   var turn={n:n,slot:slot,author:w.players[slot].name||((slot+1)+'P'),at:new Date().toISOString(),
     text:t,mission:S.draft.mission.trim().slice(0,300),
     choices:[S.draft.a.trim(),S.draft.b.trim()].filter(Boolean).map(function(c){return c.slice(0,120);}),
-    lore:loreIds};
+    lore:loreIds,
+    image:sanImg(S.draft.image),
+    motion:(S.draft.motion&&MOTION_MAP[S.draft.motion]&&S.draft.motion!=='none')?S.draft.motion:''};
   w.turns.push(turn); w.meSlot=slot;
   saveWorld(w);
   if(rtActive('story')) rtPushStory(w);
   S.writeSlot=1-slot;
-  S.draft={text:'',mission:'',a:'',b:'',loreName:'',loreNote:'',loreType:'char'};
-  S.ui={mission:false,choices:false,lore:false};
+  draftReset();
   render('d-text');
   toast(n+'장 저장 · 다음은 '+w.players[S.writeSlot].name+' 차례');
   setTimeout(function(){
@@ -1937,7 +2408,7 @@ function makeMove(st,m){
   st.half=(cap||typeOf(m.piece)==='P')?0:(st.half+1);
   st.turn=opp(c);
   if(c==='b') st.full++;
-  st.last={from:m.from,to:m.to};
+  st.last={from:m.from,to:m.to,piece:m.piece,captured:cap||null,castle:m.castle||''};
   if(cap) st.captured[c].push(cap);
   var lm=legalMoves(st), chk=inCheck(st,st.turn);
   if(!lm.length){ st.result=chk?{type:'mate',winner:c}:{type:'stalemate',winner:null}; san+=chk?'#':''; }
@@ -2315,7 +2786,19 @@ function chessClick(i){
 }
 function aiTurn(){
   if(CH.mode!=='ai'||!CH.game||CH.game.result||CH.game.turn!==CH.aiColor) return;
-  CH.thinking=true; render();
+  CH.thinking=true;
+  /* show the thinking spinner in place — a full re-render here would wipe the
+     piece glide that was just started for the human move */
+  try{
+    var card=document.querySelector('.board-card');
+    if(card&&!card.querySelector('.thinking')){
+      var sp=document.createElement('span'); sp.className='thinking';
+      sp.innerHTML='<i></i>생각 중…';
+      var tops=card.querySelectorAll('.ch-top');
+      var host=tops.length>1?tops[1]:(tops[0]||card);
+      host.appendChild(sp);
+    }
+  }catch(e){}
   setTimeout(function(){
     if(!CH.game||CH.game.result||CH.mode!=='ai'){ CH.thinking=false; render(); return; }
     var depth=CH.level==='easy'?1:(CH.level==='hard'?4:3);
@@ -2340,6 +2823,66 @@ function fitBoard(){
   if(!b) return;
   var w=b.getBoundingClientRect().width;
   if(w>0) b.style.setProperty('--sq',(w/8)+'px');
+}
+
+/* ---------- chess piece motion ---------- */
+function sanToSq(s,turn){
+  var t=String(s||'');
+  if(/^O-O-O/.test(t)) return sqIdx('c'+(turn==='w'?'1':'8'));
+  if(/^O-O/.test(t)) return sqIdx('g'+(turn==='w'?'1':'8'));
+  var m=t.match(/[a-h][1-8]/);
+  return m?sqIdx(m[0]):null;
+}
+function inferMove(prev,next){
+  try{
+    if(!prev||!next||!prev.log||!next.log) return null;
+    if(next.log.length!==prev.log.length+1) return null;
+    var last=next.log[next.log.length-1];
+    var to=sanToSq(last&&last.san,prev.turn);
+    if(to==null) return null;
+    var lm=legalMoves(prev).filter(function(x){return x.to===to;});
+    for(var i=0;i<lm.length;i++){
+      var s2=applyState(prev,lm[i]);
+      if(s2.board.join('')===next.board.join('')) return lm[i];
+    }
+    return lm.length===1?lm[0]:null;
+  }catch(e){ return null; }
+}
+var CH_ANIM={key:''};
+function animateChess(){
+  var st=CH.game; if(!st) return;
+  var key=toFEN(st)+'|'+(st.log?st.log.length:0);
+  if(CH_ANIM.key===key) return;
+  CH_ANIM.key=key;
+  if(REDUCE) return;
+  var mv=st.last;
+  if(!mv||mv.from==null||mv.to==null) return;
+  if(!app.querySelector('.board')) return;
+  var flip=((CH.mode==='relay'||CH.mode==='live')&&CH.myColor==='b');
+  var dFrom=flip?63-mv.from:mv.from, dTo=flip?63-mv.to:mv.to;
+  var el=app.querySelector('.sq[data-i="'+mv.to+'"]');
+  if(!el) return;
+  var pc=el.querySelector('.pc');
+  if(pc){
+    var w=el.getBoundingClientRect().width||36;
+    var dx=((dFrom%8)-(dTo%8))*w, dy=(Math.floor(dFrom/8)-Math.floor(dTo/8))*w;
+    pc.style.transition='none';
+    pc.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) translateY(-2%)';
+    void pc.offsetWidth;
+    requestAnimationFrame(function(){
+      pc.style.transition='transform .26s cubic-bezier(.2,.75,.25,1)';
+      pc.style.transform='translate(0,0) translateY(-2%)';
+      setTimeout(function(){ try{ pc.style.transition=''; pc.style.transform=''; }catch(e){} },340);
+    });
+  }
+  if(mv.captured){
+    var burst=document.createElement('span');
+    burst.className='cap-burst'; burst.setAttribute('aria-hidden','true');
+    el.appendChild(burst);
+    setTimeout(function(){ if(burst.parentNode) burst.parentNode.removeChild(burst); },640);
+  }
+  el.classList.add('justto');
+  setTimeout(function(){ if(el.parentNode) el.classList.remove('justto'); },1000);
 }
 
 /* ---------- events ---------- */
@@ -2390,6 +2933,28 @@ app.addEventListener('click',function(ev){
         S.draft.text=(S.draft.text?S.draft.text.replace(/\s+$/,'')+'\n\n':'')+v;
         render('d-text'); toast('선택지를 이야기 시작으로 넣었어요'); break;
       }
+      case 'img-open': {
+        var ikind=el.getAttribute('data-kind')||'turn';
+        if(ikind==='lore') S.modal={type:'lightbox',kind:'lore',id:el.getAttribute('data-id')||''};
+        else S.modal={type:'lightbox',kind:'turn',n:parseInt(el.getAttribute('data-n'),10)||0};
+        render(); break;
+      }
+      case 'img-clear': S.draft.image=''; render(); toast('이미지를 뺐어요'); break;
+      case 'lore-img-clear': S.draft.loreImage=''; render(); break;
+      case 'setup-lore-img-clear': S.setup.loreImage=''; render(); break;
+      case 'mv-set':
+        S.draft.motion=el.getAttribute('data-m')||'fade';
+        render();
+        break;
+      case 'lore-img-pick': {
+        S.loreImgId=el.getAttribute('data-id')||'';
+        var lif=document.getElementById('lore-img-file');
+        if(lif) lif.click(); else toast('사진을 붙일 수 없어요');
+        break;
+      }
+      case 'play-story': playStory(); break;
+      case 'play-stop': stopPlay(); break;
+      case 'lightbox-bg': if(el===ev.target){ S.modal=null; render(); } break;
       case 'submit-turn': submitTurn(); break;
       case 'example-load': loadExample(); break;
       case 'open-export': openExport(); break;
@@ -2511,6 +3076,23 @@ app.addEventListener('change',function(ev){
     fr.readAsText(t.files[0]);
   }
   if(id==='chess-level'){ CH.level=t.value; saveChess(); render(); }
+  if(id==='d-img'&&t.files&&t.files[0]){ var df=t.files[0]; t.value=''; attachDraftImage(df); }
+  if(id==='d-lore-img'&&t.files&&t.files[0]){
+    var lf=t.files[0]; t.value='';
+    toast('이미지를 압축하는 중…');
+    compressImage(lf).then(function(du){ if(!du) return; S.draft.loreImage=du; render(); toast('카드 사진을 붙였어요 · '+Math.max(1,Math.round(dataBytes(du)/1024))+'KB'); })
+      .catch(function(e){ toast(e&&e.message?e.message:'이미지를 붙이지 못했어요'); });
+  }
+  if(id==='s-lore-img'&&t.files&&t.files[0]){
+    var sf=t.files[0]; t.value='';
+    toast('이미지를 압축하는 중…');
+    compressImage(sf).then(function(du){ if(!du) return; S.setup.loreImage=du; render(); toast('카드 사진을 붙였어요'); })
+      .catch(function(e){ toast(e&&e.message?e.message:'이미지를 붙이지 못했어요'); });
+  }
+  if(id==='lore-img-file'&&t.files&&t.files[0]){
+    var gf=t.files[0], gid=S.loreImgId||''; t.value='';
+    attachLoreImage(gf,gid);
+  }
   if(id==='rt-my-name'){
     var nm=t.value.trim(); if(!nm||!rtActive('story')||!S.world) return;
     var sl=RT.role==='guest'?1:0;
@@ -2521,6 +3103,16 @@ app.addEventListener('change',function(ev){
     }
   }
   if((id==='ch-me'||id==='ch-you')&&rtActive('chess')) rtPushChess();
+});
+app.addEventListener('paste',function(ev){
+  if(!S.world||S.screen!=='world'||S.app!=='story') return;
+  var dt=ev.clipboardData, items=dt&&dt.items?dt.items:[];
+  for(var i=0;i<items.length;i++){
+    if(items[i].type&&items[i].type.indexOf('image/')===0){
+      var f=items[i].getAsFile?items[i].getAsFile():null;
+      if(f){ ev.preventDefault(); attachDraftImage(f); return; }
+    }
+  }
 });
 app.addEventListener('keydown',function(ev){
   if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)&&ev.target.id==='d-text'){ ev.preventDefault(); submitTurn(); }
@@ -2544,10 +3136,40 @@ window.__relay={S:S,CH:CH,RT:RT,parseFEN:parseFEN,toFEN:toFEN,legalMoves:legalMo
   chessUnpack:chessUnpack,toSAN:toSAN,newGame:newGame,aiTurn:aiTurn,render:render,
   rtJoinStory:rtJoinStory,rtJoinChess:rtJoinChess,rtCreateStory:rtCreateStory,rtCreateChess:rtCreateChess,
   rtLeave:rtLeave,rtActive:rtActive,liveBar:liveBar,rtApplyStory:rtApplyStory,rtApplyChess:rtApplyChess,
-  rtConnect:rtConnect,rtRerender:rtRerender,rtPushStory:rtPushStory,rtRejoin:rtRejoin};
+  rtConnect:rtConnect,rtRerender:rtRerender,rtPushStory:rtPushStory,rtRejoin:rtRejoin,
+  MOTIONS:MOTIONS,MV_SEEN:MV_SEEN,compressImage:compressImage,dataBytes:dataBytes,sanImg:sanImg,
+  playStory:playStory,stopPlay:stopPlay,armMotion:armMotion,animateChess:animateChess,inferMove:inferMove,
+  normalizeWorld:normalizeWorld,packWorld:packWorld,unpackWorld:unpackWorld,openWorld:openWorld,
+  isReduced:function(){return REDUCE;},playState:function(){return {on:PLAY_GO,ix:PLAY_IX};}};
 loadChess();
 
 /* ---------- boot ---------- */
+try{ REDUCE=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ REDUCE=false; }
+function ambient(){
+  if(REDUCE||document.getElementById('ambient')) return;
+  try{
+    var d=document.createElement('div'); d.id='ambient'; d.setAttribute('aria-hidden','true');
+    var candles=[[6,78],[78,12],[52,92]];
+    candles.forEach(function(c){
+      var u=document.createElement('u');
+      u.style.left=c[0]+'%'; u.style.top=c[1]+'%';
+      u.style.animationDelay=(Math.random()*4).toFixed(1)+'s';
+      d.appendChild(u);
+    });
+    for(var i=0;i<16;i++){
+      var m=document.createElement('i'), sz=(1.6+Math.random()*3.2);
+      m.style.left=(2+Math.random()*96).toFixed(1)+'%';
+      m.style.top=(28+Math.random()*68).toFixed(1)+'%';
+      m.style.width=sz.toFixed(1)+'px'; m.style.height=sz.toFixed(1)+'px';
+      m.style.animationDuration=(9+Math.random()*9).toFixed(1)+'s';
+      m.style.animationDelay=(-Math.random()*12).toFixed(1)+'s';
+      m.style.setProperty('--dx',(Math.random()*60-30).toFixed(0)+'px');
+      d.appendChild(m);
+    }
+    document.body.appendChild(d);
+  }catch(e){}
+}
+ambient();
 loadStore();
 if(window.__RELAY_STATE__){
   try{
