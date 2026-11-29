@@ -892,7 +892,6 @@ function rtLink(kind){ return location.href.split('#')[0]+'#'+(kind==='chess'?'c
 
 function rtConnect(kind,code,role){
   rtStop();
-  RT_LAST.story=''; RT_LAST.chess='';
   RT.kind=kind; RT.code=code; RT.role=role; RT.rev=RT.rev||0;
   rtStatus('connecting');
   if(typeof EventSource==='function'){
@@ -974,7 +973,7 @@ function rtApplyStory(d,force){
   /* ignore a re-delivery of the exact same room state (SSE put + fetch echo);
      re-applying it would wipe the composer selection/focus and re-toast */
   var sig='';
-  try{ sig=JSON.stringify(d.world); }catch(e){ sig=''; }
+  try{ sig=RT.code+'|'+JSON.stringify(d.world); }catch(e){ sig=''; }
   if(!force && sig && sig===RT_LAST.story) return;
   if(force){ RT.rev=typeof d.rev==='number'?d.rev:0; }
   else if(!rtAccept(d)) return;
@@ -1086,7 +1085,7 @@ function rtChessPayload(code,rev){
 }
 function rtApplyChess(d,force){
   if(!d||d.kind!=='chess'||!d.fen) return;
-  var csig=String(d.fen)+'|'+(Array.isArray(d.log)?d.log.length:0)+'|'+(d.hostColor||'');
+  var csig=RT.code+'|'+String(d.fen)+'|'+(Array.isArray(d.log)?d.log.length:0)+'|'+(d.hostColor||'');
   if(!force && csig===RT_LAST.chess) return;
   if(force){ RT.rev=typeof d.rev==='number'?d.rev:0; }
   else if(!rtAccept(d)) return;
@@ -1160,7 +1159,6 @@ function rtJoinChess(code){
 function rtLeave(silent){
   var wasKind=RT.kind;
   rtStop();
-  RT_LAST.story=''; RT_LAST.chess='';
   RT.kind=''; RT.code=''; RT.role=''; RT.status='off'; RT.rev=0;
   if(wasKind) RT.saved[wasKind]=null;
   rtHashClear();
