@@ -1,0 +1,3646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>원흥중 AI 스터디 — 기말 대비 · 집중도 · 강의 노트</title>
+<meta name="description" content="원흥중학교 기말·중간 시험 범위, 하이클래스 범위 붙여넣기, 공부 계획 캘린더, AI 착석·집중도 분석, 자료 올리기와 조언, 마인드맵 강의 노트를 한 곳에.">
+<meta name="theme-color" content="#0b1020">
+<style>
+:root{
+  --bg:#0a0f1e; --bg2:#0e1630; --bg3:#0b1122;
+  --card:#121b31; --card2:#16203a; --line:rgba(148,170,220,.16);
+  --text:#e9eefb; --muted:#9aa8c7; --dim:#6d7d9e;
+  --accent:#6c8cff; --accent2:#35d0ba; --amber:#ffc65c; --pink:#ff6fa5;
+  --y:#ffe066; --g:#63e6a8; --p:#ff9ec4;
+  --shadow:0 18px 40px -20px rgba(0,0,0,.75);
+  --radius:18px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#eff3fb; --bg2:#e7eefc; --bg3:#f6f8fe;
+  --card:#ffffff; --card2:#f5f8ff; --line:rgba(40,70,140,.14);
+  --text:#15203a; --muted:#5b6b8c; --dim:#7d8cab;
+  --accent:#3d5cf5; --accent2:#0e9e8a; --amber:#c98a00; --pink:#e0457b;
+  --y:#ffe066; --g:#63e6a8; --p:#ff9ec4;
+  --shadow:0 18px 40px -26px rgba(28,50,100,.35);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[id], .card, .note-sheet, .note-head, .note-sec, .gallery, .kpi-grid, #dayPanel{scroll-margin-top:132px}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1100px 600px at 8% -10%, rgba(108,140,255,.20), transparent 60%),
+    radial-gradient(900px 500px at 95% 0%, rgba(53,208,186,.14), transparent 55%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg3) 60%,var(--bg) 100%);
+  background-attachment:fixed;
+  color:var(--text); line-height:1.55; -webkit-text-size-adjust:100%;
+  min-height:100vh; overflow-x:hidden;
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{margin:0;line-height:1.28;letter-spacing:-.02em}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+
+/* ---------- header ---------- */
+.app-header{
+  position:sticky; top:0; z-index:40;
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  max-width:1180px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:14px;
+}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.brand-mark{
+  width:38px;height:38px;border-radius:12px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,rgba(108,140,255,.35),rgba(53,208,186,.28));
+  border:1px solid var(--line);
+}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.brand-txt strong{font-size:16px;letter-spacing:-.03em;white-space:nowrap}
+.brand-txt span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.dday-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:linear-gradient(135deg,rgba(255,111,165,.18),rgba(108,140,255,.2));
+  border:1px solid rgba(255,111,165,.35); color:var(--text); white-space:nowrap;
+}
+.dday-chip b{color:var(--pink)}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line);font-size:16px;
+}
+.icon-btn:hover{border-color:var(--accent)}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:sticky; top:63px; z-index:35;
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.tabs-inner{
+  max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs-inner::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex:0 0 auto; display:inline-flex;align-items:center;gap:7px;
+  padding:10px 15px;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:var(--muted);font-weight:650;font-size:13.5px;white-space:nowrap;
+  transition:.16s ease;
+}
+.tab-btn:hover{color:var(--text);background:var(--card)}
+.tab-btn.active{
+  color:#fff;background:linear-gradient(135deg,var(--accent),#8a6cff);
+  box-shadow:0 8px 20px -12px var(--accent);
+}
+[data-theme="light"] .tab-btn.active{color:#fff}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 96px}
+.panel{display:none;animation:fade .22s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.section-head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.section-head:first-child{margin-top:4px}
+.section-head h2{font-size:19px;display:flex;align-items:center;gap:8px}
+.section-head .sub{font-size:12.5px;color:var(--muted);margin-left:auto}
+.card{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card) 96%,transparent),var(--card));
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:18px;
+}
+.card + .card{margin-top:14px}
+.grid{display:grid;gap:14px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2 > .card, .grid-3 > .card{margin-top:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.center{text-align:center}
+.hidden{display:none !important}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 15px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-weight:650;font-size:13.5px;
+  transition:.15s ease; white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent),#8a6cff);border-color:transparent;color:#fff;
+  box-shadow:0 12px 24px -16px var(--accent);
+}
+.btn.teal{background:linear-gradient(135deg,var(--accent2),#43b7ff);border-color:transparent;color:#04241f}
+[data-theme="light"] .btn.teal{color:#fff}
+.btn.ghost{background:transparent}
+.btn.small{padding:7px 11px;font-size:12.5px;border-radius:10px}
+.btn.tiny{padding:5px 9px;font-size:11.5px;border-radius:9px}
+.btn.danger{color:#ff8fa3;border-color:rgba(255,111,140,.35)}
+.btn.danger:hover{background:rgba(255,111,140,.1);border-color:#ff8fa3}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.wide{width:100%}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(700px 260px at 85% -30%, rgba(108,140,255,.35), transparent 70%),
+    radial-gradient(500px 240px at 0% 120%, rgba(53,208,186,.22), transparent 70%),
+    linear-gradient(135deg,#141f3c,#101830);
+  border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);
+}
+[data-theme="light"] .hero{
+  background:
+    radial-gradient(700px 260px at 85% -30%, rgba(61,92,245,.20), transparent 70%),
+    radial-gradient(500px 240px at 0% 120%, rgba(14,158,138,.14), transparent 70%),
+    linear-gradient(135deg,#ffffff,#eef3ff);
+}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.school-kicker{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--accent2);letter-spacing:.02em}
+.hero h1{font-size:clamp(22px,3.2vw,30px);margin:8px 0 6px}
+.hero .school-meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px}
+.dday-box{text-align:center;min-width:132px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line)}
+.dday-box .lbl{font-size:11.5px;color:var(--muted);font-weight:700}
+.dday-box .num{font-size:40px;font-weight:850;letter-spacing:-.04em;line-height:1.1;background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-theme="light"] .dday-box .num{background:linear-gradient(135deg,var(--accent),#8a6cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dday-box .when{font-size:11.5px;color:var(--muted)}
+.dday-mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.dday-mini .mini{
+  flex:1 1 120px;background:color-mix(in srgb,var(--card) 60%,transparent);
+  border:1px solid var(--line);border-radius:12px;padding:9px 11px;
+}
+.dday-mini .mini b{display:block;font-size:13.5px}
+.dday-mini .mini span{font-size:11.5px;color:var(--muted)}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--text);
+}
+a.chip:hover{border-color:var(--accent);text-decoration:none}
+.chip.tag{font-size:11.5px;padding:4px 9px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}
+.chip.science{background:color-mix(in srgb,var(--accent2) 14%,transparent);border-color:color-mix(in srgb,var(--accent2) 32%,transparent)}
+.chip.social{background:color-mix(in srgb,var(--amber) 16%,transparent);border-color:color-mix(in srgb,var(--amber) 34%,transparent)}
+.chip.exam{background:color-mix(in srgb,var(--pink) 16%,transparent);border-color:color-mix(in srgb,var(--pink) 36%,transparent)}
+
+/* ---------- segmented ---------- */
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:3px}
+.seg button{
+  border:0;background:transparent;color:var(--muted);font-weight:700;font-size:12.5px;
+  padding:7px 14px;border-radius:9px;white-space:nowrap;
+}
+.seg button.active{background:linear-gradient(135deg,var(--accent),#8a6cff);color:#fff;box-shadow:0 8px 18px -14px var(--accent)}
+.seg.small button{padding:6px 11px;font-size:12px}
+
+/* ---------- exam ---------- */
+.exam-card{border-radius:16px;border:1px solid var(--line);background:var(--card2);padding:16px}
+.exam-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.exam-top h3{font-size:15.5px}
+.exam-date{font-size:12.5px;color:var(--muted)}
+.subject-row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 0;border-top:1px dashed var(--line)}
+.subject-row:first-of-type{border-top:0}
+.subj-name{font-weight:750;font-size:14px;display:flex;align-items:center;gap:6px;padding-top:2px}
+.subj-name .dotmark{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.scope-chips{display:flex;flex-wrap:wrap;gap:6px}
+.row-actions{display:flex;gap:5px;align-items:center}
+.mini-btn{
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--card);font-size:12px;color:var(--muted);
+}
+.mini-btn:hover{color:var(--text);border-color:var(--accent)}
+.mini-btn.del:hover{color:#ff8fa3;border-color:#ff8fa3}
+
+/* ---------- notice ---------- */
+.notice-item{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px dashed var(--line)}
+.notice-item:first-child{border-top:0;padding-top:2px}
+.notice-num{font-size:11px;color:var(--dim);font-weight:800;padding-top:3px;min-width:26px}
+.notice-item a{font-size:13px;font-weight:600;color:var(--text)}
+.notice-item a:hover{color:var(--accent)}
+.notice-meta{font-size:11.5px;color:var(--dim);margin-top:2px}
+
+/* ---------- calendar ---------- */
+.cal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cal-title{font-size:16px;font-weight:800;min-width:126px;text-align:center}
+.cal-nav{display:flex;gap:6px;margin-left:auto;align-items:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.cal-dow{text-align:center;font-size:11.5px;font-weight:800;color:var(--muted);padding:4px 0}
+.cal-dow.sun{color:#ff8fa3}.cal-dow.sat{color:#7fb0ff}
+.cal-cell{
+  position:relative;min-height:66px;border-radius:11px;border:1px solid transparent;
+  background:color-mix(in srgb,var(--card2) 70%,transparent);padding:6px 6px 14px;
+  display:flex;flex-direction:column;gap:3px;text-align:left;transition:.14s;
+}
+.cal-cell:hover{border-color:var(--accent)}
+.cal-cell.other{opacity:.32}
+.cal-cell.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cal-cell.selected{border-color:var(--accent2);box-shadow:inset 0 0 0 1px var(--accent2)}
+.cal-cell.exam{background:linear-gradient(180deg,rgba(255,111,165,.18),rgba(255,111,165,.05))}
+.cal-date{font-size:12px;font-weight:750;line-height:1.2}
+.cal-cell.today .cal-date{color:var(--accent)}
+.cal-cell.exam .cal-date{color:#ff9ec4}
+.cal-sun .cal-date{color:#ff8fa3}
+.cal-sat .cal-date{color:#7fb0ff}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:auto}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.dot.done{opacity:.35}
+.dot.exam{background:var(--pink)}
+.dot.event{background:var(--amber)}
+.cal-tags{display:flex;flex-direction:column;gap:1px}
+.cal-tag{font-size:9.5px;line-height:1.25;font-weight:700;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--accent) 22%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-tag.exam{background:rgba(255,111,165,.28)}
+.cal-tag.event{background:rgba(255,198,92,.24)}
+.cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:12px}
+.cal-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.day-panel{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.plan-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px dashed var(--line)}
+.plan-item:first-child{border-top:0;padding-top:0}
+.plan-check{
+  width:20px;height:20px;border-radius:6px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;font-size:11px;color:transparent;flex:0 0 auto;margin-top:1px;
+}
+.plan-check.on{background:linear-gradient(135deg,var(--accent2),#43b7ff);border-color:transparent;color:#04241f}
+.plan-main{min-width:0;flex:1}
+.plan-title{font-size:13px;font-weight:650}
+.plan-item.done .plan-title{text-decoration:line-through;color:var(--dim)}
+.plan-meta{font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+
+/* ---------- camera / focus ---------- */
+.camera-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.video-box{position:relative;border-radius:16px;overflow:hidden;background:#05080f;border:1px solid var(--line);aspect-ratio:4/3;min-height:220px}
+.video-box video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.video-box .placeholder{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted);font-size:13px;
+  background:radial-gradient(circle at 50% 40%,rgba(108,140,255,.16),transparent 60%),#070b16;
+}
+.status-badge{
+  position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;
+  background:rgba(6,10,20,.7);border:1px solid var(--line);backdrop-filter:blur(6px);
+}
+.status-badge.seated{color:#7dffc7;border-color:rgba(125,255,199,.4)}
+.status-badge.away{color:#ffb3c3;border-color:rgba(255,179,195,.4)}
+.status-badge .led{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.video-foot{position:absolute;bottom:0;left:0;right:0;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;
+  background:linear-gradient(0deg,rgba(4,7,14,.85),transparent);font-size:11px;color:#cfd8ee}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.gauge{position:relative;width:168px;height:168px}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.gauge .val b{font-size:34px;font-weight:850;letter-spacing:-.04em}
+.gauge .val span{font-size:11.5px;color:var(--muted)}
+.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.metric{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:center}
+.metric b{display:block;font-size:14px}
+.metric span{font-size:10.5px;color:var(--muted)}
+.ai-check-box{margin-top:12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;min-height:52px}
+.ai-check-box.ok{color:var(--text);border-color:color-mix(in srgb,var(--accent2) 40%,transparent)}
+
+/* ---------- period / kpi / chart ---------- */
+.period-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px}
+.kpi span{font-size:11.5px;color:var(--muted);display:block}
+.kpi b{font-size:21px;letter-spacing:-.03em;display:block;margin-top:2px}
+.kpi small{font-size:11px;color:var(--dim)}
+.chart-wrap{margin-top:14px;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.share-list{margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.share-row{display:grid;grid-template-columns:76px minmax(0,1fr) 52px;gap:9px;align-items:center;font-size:12.5px}
+.share-row .nm{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{display:block;height:10px;border-radius:999px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.share-row .pc{text-align:right;color:var(--muted);font-size:12px}
+.advice-box{margin-top:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent2) 34%,transparent);
+  background:color-mix(in srgb,var(--accent2) 9%,transparent);padding:14px}
+.advice-box h4{font-size:13.5px;display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.advice-list{display:flex;flex-direction:column;gap:7px}
+.advice-list li{font-size:12.8px;color:var(--text);padding-left:16px;position:relative}
+.advice-list li::before{content:"·";position:absolute;left:5px;color:var(--accent2);font-weight:900}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:var(--muted)}
+.field input,.field select,.field textarea{
+  width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-size:13.5px;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.field textarea{min-height:86px;resize:vertical;line-height:1.5}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.45}
+
+/* ---------- upload / gallery ---------- */
+.upload-box{
+  border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:16px;
+  padding:18px;text-align:center;background:color-mix(in srgb,var(--accent) 6%,transparent);
+}
+.upload-box .big{font-size:30px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:14px}
+.mat-card{border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.mat-img{width:100%;height:180px;object-fit:contain;background:#0a0f1e;display:block;cursor:zoom-in}
+.mat-img.placeholder-img{display:grid;place-items:center;font-size:26px;color:var(--dim);cursor:default}
+.mat-body{padding:12px 13px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mat-title{font-size:14px;font-weight:750}
+.mat-meta{font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mat-text{font-size:12.3px;color:var(--muted);background:var(--card2);border-radius:9px;padding:8px;max-height:80px;overflow:auto;white-space:pre-wrap}
+.mat-actions{display:flex;gap:6px;flex-wrap:wrap}
+.help-box{margin-top:2px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent);background:color-mix(in srgb,var(--accent2) 7%,transparent);padding:11px}
+.help-title{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.help-sec{margin-top:7px}
+.help-sec b{font-size:11.5px;color:var(--accent2);display:block}
+.help-sec p{font-size:12.2px;color:var(--text);line-height:1.5}
+.help-sec ul{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.help-sec li{font-size:12.2px;padding-left:13px;position:relative;color:var(--text)}
+.help-sec li::before{content:"·";position:absolute;left:3px;color:var(--accent2)}
+.help-note{font-size:11px;color:var(--dim);margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
+
+/* ---------- notes ---------- */
+.note-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.chip-select{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--card2);min-height:44px}
+.chip-select button{
+  border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font-size:11.8px;color:var(--muted);
+}
+.chip-select button.on{background:linear-gradient(135deg,var(--accent),#8a6cff);color:#fff;border-color:transparent}
+.note-sheet{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.note-head{padding:16px 18px;border-bottom:1px solid var(--line);
+  background:radial-gradient(600px 200px at 10% -40%,rgba(108,140,255,.3),transparent 70%),var(--card2)}
+.note-head h3{font-size:17px}
+.note-head .meta{font-size:11.8px;color:var(--muted);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.note-sec{padding:16px 18px;border-bottom:1px solid var(--line)}
+.note-sec:last-child{border-bottom:0}
+.note-sec h4{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.note-sec h4 .badge{font-size:10.5px;color:var(--muted);font-weight:700;border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+.mindmap-wrap{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px;overflow-x:auto}
+.mindmap-wrap svg{display:block;min-width:660px;width:100%;height:auto}
+.mm-node{cursor:pointer}
+.mm-node rect{transition:.15s}
+.mm-node:hover rect{filter:brightness(1.15)}
+.mm-detail{margin-top:10px;border-radius:11px;border:1px solid var(--line);background:var(--card2);padding:10px 12px;font-size:12.5px;min-height:44px}
+.mm-detail b{color:var(--accent2)}
+.hl-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.hl-btn{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 11px;font-size:11.8px;font-weight:700}
+.hl-btn[data-color="y"]{border-color:rgba(255,224,102,.55)}
+.hl-btn[data-color="g"]{border-color:rgba(99,230,168,.55)}
+.hl-btn[data-color="p"]{border-color:rgba(255,158,196,.55)}
+.hl-btn.off{opacity:.35;text-decoration:line-through}
+.note-summary{font-size:13.5px;line-height:1.85;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
+.note-summary:focus{border-color:var(--accent)}
+.note-summary .unit-h{display:block;font-weight:800;font-size:13px;color:var(--accent);margin:12px 0 6px}
+.note-summary .unit-h:first-child{margin-top:0}
+.note-summary mark{background:none;border-radius:4px;padding:0 2px;color:inherit}
+.note-summary mark.y{background-image:linear-gradient(180deg,rgba(255,224,102,0),rgba(255,224,102,.62));background-size:100% 36%;background-position:0 96%;background-repeat:no-repeat}
+.note-summary mark.g{background-image:linear-gradient(180deg,rgba(99,230,168,0),rgba(99,230,168,.55));background-size:100% 36%;background-position:0 96%;background-repeat:no-repeat}
+.note-summary mark.p{background-image:linear-gradient(180deg,rgba(255,158,196,0),rgba(255,158,196,.6));background-size:100% 36%;background-position:0 96%;background-repeat:no-repeat}
+[data-theme="light"] .note-summary mark.y{background-image:linear-gradient(180deg,rgba(255,224,102,0),rgba(255,210,40,.95))}
+[data-theme="light"] .note-summary mark.g{background-image:linear-gradient(180deg,rgba(99,230,168,0),rgba(70,210,140,.9))}
+[data-theme="light"] .note-summary mark.p{background-image:linear-gradient(180deg,rgba(255,158,196,0),rgba(255,130,175,.9))}
+.note-summary.hide-y mark.y,.note-summary.hide-g mark.g,.note-summary.hide-p mark.p{background-image:none}
+.def-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}
+.def-card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.def-card b{font-size:12.8px;display:block}
+.def-card p{font-size:12.2px;color:var(--muted);margin-top:3px;line-height:1.5}
+.def-card .ex{font-size:11.5px;color:var(--accent2);margin-top:5px;display:block}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.cmp{width:100%;border-collapse:collapse;font-size:12.3px;min-width:420px;background:var(--card2)}
+table.cmp th,table.cmp td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp thead th{background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:12px}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp td:first-child{font-weight:750;white-space:nowrap;color:var(--muted)}
+.lecture-step{display:flex;gap:11px;padding:11px 0;border-top:1px dashed var(--line)}
+.lecture-step:first-child{border-top:0;padding-top:0}
+.step-no{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#8a6cff);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:0 0 auto}
+.step-body b{font-size:12.8px;display:block;margin-bottom:2px}
+.step-body p{font-size:12.6px;color:var(--muted);line-height:1.6}
+.quiz-card{margin-top:12px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.quiz-card h5{font-size:12.8px;margin:0 0 8px;font-weight:800}
+.quiz-opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
+  border-radius:9px;padding:8px 11px;font-size:12.4px;margin-top:6px;color:var(--text)}
+.quiz-opt:hover{border-color:var(--accent)}
+.quiz-opt.correct{border-color:var(--accent2);background:color-mix(in srgb,var(--accent2) 16%,transparent)}
+.quiz-opt.wrong{border-color:#ff8fa3;background:rgba(255,111,140,.13)}
+.quiz-exp{font-size:11.8px;color:var(--muted);margin-top:7px;display:none}
+.quiz-exp.show{display:block}
+.saved-notes{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.saved-note{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card2);font-size:12.5px}
+.saved-note .t{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-note .d{font-size:11px;color:var(--dim);white-space:nowrap}
+
+/* ---------- modal / toast ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:90;background:rgba(4,8,18,.72);backdrop-filter:blur(4px);
+  display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--card);
+  border:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.5);
+}
+@media(min-width:700px){
+  .modal-backdrop{align-items:center;padding:24px}
+  .modal{border-radius:20px}
+}
+.modal-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.modal-head h3{font-size:16px}
+.modal-head .x{margin-left:auto}
+.modal-body{padding:16px 18px}
+.modal-foot{padding:0 18px 18px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:120;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 16px;
+  font-size:13px;font-weight:650;box-shadow:0 16px 40px -18px rgba(0,0,0,.8);
+  opacity:0;pointer-events:none;transition:.24s ease;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:14px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.footer-note{max-width:1180px;margin:0 auto;padding:8px 20px 40px;font-size:11.5px;color:var(--dim);line-height:1.6}
+.kbd{font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted)}
+.warn{font-size:11.5px;color:var(--amber)}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .camera-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .note-controls{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .hero-grid{grid-template-columns:1fr}
+  .dday-box{min-width:0;display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left}
+  .dday-box .num{font-size:34px}
+}
+@media (max-width:640px){
+  .header-inner{padding:10px 14px;gap:8px}
+  .brand-txt span{display:none}
+  .dday-chip{font-size:11.5px;padding:6px 10px}
+  .tabs{top:59px}
+  .tabs-inner{padding:7px 10px;gap:5px}
+  .tab-btn{padding:8px 11px;font-size:12.5px}
+  .wrap{padding:16px 14px 40px}
+  .card{padding:14px;border-radius:16px}
+  .hero{padding:16px;border-radius:18px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .subject-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+  .subj-name{grid-column:1/-1;padding-top:0}
+  .scope-chips{grid-column:1/-1}
+  .row-actions{grid-column:2;grid-row:1;justify-self:end}
+  .subject-row{align-items:start}
+  .cal-cell{min-height:54px;padding:5px 4px 12px;border-radius:9px}
+  .cal-date{font-size:11px}
+  .cal-tag{font-size:8.5px;padding:1px 3px}
+  .cal-grid{gap:4px}
+  .gauge{width:148px;height:148px}
+  .share-row{grid-template-columns:62px minmax(0,1fr) 44px;font-size:12px}
+  .gallery{grid-template-columns:1fr}
+  .section-head{margin:20px 0 10px}
+  .section-head .sub{margin-left:0;flex-basis:100%}
+  .modal-body{padding:14px}
+  .note-sec{padding:14px}
+  .note-head{padding:14px}
+  .note-summary{font-size:13px}
+  .btn{padding:9px 13px}
+  .field-row{grid-template-columns:1fr}
+  .footer-note{padding:0 14px 28px}
+}
+@media (max-width:390px){
+  .brand-txt strong{font-size:14.5px}
+  .dday-chip{font-size:11px}
+  .kpi b{font-size:18px}
+  .tab-btn{padding:7px 9px;font-size:12px}
+}
+@media print{
+  .app-header,.tabs,.btn,.icon-btn,.modal-backdrop{display:none !important}
+  body{background:#fff;color:#111}
+}
+</style>
+</head>
+<body data-theme="dark">
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">🎓</div>
+      <div class="brand-txt">
+        <strong>원흥중 AI 스터디</strong>
+        <span>기말 대비 · 집중도 · 강의 노트</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="dday-chip" id="ddayChip">기말 <b>D-8</b></span>
+      <button class="icon-btn" id="themeToggle" title="다크/라이트 전환" aria-label="테마 전환">🌙</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="주요 메뉴">
+  <div class="tabs-inner" role="tablist">
+    <button class="tab-btn active" data-tab="school" role="tab" aria-selected="true">🏫 원흥중·캘린더</button>
+    <button class="tab-btn" data-tab="focus" role="tab" aria-selected="false">🎯 AI 집중도</button>
+    <button class="tab-btn" data-tab="material" role="tab" aria-selected="false">📷 자료·조언</button>
+    <button class="tab-btn" data-tab="note" role="tab" aria-selected="false">🧠 강의 노트</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= 원흥중 ================= -->
+<section class="panel active" id="panel-school" role="tabpanel">
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="school-kicker">● 경기도 고양시 덕양구 · 원흥중학교</span>
+        <h1>2026학년도 2학기 2차 정기시험<br>기말고사 대비 대시보드</h1>
+        <div class="school-meta">
+          <span>📮 경기도 고양시 덕양구 원흥1로 10</span>
+          <span>☎ 031-994-3480</span>
+        </div>
+        <div class="dday-mini" id="miniList"></div>
+      </div>
+      <div class="dday-box">
+        <div class="lbl">기말고사까지</div>
+        <div class="num" id="heroDday">D-8</div>
+        <div class="when" id="heroDdayWhen">2026.12.8(화) ~ 12.10(목)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt16">
+    <div class="spread">
+      <div>
+        <h2 style="font-size:15px">🔗 학교 · 하이클래스 바로가기</h2>
+        <p class="hint mt8">공지·학사일정은 학교 홈페이지에서, 시험 범위·알림장은 하이클래스에서 확인하세요.</p>
+      </div>
+    </div>
+    <div class="chips mt12">
+      <a class="chip" href="https://www.goegy.kr/wonheung-m/main.do" target="_blank" rel="noopener">🏫 원흥중 홈페이지 ↗</a>
+      <a class="chip" href="https://www.goegy.kr/wonheung-m/na/ntt/selectNttList.do?bbsId=12832&mi=22385" target="_blank" rel="noopener">📄 가정통신문 ↗</a>
+      <a class="chip" href="https://www.goegy.kr/wonheung-m/na/schdul/selectSchdulList.do" target="_blank" rel="noopener">📅 학사일정 ↗</a>
+      <a class="chip" href="https://www.hiclass.net" target="_blank" rel="noopener">🏫 하이클래스 ↗</a>
+      <a class="chip" href="https://mogyo.kr/schools/J10/7621408-%EC%9B%90%ED%9D%A5%EC%A4%91%ED%95%99%EA%B5%90/school-calendar" target="_blank" rel="noopener">🗓 NEIS 학사일정 ↗</a>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>📝 시험 일정 · 과목별 범위</h2>
+    <span class="sub">중간·기말을 전환해서 보고, 범위는 직접 고칠 수 있어요</span>
+  </div>
+  <div class="card">
+    <div class="spread">
+      <div class="seg" id="examSeg">
+        <button data-exam="midterm">중간고사</button>
+        <button data-exam="final" class="active">기말고사</button>
+      </div>
+      <div class="row">
+        <button class="btn small" id="pasteOpenBtn">📋 하이클래스 내용 붙여넣기</button>
+        <button class="btn small" id="addSubjectBtn">＋ 과목 추가</button>
+      </div>
+    </div>
+    <div id="examDetail" class="mt12"></div>
+    <p class="hint mt12">※ 시험 범위는 하이클래스 공지와 교과서 목차를 기준으로 정리했습니다. 학교 공지가 바뀌면 ‘과목 추가/수정’으로 바로 고쳐 주세요.</p>
+  </div>
+
+  <div class="grid grid-2 mt16">
+    <div class="card" style="margin-top:0">
+      <div class="spread"><h2 style="font-size:15px">📢 학교 공지 (가정통신문)</h2></div>
+      <div class="mt12" id="noticeList"></div>
+    </div>
+    <div class="card" style="margin-top:0">
+      <div class="spread"><h2 style="font-size:15px">🗓 12월~1월 학사일정</h2></div>
+      <div class="mt12" id="eventList"></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>📅 공부 계획 캘린더</h2>
+    <span class="sub">날짜를 누르거나 ‘＋ 계획 추가’로 계획을 달아 보세요</span>
+  </div>
+  <div class="card">
+    <div class="cal-head">
+      <div class="row">
+        <button class="mini-btn" id="calPrev" aria-label="이전 달">◀</button>
+        <div class="cal-title" id="calTitle">2026년 12월</div>
+        <button class="mini-btn" id="calNext" aria-label="다음 달">▶</button>
+        <button class="mini-btn" id="calToday" title="오늘로" aria-label="오늘">◎</button>
+      </div>
+      <div class="cal-nav">
+        <button class="btn small primary" id="addPlanBtn">＋ 계획 추가</button>
+        <button class="btn small" id="autoPlanBtn">🤖 시험 대비 자동 계획</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend">
+      <span><i style="background:var(--pink)"></i>시험 기간</span>
+      <span><i style="background:var(--amber)"></i>학사일정</span>
+      <span><i style="background:var(--accent)"></i>공부 계획</span>
+      <span><i style="background:var(--accent2)"></i>완료</span>
+    </div>
+    <div class="day-panel" id="dayPanel">
+      <div class="spread">
+        <h3 style="font-size:14.5px" id="dayTitle">오늘 계획</h3>
+        <button class="btn tiny" id="dayAddBtn">＋ 이 날 계획</button>
+      </div>
+      <div class="mt12" id="planList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 집중도 ================= -->
+<section class="panel" id="panel-focus" role="tabpanel">
+  <div class="section-head">
+    <h2>🎯 실시간 AI 착석 · 집중도 모니터</h2>
+    <span class="sub">영상은 기기 안에서만 분석됩니다 (서버 전송 없음)</span>
+  </div>
+  <div class="card">
+    <div class="camera-grid">
+      <div>
+        <div class="video-box">
+          <video id="video" playsinline muted autoplay></video>
+          <div class="placeholder" id="videoPlaceholder">
+            <div>
+              <div style="font-size:30px">📷</div>
+              <p class="mt8">카메라를 켜면 착석 여부와 집중도를<br>실시간으로 분석합니다.</p>
+              <p class="tiny dim mt8">권한이 없어도 ‘시뮬레이션’으로 모든 기능을 써볼 수 있어요.</p>
+            </div>
+          </div>
+          <span class="status-badge" id="statusBadge"><span class="led"></span><span id="statusText">대기 중</span></span>
+          <div class="video-foot">
+            <span id="camModeLabel">카메라 꺼짐</span>
+            <span id="sessionInfo">세션 0분</span>
+          </div>
+        </div>
+        <div class="row mt12">
+          <button class="btn primary" id="camToggleBtn">📷 카메라 켜기</button>
+          <button class="btn" id="simBtn">🧪 시뮬레이션</button>
+          <button class="btn teal" id="sessionBtn">▶ 측정 시작</button>
+          <button class="btn" id="saveSessionBtn" disabled>💾 세션 저장</button>
+          <select class="btn" id="sessionSubject" aria-label="이번 세션 과목" style="padding:9px 10px">
+            <option>과학</option><option>사회</option><option>국어</option><option>영어</option>
+            <option>수학</option><option>역사</option><option>기타</option>
+          </select>
+        </div>
+        <p class="hint mt8" id="camNote">카메라 권한을 허용하면 얼굴·상체 움직임과 화면 밝기를 함께 봅니다. 세션을 저장하면 아래 분석에 실제 기록이 합산됩니다.</p>
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg viewBox="0 0 160 160" width="100%" height="100%" aria-hidden="true">
+            <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(148,170,220,.16)" stroke-width="12"></circle>
+            <circle id="gaugeArc" cx="80" cy="80" r="66" fill="none" stroke="url(#gaugeGrad)" stroke-width="12"
+                    stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="414.7"></circle>
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#35d0ba"/><stop offset="60%" stop-color="#6c8cff"/><stop offset="100%" stop-color="#ff6fa5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="val"><b id="gaugeVal">0%</b><span>현재 집중도</span></div>
+        </div>
+        <div class="metric-row" style="width:100%">
+          <div class="metric"><b id="mMotion">0</b><span>움직임</span></div>
+          <div class="metric"><b id="mPresence">0%</b><span>상체 감지</span></div>
+          <div class="metric"><b id="mBright">0</b><span>밝기</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="spread">
+      <div>
+        <h2 style="font-size:15px">🔑 Gemini AI 정밀 체크 <span class="chip tag" id="keyStatus">키 없음</span></h2>
+        <p class="hint mt8">Gemini API 키를 넣으면 현재 화면을 실제로 읽어 자세·착석·책상 환경을 판독합니다.</p>
+      </div>
+    </div>
+    <div class="field-row mt12">
+      <div class="field">
+        <label for="geminiKey">Gemini API 키 (이 기기에만 저장)</label>
+        <input id="geminiKey" type="password" placeholder="AIza... " autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <div class="row">
+          <button class="btn small primary" id="saveKeyBtn">저장</button>
+          <button class="btn small ghost" id="clearKeyBtn">삭제</button>
+          <button class="btn small" id="aiCheckBtn">🔍 지금 AI 정밀 체크</button>
+        </div>
+      </div>
+    </div>
+    <div class="ai-check-box" id="aiCheckResult">아직 체크하지 않았어요. 카메라를 켜고 ‘지금 AI 정밀 체크’를 눌러 보세요.</div>
+    <p class="hint mt8">키는 브라우저 localStorage에만 저장되고 이 사이트 밖으로 나가지 않습니다. Gemini 무료 키는 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 발급받을 수 있어요.</p>
+  </div>
+
+  <div class="section-head">
+    <h2>📊 기간별 집중도 분석</h2>
+    <span class="sub">일주일 · 한 달 · 1년 · 자유 날짜</span>
+  </div>
+  <div class="card">
+    <div class="period-bar">
+      <div class="seg" id="periodSeg">
+        <button data-period="week" class="active">일주일</button>
+        <button data-period="month">한 달</button>
+        <button data-period="year">1년</button>
+        <button data-period="custom">자유 날짜</button>
+      </div>
+      <div class="row hidden" id="customRange">
+        <input type="date" id="dateFrom" class="btn" style="padding:8px 10px">
+        <span class="dim">~</span>
+        <input type="date" id="dateTo" class="btn" style="padding:8px 10px">
+        <button class="btn small primary" id="applyRange">적용</button>
+      </div>
+      <div class="row" style="margin-left:auto">
+        <div class="seg small" id="dataModeSeg">
+          <button data-mode="all" class="active">샘플+실측</button>
+          <button data-mode="real">실측만</button>
+        </div>
+        <button class="btn tiny ghost" id="resetDataBtn">기록 초기화</button>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <div class="chart-wrap">
+      <div class="spread"><span class="small muted" id="chartTitle">최근 7일 공부 시간·집중도</span><span class="tiny dim" id="analysisMeta"></span></div>
+      <div id="chartWrap" class="mt8"></div>
+      <div class="chart-legend">
+        <span><i style="background:linear-gradient(180deg,#6c8cff,#8a6cff)"></i>공부 시간(분)</span>
+        <span><i style="background:var(--accent2)"></i>집중도(%)</span>
+      </div>
+    </div>
+    <h4 class="mt16" style="font-size:13.5px">📚 과목별 공부 비중</h4>
+    <div class="share-list" id="shareList"></div>
+    <div class="advice-box" id="adviceBox"></div>
+  </div>
+</section>
+
+<!-- ================= 자료 ================= -->
+<section class="panel" id="panel-material" role="tabpanel">
+  <div class="section-head">
+    <h2>📷 공부 자료 올리기</h2>
+    <span class="sub">프린트·교과서를 찍으면 바로 아래에 AI 도움말이 붙습니다</span>
+  </div>
+  <div class="card">
+    <div class="upload-box">
+      <div class="big">📸</div>
+      <h3 style="font-size:15px;margin-top:4px">프린트 · 교과서 사진 올리기</h3>
+      <p class="hint mt8">휴대폰에서는 ‘카메라로 찍기’가 바로 열립니다. 사진은 최대 900px로 압축해 이 기기에만 저장돼요.</p>
+      <div class="row mt12" style="justify-content:center">
+        <button class="btn primary" id="cameraPickBtn">📷 카메라로 찍기</button>
+        <button class="btn" id="filePickBtn">🖼 사진·파일 선택</button>
+      </div>
+      <input type="file" id="matFileCamera" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="matFileGallery" accept="image/*" multiple class="hidden">
+    </div>
+    <div class="field-row mt16">
+      <div class="field">
+        <label for="matTitle">자료 제목</label>
+        <input id="matTitle" placeholder="예: 과학 Ⅵ. 기체의 성질 프린트">
+      </div>
+      <div class="field">
+        <label for="matSubject">과목</label>
+        <select id="matSubject">
+          <option>과학</option><option>사회</option><option>국어</option><option>영어</option>
+          <option>수학</option><option>역사</option><option>도덕</option><option>기타</option>
+        </select>
+      </div>
+    </div>
+    <div class="field mt12">
+      <label for="matText">자료 내용 직접 붙여넣기 (선택 — 있으면 조언이 더 정확해져요)</label>
+      <textarea id="matText" placeholder="프린트에 적힌 핵심 문장이나 교과서 소단원 제목을 붙여넣어 주세요."></textarea>
+    </div>
+    <div class="row mt12">
+      <button class="btn small" id="addTextBtn">📝 텍스트만 추가</button>
+      <span class="hint" id="matHint">사진을 고르면 자동으로 추가됩니다.</span>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2>🗂 올린 자료 <span class="chip tag" id="matCount">0개</span></h2>
+    <span class="sub">카드마다 💡 AI 도움말 · 공부 조언이 붙습니다</span>
+  </div>
+  <div id="materialList"></div>
+</section>
+
+<!-- ================= 노트 ================= -->
+<section class="panel" id="panel-note" role="tabpanel">
+  <div class="section-head">
+    <h2>🧠 AI 강의 노트</h2>
+    <span class="sub">마인드맵 · 형광펜 · 정의 · 차이점/공통점 · 강의 + 퀴즈</span>
+  </div>
+  <div class="card">
+    <div class="note-controls">
+      <div class="field">
+        <label>① 자료 선택 (올린 자료)</label>
+        <div class="chip-select" id="noteSourceChips"></div>
+      </div>
+      <div class="field">
+        <label>② 시험 범위 단원 선택</label>
+        <div class="chip-select" id="noteScopeChips"></div>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn primary" id="genNoteBtn">✨ AI 강의 노트 만들기</button>
+      </div>
+    </div>
+    <p class="hint mt12">자료나 단원을 고르고 버튼을 누르면 5가지 요소가 담긴 노트가 만들어집니다. 아무것도 고르지 않으면 기말 범위 전체로 만들어요.</p>
+  </div>
+
+  <div id="noteSheet"></div>
+
+  <div class="section-head">
+    <h2>💾 저장한 노트</h2>
+  </div>
+  <div class="card">
+    <div id="savedNotes"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer-note">
+  원흥중 AI 스터디 · 모든 기록은 이 브라우저(localStorage)에만 저장됩니다. 카메라 영상은 기기에서 분석되고 서버로 전송되지 않습니다. 시험 일정·범위는 학교/하이클래스 공지를 최종 확인하세요.
+</footer>
+
+<!-- ===== 계획 추가 모달 ===== -->
+<div class="modal-backdrop" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="planModalTitle">📅 공부 계획 추가</h3>
+      <button class="icon-btn x" data-close="planModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label for="planDate">날짜</label><input type="date" id="planDate"></div>
+        <div class="field"><label for="planTime">시간 (선택)</label><input type="time" id="planTime"></div>
+      </div>
+      <div class="field mt12">
+        <label for="planSubject">과목</label>
+        <select id="planSubject">
+          <option>과학</option><option>사회</option><option>국어</option><option>영어</option>
+          <option>수학</option><option>역사</option><option>도덕</option><option>기타</option>
+        </select>
+      </div>
+      <div class="field mt12">
+        <label for="planTask">할 일</label>
+        <input id="planTask" placeholder="예: 열의 이동 3가지 정리 + 기출 10문제">
+      </div>
+      <div class="field mt12">
+        <label for="planMinutes">목표 시간(분)</label>
+        <input id="planMinutes" type="number" min="10" max="600" step="10" value="60">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close="planModal">취소</button>
+      <button class="btn primary" id="planSaveBtn">계획 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 하이클래스 붙여넣기 모달 ===== -->
+<div class="modal-backdrop" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="pasteModalTitle">📋 하이클래스 내용 붙여넣기</h3>
+      <button class="icon-btn x" data-close="pasteModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint">하이클래스 알림장/공지의 시험 범위 글을 그대로 복사해 붙여넣으면 과목·단원을 자동으로 나눠 줍니다.</p>
+      <div class="field mt12">
+        <label for="pasteText">붙여넣기</label>
+        <textarea id="pasteText" style="min-height:150px" placeholder="예)
+[과학] Ⅲ. 열, Ⅳ. 물질의 상태 변화, Ⅵ. 기체의 성질-(1), Ⅶ. 태양계
+[사회] Ⅸ. 정치 생활과 민주주의, Ⅺ. 일상생활과 법
+기말고사 12.8(화)~12.10(목)"></textarea>
+      </div>
+      <div class="row mt12">
+        <button class="btn small" id="parsePasteBtn">🔎 자동 분석</button>
+        <button class="btn small ghost" id="pasteSampleBtn">예시 넣기</button>
+      </div>
+      <div id="pastePreview" class="mt12"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close="pasteModal">취소</button>
+      <button class="btn primary" id="pasteApplyBtn" disabled>범위에 추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 과목 추가/수정 모달 ===== -->
+<div class="modal-backdrop" id="subjectModal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="subjectModalTitle">➕ 과목 추가</h3>
+      <button class="icon-btn x" data-close="subjectModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint" id="subjectExamLabel">기말고사 범위</p>
+      <div class="field mt12">
+        <label for="subjectName">과목</label>
+        <input id="subjectName" placeholder="예: 과학" list="subjectOptions">
+        <datalist id="subjectOptions">
+          <option>과학</option><option>사회</option><option>국어</option><option>영어</option>
+          <option>수학</option><option>역사</option><option>도덕</option><option>기술·가정</option><option>기타</option>
+        </datalist>
+      </div>
+      <div class="field mt12">
+        <label for="subjectScope">범위 (쉼표로 구분)</label>
+        <textarea id="subjectScope" placeholder="예: Ⅲ. 열, Ⅳ. 물질의 상태 변화, Ⅵ. 기체의 성질-(1), Ⅶ. 태양계"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close="subjectModal">취소</button>
+      <button class="btn primary" id="subjectSaveBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 이미지 확대 ===== -->
+<div class="modal-backdrop" id="zoomModal" role="dialog" aria-modal="true">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-head"><h3>🖼 자료 크게 보기</h3><button class="icon-btn x" data-close="zoomModal" aria-label="닫기">✕</button></div>
+    <div class="modal-body center"><img id="zoomImg" alt="자료 확대" style="max-width:100%;border-radius:12px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+/* ===== data.js ===== */
+/* =========================================================
+   원흥중 AI 스터디 — 데이터
+   ========================================================= */
+const WZ = {};
+
+WZ.school = {
+  name: '원흥중학교',
+  address: '경기도 고양시 덕양구 원흥1로 10',
+  tel: '031-994-3480',
+  homepage: 'https://www.goegy.kr/wonheung-m/main.do',
+  bbs: 'https://www.goegy.kr/wonheung-m/na/ntt/selectNttList.do?bbsId=12832&mi=22385',
+  hclass: 'https://www.hiclass.net'
+};
+
+/* 시험 정보: 날짜는 확정, 범위는 하이클래스 기준 기본값 */
+WZ.exams = {
+  final: {
+    id: 'final',
+    label: '2026학년도 2학기 2차 정기시험',
+    short: '기말고사',
+    start: '2026-12-08',
+    end: '2026-12-10',
+    subjects: [
+      { name: '과학', book: '미래엔', scope: ['Ⅲ. 열', 'Ⅳ. 물질의 상태 변화', 'Ⅵ. 기체의 성질 - (1) 기체의 압력과 부피 관계', 'Ⅶ. 태양계'] },
+      { name: '사회', book: '사회①', scope: ['Ⅸ. 정치 생활과 민주주의', 'Ⅺ. 일상생활과 법', 'Ⅻ. 사회 변동과 사회 문제'] },
+      { name: '국어', book: '', scope: ['(범위 미입력) 하이클래스 공지를 붙여넣어 주세요'] },
+      { name: '영어', book: '', scope: ['(범위 미입력) 하이클래스 공지를 붙여넣어 주세요'] },
+      { name: '수학', book: '', scope: ['(범위 미입력) 하이클래스 공지를 붙여넣어 주세요'] },
+      { name: '역사', book: '', scope: ['(범위 미입력) 하이클래스 공지를 붙여넣어 주세요'] }
+    ]
+  },
+  midterm: {
+    id: 'midterm',
+    label: '2026학년도 2학기 1차 정기시험',
+    short: '중간고사',
+    start: '2026-09-29',
+    end: '2026-09-30',
+    subjects: [
+      { name: '과학', book: '미래엔', scope: ['(지난 시험) 2학기 1차 범위'] },
+      { name: '사회', book: '사회①', scope: ['(지난 시험) 2학기 1차 범위'] },
+      { name: '국어', book: '', scope: [] },
+      { name: '영어', book: '', scope: [] },
+      { name: '수학', book: '', scope: [] }
+    ]
+  }
+};
+
+/* 2026-11 ~ 2027-02 학사일정 (NEIS 공개분 + 학교 안내) */
+WZ.events = [
+  { date: '2026-11-28', label: '토요휴업일', type: 'event' },
+  { date: '2026-12-05', label: '토요휴업일', type: 'event' },
+  { date: '2026-12-08', label: '2차 지필평가', type: 'exam' },
+  { date: '2026-12-09', label: '2차 지필평가', type: 'exam' },
+  { date: '2026-12-10', label: '2차 지필평가', type: 'exam' },
+  { date: '2026-12-12', label: '토요휴업일', type: 'event' },
+  { date: '2026-12-19', label: '토요휴업일', type: 'event' },
+  { date: '2026-12-24', label: '학교축제', type: 'event' },
+  { date: '2026-12-25', label: '성탄절', type: 'event' },
+  { date: '2026-12-26', label: '토요휴업일', type: 'event' },
+  { date: '2027-01-01', label: '신정', type: 'event' },
+  { date: '2027-01-02', label: '토요휴업일', type: 'event' },
+  { date: '2027-01-05', label: '졸업식·종업식', type: 'event' },
+  { date: '2027-01-06', label: '겨울방학 시작', type: 'event' }
+];
+
+WZ.notices = [
+  { num: 272, title: '2026학년도 2학기 2차 정기시험(1,2학년) 안내', date: '2026.11.12', views: 316 },
+  { num: 273, title: '2026학년도 2학기 2차 정기시험(1,2학년) 기간 3학년 일과 시간표 변경 안내', date: '2026.11.12', views: 215 },
+  { num: 279, title: '12월~1월 교육급식소식지(식단표 및 영양소식지)', date: '2026.11.27', views: 64 },
+  { num: 278, title: '2026학년도 학교 스마트기기 활용 실태조사 참여 안내', date: '2026.11.27', views: 64 },
+  { num: 271, title: '2027학년도 대학수학능력시험으로 인한 단축수업 및 학교장 재량휴업일 안내', date: '2026.11.11', views: 118 }
+];
+
+/* =========================================================
+   강의 노트 지식 베이스
+   ========================================================= */
+WZ.kb = {
+  heat: {
+    subject: '과학', unit: 'Ⅲ. 열',
+    keywords: ['열', '열평형', '비열', '전도', '대류', '복사', '열팽창', '온도', '해풍', '육풍'],
+    center: '열과 열에너지',
+    branches: [
+      { name: '온도와 열', children: [
+        { name: '온도', desc: '입자 운동이 활발한 정도. 입자가 빠르게 움직일수록 온도가 높다.' },
+        { name: '열', desc: '온도 차이 때문에 이동하는 에너지. 온도가 다른 두 물체 사이에서만 이동한다.' },
+        { name: '열평형', desc: '두 물체의 온도가 같아져 열의 이동이 멈춘 상태. 이때 온도가 열평형 온도다.' }
+      ]},
+      { name: '열의 이동', children: [
+        { name: '전도', desc: '고체에서 입자가 직접 충돌하며 열이 이동. 금속이 잘 전도한다.' },
+        { name: '대류', desc: '액체·기체에서 따뜻해진 유체가 위로, 차가운 유체가 아래로 움직이며 열이 이동.' },
+        { name: '복사', desc: '매질 없이 빛(전자기파)으로 열이 이동. 태양열이 지구에 오는 방식.' }
+      ]},
+      { name: '비열', children: [
+        { name: '비열의 뜻', desc: '물질 1kg을 1℃ 올리는 데 필요한 열량. 물은 약 4.2kJ/(kg·℃)로 매우 크다.' },
+        { name: '해풍·육풍', desc: '낮에는 육지가 먼저 데워져 해풍, 밤에는 바다가 천천히 식어 육풍이 분다.' },
+        { name: '생활 속 비열', desc: '찜질팩, 냉방의 물, 자동차 냉각수 — 비열이 큰 물을 이용한다.' }
+      ]},
+      { name: '열팽창', children: [
+        { name: '고체·액체·기체', desc: '온도가 높아지면 입자 운동이 활발해져 부피가 늘어난다. 기체의 팽창이 가장 크다.' },
+        { name: '생활 속 예', desc: '여름철 전선이 처지고, 병뚜껑을 따뜻한 물에 담가 연다.' },
+        { name: '바이메탈', desc: '팽창 정도가 다른 두 금속을 붙여 온도에 따라 휘어지게 만든 장치. 화재 경보기 등에 쓴다.' }
+      ]}
+    ],
+    defs: [
+      { term: '온도', def: '물체를 이루는 입자 운동의 활발한 정도를 수로 나타낸 것.', ex: '뜨거운 물은 입자의 평균 운동이 빠르다.' },
+      { term: '열', def: '온도가 다른 물체 사이에서 이동하는 에너지.', ex: '뜨거운 컵을 만지면 손으로 열이 이동한다.' },
+      { term: '열평형', def: '열의 이동이 멈춰 두 물체의 온도가 같아진 상태.', ex: '미지근한 물에 얼음을 넣으면 결국 같은 온도가 된다.' },
+      { term: '전도', def: '고체에서 입자의 충돌로 열이 차례로 이동하는 방식.', ex: '쇠젓가락 끝을 불에 대면 손잡이도 뜨거워진다.' },
+      { term: '대류', def: '액체나 기체가 직접 이동하며 열을 나르는 방식.', ex: '에어컨 바람이 방 전체를 시원하게 한다.' },
+      { term: '복사', def: '매질 없이 빛으로 열이 이동하는 방식.', ex: '태양열이 진공인 우주를 지나 지구에 온다.' },
+      { term: '비열', def: '어떤 물질 1kg의 온도를 1℃ 높이는 데 필요한 열량.', ex: '모래는 비열이 작아 낮에 빨리 뜨거워진다.' },
+      { term: '열팽창', def: '온도가 높아질 때 입자 운동이 활발해져 부피가 커지는 현상.', ex: '여름철 철로가 늘어나 이음새를 둔다.' }
+    ],
+    compare: [
+      { title: '전도 vs 대류 vs 복사', left: '전도', right: '대류 · 복사',
+        rows: [
+          ['매질', '고체(주로)', '대류=유체 / 복사=불필요'],
+          ['방식', '입자의 직접 충돌', '유체의 이동 / 전자기파'],
+          ['예', '금속 숟가락, 냄비 손잡이', '에어컨, 난로 위 공기 / 태양열, 모닥불']
+        ]},
+      { title: '비열이 큰 물질 vs 작은 물질', left: '비열 큼(물)', right: '비열 작음(모래·금속)',
+        rows: [
+          ['잘 데워지는가', '천천히 데워진다', '빨리 데워진다'],
+          ['잘 식는가', '천천히 식는다', '빨리 식는다'],
+          ['예', '바다, 냉각수, 찜질팩', '모래사장, 쇠봉, 냄비']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '온도는 입자 운동의 활발함, 열은 온도 차이로 이동하는 에너지다.' },
+      { c: 'y', t: '열의 이동은 전도·대류·복사 세 가지 — 매질이 있는지로 구분한다.' },
+      { c: 'y', t: '비열이 큰 물질은 천천히 데워지고 천천히 식는다.' },
+      { c: 'g', t: '시험 포인트: 해풍·육풍은 “낮에는 육지가 빨리 데워진다”로 방향을 정한다.' },
+      { c: 'g', t: '시험 포인트: 전도는 고체, 대류는 액체·기체, 복사는 진공에서도 가능.' },
+      { c: 'g', t: '시험 포인트: 열평형 그래프는 두 곡선이 만나는 지점의 온도가 열평형 온도.' },
+      { c: 'p', t: '주의: “열은 온도가 높은 물체가 가지고 있는 것”이 아니라 ‘이동하는 에너지’다.' },
+      { c: 'p', t: '주의: 대류는 입자 하나가 위로 올라가는 것이 아니라 유체 전체가 순환하는 것.' },
+      { c: 'p', t: '암기: 물의 비열 4.2kJ/(kg·℃) — 모래보다 약 4~5배 크다.' }
+    ],
+    lecture: [
+      { title: '1. 온도와 열을 구분하기', text: '온도는 입자가 얼마나 활발하게 움직이는지를 숫자로 나타낸 것이고, 열은 온도 차이가 있을 때 실제로 옮겨 가는 에너지야. 그래서 “뜨거운 물체는 열을 많이 가지고 있다”보다 “온도가 높다”라고 말하는 게 정확해.' },
+      { title: '2. 열은 세 가지 길로 이동', text: '고체에서는 입자가 도미노처럼 충돌하며 열이 지나가 — 전도. 액체와 기체에서는 데워진 부분이 통째로 움직여 — 대류. 그리고 매질 없이 빛처럼 날아가는 게 복사야. 태양열이 우주 진공을 지나 우리에게 오는 걸 떠올리면 복사는 절대 잊히지 않아.' },
+      { title: '3. 비열로 세상 읽기', text: '비열은 “1kg을 1℃ 올리는 데 드는 열량”이야. 물은 비열이 커서 좀처럼 데워지지도, 식지도 않아. 그래서 낮에는 육지가 먼저 뜨거워져 바다 쪽으로 바람이 불고(해풍), 밤에는 바다가 천천히 식어 육지 쪽으로 바람이 불어(육풍).' },
+      { title: '4. 열팽창과 마무리', text: '입자가 활발해지면 서로 조금씩 멀어져 부피가 늘어 — 열팽창. 여름 전선이 처지고 병뚜껑이 잘 열리는 이유야. 오늘은 세 가지 이동 방식과 비열 예시를 표로 직접 그려 보면서 정리해 보자.' }
+    ],
+    quiz: [
+      { q: '진공인 우주에서 태양의 열이 지구까지 오는 방법은?', opts: ['전도', '대류', '복사', '열팽창'], a: 2, exp: '복사는 매질이 없어도 전자기파로 열이 이동한다.' },
+      { q: '낮에 바다에서 육지로 바람이 부는 까닭은?', opts: ['바다의 비열이 커서 천천히 데워지기 때문', '육지의 비열이 커서 빨리 데워지기 때문', '물이 증발하며 열을 빼앗기 때문', '육지의 열팽창이 더 크기 때문'], a: 0, exp: '낮에는 육지가 먼저 데워져 육지 위 공기가 상승하고, 바다 쪽 공기가 들어와 해풍이 분다.' }
+    ]
+  },
+
+  states: {
+    subject: '과학', unit: 'Ⅳ. 물질의 상태 변화',
+    keywords: ['상태 변화', '융해', '응고', '기화', '액화', '승화', '융해열', '기화열', '증발', '끓음', '확산', '분자'],
+    center: '물질의 상태 변화',
+    branches: [
+      { name: '상태 변화의 종류', children: [
+        { name: '융해·응고', desc: '고체↔액체. 융해는 열을 흡수하고 응고는 열을 방출한다.' },
+        { name: '기화·액화', desc: '액체↔기체. 기화는 열 흡수, 액화는 열 방출.' },
+        { name: '승화', desc: '고체↔기체를 거치지 않고 바로. 드라이아이스, 성에, 눈사람이 줄어드는 현상.' }
+      ]},
+      { name: '입자 배열과 운동', children: [
+        { name: '고체', desc: '입자가 규칙적으로 촘촘히 배열, 제자리에서 진동.' },
+        { name: '액체', desc: '입자가 서로 붙어 있지만 자유롭게 움직여 흐른다.' },
+        { name: '기체', desc: '입자가 멀리 떨어져 빠르게 운동하며 공간을 채운다.' }
+      ]},
+      { name: '상태 변화와 열에너지', children: [
+        { name: '융해열·기화열', desc: '상태를 바꾸는 동안 온도는 그대로지만 열은 계속 흡수된다.' },
+        { name: '가열 곡선', desc: '상태 변화 구간은 온도가 평평한 구간으로 나타난다.' },
+        { name: '생활 속 이용', desc: '땀의 증발로 체온 조절, 얼음팩, 드라이아이스 냉각.' }
+      ]},
+      { name: '분자 운동과 확산', children: [
+        { name: '확산', desc: '입자가 스스로 퍼져 나가는 현상. 온도가 높을수록 빠르다.' },
+        { name: '증발', desc: '액체 표면에서 입자가 떨어져 나가는 현상.' }
+      ]}
+    ],
+    defs: [
+      { term: '융해', def: '고체가 열을 흡수해 액체로 변하는 상태 변화.', ex: '얼음이 물이 된다.' },
+      { term: '응고', def: '액체가 열을 방출해 고체로 변하는 상태 변화.', ex: '물이 얼음이 된다.' },
+      { term: '기화', def: '액체가 기체로 변하는 상태 변화(증발·끓음).', ex: '빨래가 마른다.' },
+      { term: '액화', def: '기체가 열을 방출해 액체로 변하는 상태 변화.', ex: '이슬, 유리창에 김이 서림.' },
+      { term: '승화', def: '고체와 액체를 거치지 않고 고체↔기체로 바로 변하는 것.', ex: '드라이아이스가 연기가 나며 줄어든다.' },
+      { term: '융해열', def: '고체 1g이 액체로 변할 때 흡수하는 열량.', ex: '얼음이 녹는 동안 온도가 0℃로 유지된다.' },
+      { term: '기화열', def: '액체 1g이 기체로 변할 때 흡수하는 열량.', ex: '땀이 마를 때 몸에서 열을 빼앗긴다.' },
+      { term: '확산', def: '입자가 스스로 운동해 퍼져 나가는 현상.', ex: '잉크 한 방울이 물 전체에 퍼진다.' }
+    ],
+    compare: [
+      { title: '증발 vs 끓음', left: '증발', right: '끓음',
+        rows: [
+          ['일어나는 곳', '액체 표면', '액체 전체'],
+          ['온도', '어떤 온도에서도', '끓는점에서만'],
+          ['속도', '느리다', '빠르고 활발하다'],
+          ['공통점', '액체→기체, 열을 흡수한다', '액체→기체, 열을 흡수한다']
+        ]},
+      { title: '융해 vs 용해 (헷갈림 주의)', left: '융해', right: '용해',
+        rows: [
+          ['뜻', '고체가 액체로 상태 변화', '물질이 다른 액체에 녹아 섞임'],
+          ['예', '얼음이 물이 됨', '설탕이 물에 녹음'],
+          ['입자', '같은 물질의 입자 배열 변화', '두 물질의 입자가 섞임']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '상태 변화의 이름은 “어떤 상태에서 어떤 상태로”인지로 정한다.' },
+      { c: 'y', t: '상태가 바뀌는 동안 열을 흡수·방출하지만 온도는 변하지 않는다.' },
+      { c: 'y', t: '기화는 열을 흡수하므로 주변을 시원하게 만든다(땀, 알코올).' },
+      { c: 'g', t: '시험 포인트: 가열 곡선의 평평한 구간 = 상태 변화 구간.' },
+      { c: 'g', t: '시험 포인트: 승화의 예 — 드라이아이스, 성에, 눈사람이 줄어듦, 서리.' },
+      { c: 'g', t: '시험 포인트: 온도가 높을수록 확산이 빠르다(입자 운동이 활발).' },
+      { c: 'p', t: '주의: 융해와 용해를 바꿔 쓰는 실수가 가장 많다.' },
+      { c: 'p', t: '주의: 끓는 동안에도 계속 열을 가하면 온도는 끓는점에서 일정하다.' },
+      { c: 'p', t: '암기: 융해·기화·승화(고→기)는 열 흡수, 응고·액화는 열 방출.' }
+    ],
+    lecture: [
+      { title: '1. 상태 변화는 “어디서 어디로”', text: '고체가 액체로 가면 융해, 액체가 고체로 가면 응고야. 액체가 기체로 가는 건 기화, 기체가 액체로 오면 액화. 고체와 기체가 바로 오가면 승화라고 불러. 이름만 정확히 알아도 객관식 두 문제는 그냥 맞힐 수 있어.' },
+      { title: '2. 열을 흡수하는 쪽을 기억해', text: '상태가 “더 활발한 쪽”으로 갈 때는 열을 흡수해. 고체→액체, 액체→기체, 고체→기체는 모두 열을 받아야 해. 반대로 응고·액화는 열을 내놓지. 그래서 땀이 마를 때 시원하고, 젖은 손이 바람에 더 차갑게 느껴지는 거야.' },
+      { title: '3. 온도가 멈추는 구간', text: '얼음을 계속 가열하면 0℃에서 잠깐 온도가 안 올라가. 그 열이 전부 얼음을 물로 바꾸는 데 쓰이기 때문이야 — 융해열. 가열 곡선에서 평평한 부분을 보면 “지금 상태 변화 중”이라고 읽으면 돼.' },
+      { title: '4. 입자로 설명하기', text: '고체는 촘촘히 붙어 제자리 진동, 액체는 붙어 있지만 미끄러지듯 이동, 기체는 멀리 떨어져 빠르게 날아다녀. 이 그림 하나로 확산, 증발, 압력까지 설명할 수 있으니 꼭 그려 보자.' }
+    ],
+    quiz: [
+      { q: '다음 중 열을 방출하는 상태 변화만 묶인 것은?', opts: ['융해, 기화', '응고, 액화', '승화, 융해', '기화, 응고'], a: 1, exp: '응고와 액화는 입자가 더 안정된 상태로 가며 열을 방출한다.' },
+      { q: '얼음을 가열할 때 0℃에서 온도가 잠시 변하지 않는 이유는?', opts: ['열을 흡수하지 않아서', '흡수한 열이 융해에 쓰이기 때문', '열을 방출하기 때문', '얼음의 비열이 0이기 때문'], a: 1, exp: '상태 변화 구간에서는 흡수한 열이 입자 배열을 바꾸는 데 쓰여 온도가 일정하다.' }
+    ]
+  },
+
+  gas: {
+    subject: '과학', unit: 'Ⅵ. 기체의 성질 - (1) 기체의 압력과 부피 관계',
+    keywords: ['기체', '압력', '보일', '부피', '대기압', '주사기', '입자', '기압', '샤를'],
+    center: '기체의 압력과 부피',
+    branches: [
+      { name: '기체의 압력', children: [
+        { name: '압력이란', desc: '단위 넓이에 작용하는 힘. 기체 입자가 벽을 두드리는 힘의 합이다.' },
+        { name: '대기압', desc: '공기의 무게로 생기는 압력. 1기압 ≈ 1013hPa.' },
+        { name: '압력 단위', desc: 'Pa, hPa, 기압(atm), mmHg 등.' }
+      ]},
+      { name: '기체 입자의 운동', children: [
+        { name: '입자 충돌', desc: '기체 입자가 사방으로 빠르게 움직이며 벽과 충돌해 압력을 만든다.' },
+        { name: '온도와 운동', desc: '온도가 높을수록 입자 운동이 활발해 압력이 커진다.' }
+      ]},
+      { name: '보일 법칙', children: [
+        { name: '조건', desc: '온도와 기체의 양이 일정할 때.' },
+        { name: '관계', desc: '압력이 커지면 부피가 작아진다. 압력×부피 = 일정.' },
+        { name: '그래프', desc: 'P-V 그래프는 반비례 곡선, P-1/V 그래프는 원점을 지나는 직선.' }
+      ]},
+      { name: '생활 속 예', children: [
+        { name: '주사기', desc: '끝을 막고 피스톤을 누르면 부피가 줄고 압력이 커진다.' },
+        { name: '빨대·잠수', desc: '빨대로 마시면 입 안 압력이 낮아져 액체가 올라온다.' }
+      ]}
+    ],
+    defs: [
+      { term: '압력', def: '단위 넓이에 작용하는 힘의 크기.', ex: '같은 힘이라도 좁은 면에 작용하면 압력이 크다.' },
+      { term: '대기압', def: '지구를 둘러싼 공기의 무게 때문에 생기는 압력.', ex: '높은 산에서는 대기압이 낮아 물이 낮은 온도에서 끓는다.' },
+      { term: '보일 법칙', def: '일정 온도에서 기체의 압력과 부피는 반비례한다.', ex: '압력을 2배로 하면 부피는 절반이 된다.' },
+      { term: '기체의 압력', def: '기체 입자가 용기 벽에 충돌하며 누르는 힘.', ex: '풍선을 누르면 손이 밀려 나는 느낌.' },
+      { term: '입자 운동', def: '기체 입자가 끊임없이 빠르게 움직이는 것.', ex: '향수 냄새가 방 전체에 퍼진다.' },
+      { term: 'P·V = 일정', def: '보일 법칙을 식으로 나타낸 것(온도·양 일정).', ex: '2기압·1L = 1기압·2L.' }
+    ],
+    compare: [
+      { title: '보일 법칙 vs 샤를 법칙', left: '보일 법칙', right: '샤를 법칙',
+        rows: [
+          ['일정하게 두는 조건', '온도, 기체의 양', '압력, 기체의 양'],
+          ['관계', '압력↑ → 부피↓ (반비례)', '온도↑ → 부피↑ (비례)'],
+          ['식', 'P×V = 일정', 'V/T = 일정'],
+          ['그래프', 'P-V는 곡선, P-1/V는 직선', 'V-T는 원점을 지나는 직선']
+        ]},
+      { title: '압력이 커질 때 vs 작아질 때', left: '압력 커짐', right: '압력 작아짐',
+        rows: [
+          ['부피', '작아진다', '커진다'],
+          ['입자 충돌', '벽에 더 자주 부딪힌다', '덜 부딪힌다'],
+          ['예', '주사기 피스톤을 누를 때', '피스톤을 당길 때']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '보일 법칙: 온도가 일정할 때 압력과 부피는 반비례, P×V는 일정.' },
+      { c: 'y', t: '기체의 압력은 입자가 벽에 충돌하는 힘에서 나온다.' },
+      { c: 'y', t: '압력이 2배가 되면 부피는 1/2, 압력이 1/2이면 부피는 2배.' },
+      { c: 'g', t: '시험 포인트: “온도 일정”이라는 조건이 빠지면 보일 법칙이 아니다.' },
+      { c: 'g', t: '시험 포인트: P-V 그래프의 곡선 아래 넓이는 항상 같다(=P×V).' },
+      { c: 'g', t: '시험 포인트: 주사기 끝을 막는 이유 — 기체가 빠져나가지 않게.' },
+      { c: 'p', t: '주의: “부피가 커지면 압력도 커진다”는 반대다.' },
+      { c: 'p', t: '주의: 샤를 법칙(온도-부피)과 조건을 섞지 말 것.' },
+      { c: 'p', t: '계산: P₁V₁ = P₂V₂ 에 단위를 맞춰 넣기.' }
+    ],
+    lecture: [
+      { title: '1. 기체의 압력은 어디서 오나', text: '기체 입자는 가만히 있지 않고 사방으로 빠르게 날아다니면서 용기 벽을 계속 두드려. 그 수많은 충돌이 벽을 미는 힘, 그게 압력이야. 그래서 입자가 많아지거나 빨라지면 압력이 커져.' },
+      { title: '2. 보일 법칙의 조건부터', text: '보일 법칙은 “온도와 기체의 양이 일정할 때” 압력과 부피가 반비례한다는 거야. 조건을 빼먹으면 시험에서 바로 함정에 걸려. 온도가 변하는 상황은 샤를 법칙의 영역이야.' },
+      { title: '3. 숫자로 확인하기', text: 'P₁V₁ = P₂V₂. 1기압에서 2L인 기체를 2기압으로 누르면 부피는 1L가 돼. 압력을 두 배로 하면 부피는 절반. 그래프에서는 곡선이 되고, 1/V을 축으로 잡으면 직선이 나와.' },
+      { title: '4. 실험으로 기억하기', text: '주사기 끝을 손가락으로 막고 피스톤을 누르면 처음엔 눌리다가 점점 힘들어져. 부피가 줄수록 압력이 커지니까. 반대로 당기면 부피가 커지고 압력이 작아져서 손이 끌려가. 이 감각을 기억하면 공식이 저절로 떠올라.' }
+    ],
+    quiz: [
+      { q: '1기압에서 부피가 600mL인 기체를 3기압으로 하면 부피는? (온도 일정)', opts: ['1800mL', '600mL', '200mL', '300mL'], a: 2, exp: 'P₁V₁=P₂V₂ → 1×600 = 3×V₂, V₂=200mL.' },
+      { q: '보일 법칙이 성립하기 위한 조건으로 옳은 것은?', opts: ['압력과 온도를 일정하게', '온도와 기체의 양을 일정하게', '부피와 온도를 일정하게', '압력과 기체의 양을 일정하게'], a: 1, exp: '보일 법칙은 온도와 기체의 양이 일정할 때 성립한다.' }
+    ]
+  },
+
+  solar: {
+    subject: '과학', unit: 'Ⅶ. 태양계',
+    keywords: ['태양계', '태양', '행성', '수성', '금성', '지구', '화성', '목성', '토성', '천왕성', '해왕성', '위성', '달', '소행성', '일식', '월식'],
+    center: '태양계',
+    branches: [
+      { name: '태양', children: [
+        { name: '태양의 특징', desc: '태양계 질량의 약 99%를 차지하는 항성. 스스로 빛을 낸다.' },
+        { name: '태양 활동', desc: '흑점, 플레어, 코로나 — 지구의 통신·전력에 영향을 준다.' }
+      ]},
+      { name: '행성', children: [
+        { name: '지구형 행성', desc: '수성·금성·지구·화성. 작고 단단한 표면, 위성이 적다.' },
+        { name: '목성형 행성', desc: '목성·토성·천왕성·해왕성. 크고 기체, 고리와 위성이 많다.' },
+        { name: '행성 순서', desc: '수금지화목토천해 — 태양에서 가까운 순서.' }
+      ]},
+      { name: '위성과 소행성', children: [
+        { name: '위성', desc: '행성 주위를 도는 천체. 지구의 위성은 달.' },
+        { name: '소행성대', desc: '화성과 목성 사이에 소행성이 모여 있는 지역.' },
+        { name: '달의 위상', desc: '태양·지구·달의 위치에 따라 보이는 달의 모양이 변한다.' }
+      ]},
+      { name: '일식과 월식', children: [
+        { name: '일식', desc: '달이 태양을 가리는 현상. 삭일 때, 태양-달-지구 순서.' },
+        { name: '월식', desc: '지구 그림자가 달을 가리는 현상. 망일 때, 태양-지구-달 순서.' }
+      ]}
+    ],
+    defs: [
+      { term: '행성', def: '태양 주위를 도는, 스스로 빛을 내지 않는 천체.', ex: '지구, 목성, 화성.' },
+      { term: '위성', def: '행성 주위를 도는 천체.', ex: '지구의 위성은 달.' },
+      { term: '지구형 행성', def: '크기가 작고 표면이 단단한 행성(수성·금성·지구·화성).', ex: '화성은 붉은 흙 때문에 붉게 보인다.' },
+      { term: '목성형 행성', def: '크기가 크고 주로 기체로 된 행성(목성·토성·천왕성·해왕성).', ex: '토성의 고리는 얼음과 먼지.' },
+      { term: '소행성', def: '태양 주위를 도는 작은 암석 천체. 주로 화성과 목성 사이에 있다.', ex: '소행성대.' },
+      { term: '일식', def: '달이 태양을 가려 태양이 가려져 보이는 현상.', ex: '개기일식 때 낮이 어두워진다.' },
+      { term: '월식', def: '지구의 그림자가 달을 가리는 현상.', ex: '붉게 보이는 개기월식.' },
+      { term: '태양', def: '태양계의 중심에 있는 항성으로 스스로 빛과 열을 낸다.', ex: '태양계 질량의 약 99%.' }
+    ],
+    compare: [
+      { title: '지구형 행성 vs 목성형 행성', left: '지구형', right: '목성형',
+        rows: [
+          ['크기·질량', '작다', '크다'],
+          ['표면', '단단한 암석', '두꺼운 기체'],
+          ['위성 수', '적다(0~2개)', '많다'],
+          ['예', '수성·금성·지구·화성', '목성·토성·천왕성·해왕성']
+        ]},
+      { title: '일식 vs 월식', left: '일식', right: '월식',
+        rows: [
+          ['순서', '태양-달-지구', '태양-지구-달'],
+          ['가려지는 것', '태양', '달'],
+          ['달의 위상', '삭(초하루)', '망(보름)'],
+          ['지속 시간', '짧다(수 분)', '길다(수 시간)']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '태양계 행성 순서: 수성-금성-지구-화성-목성-토성-천왕성-해왕성.' },
+      { c: 'y', t: '지구형은 작고 단단, 목성형은 크고 기체 — 소행성대를 경계로 나뉜다.' },
+      { c: 'y', t: '일식은 달이 태양을, 월식은 지구 그림자가 달을 가린다.' },
+      { c: 'g', t: '시험 포인트: 태양계 질량의 약 99%가 태양. 행성은 스스로 빛을 내지 않는다.' },
+      { c: 'g', t: '시험 포인트: 금성은 표면 온도가 가장 높다(두꺼운 이산화탄소 대기).' },
+      { c: 'g', t: '시험 포인트: 일식은 삭, 월식은 망 — 순서와 위상을 함께 기억.' },
+      { c: 'p', t: '주의: “행성이 빛을 낸다”는 틀린 말. 행성은 반사광으로 보인다.' },
+      { c: 'p', t: '주의: 명왕성은 2006년 이후 행성 분류에서 제외된 왜소행성.' },
+      { c: 'p', t: '암기: 태양-달-지구(일식) / 태양-지구-달(월식).' }
+    ],
+    lecture: [
+      { title: '1. 태양계의 주인공은 태양', text: '태양계 전체 질량의 99%가 태양이야. 그래서 모든 행성이 태양 주위를 돌고, 태양이 스스로 빛을 내는 유일한 천체지. 행성은 태양 빛을 반사해서 빛나 보일 뿐이야.' },
+      { title: '2. 여덟 행성을 두 묶음으로', text: '수금지화목토천해 순서로 외우고, 소행성대를 기준으로 안쪽 네 개는 지구형, 바깥 네 개는 목성형이야. 지구형은 작고 단단하고 위성이 적고, 목성형은 크고 기체이고 고리와 위성이 많아.' },
+      { title: '3. 달이 만드는 두 가지 쇼', text: '일식은 달이 태양 앞을 지나 태양을 가리는 것 — 태양-달-지구 순서, 삭에 일어나. 월식은 지구 그림자에 달이 들어가는 것 — 태양-지구-달 순서, 망에 일어나. 순서만 정확히 기억하면 헷갈리지 않아.' },
+      { title: '4. 특징 카드로 마무리', text: '금성은 두꺼운 이산화탄소 대기로 가장 뜨겁고, 화성은 붉은 흙, 목성은 가장 크고 대적점, 토성은 아름다운 고리. 행성마다 한 단어 특징을 붙여 카드처럼 정리해 보자.' }
+    ],
+    quiz: [
+      { q: '태양계 행성을 태양에서 가까운 순서로 바르게 나열한 것은?', opts: ['수성-금성-지구-화성-목성', '수성-지구-금성-화성-목성', '금성-수성-지구-화성-목성', '수성-금성-화성-지구-목성'], a: 0, exp: '수금지화목토천해 순서.' },
+      { q: '월식이 일어날 때 태양·지구·달의 위치 순서는?', opts: ['태양-달-지구', '태양-지구-달', '지구-태양-달', '달-태양-지구'], a: 1, exp: '지구 그림자가 달을 가리므로 태양-지구-달 순서, 보름(망)에 일어난다.' }
+    ]
+  },
+
+  politics: {
+    subject: '사회', unit: 'Ⅸ. 정치 생활과 민주주의',
+    keywords: ['정치', '민주주의', '국민주권', '권력분립', '법치', '대통령제', '의원내각제', '자유', '평등', '인권'],
+    center: '정치 생활과 민주주의',
+    branches: [
+      { name: '정치의 의미와 기능', children: [
+        { name: '정치란', desc: '사회 갈등을 조정하고 공공의 문제를 해결하는 활동.' },
+        { name: '정치의 기능', desc: '갈등 조정, 사회 통합, 공공선 실현, 정책 결정.' },
+        { name: '정치 주체', desc: '국민, 정당, 이익 집단, 시민 단체, 정부.' }
+      ]},
+      { name: '민주주의의 이념', children: [
+        { name: '자유', desc: '타인의 자유를 침해하지 않는 범위에서 스스로 선택.' },
+        { name: '평등', desc: '인간은 태어날 때부터 평등하다.' },
+        { name: '인권', desc: '인간이라면 누구나 가지는 기본 권리.' }
+      ]},
+      { name: '민주 정치의 기본 원리', children: [
+        { name: '국민주권', desc: '국가의 주권은 국민에게 있다.' },
+        { name: '권력분립', desc: '입법·행정·사법을 나누어 권력 남용을 막는다.' },
+        { name: '법치주의', desc: '국가 권력도 법에 따라 행사되어야 한다.' }
+      ]},
+      { name: '정부 형태', children: [
+        { name: '대통령제', desc: '대통령이 행정부 수반, 국민이 직접 선출, 삼권분립이 뚜렷.' },
+        { name: '의원 내각제', desc: '의회 다수당이 내각을 구성, 수상이 행정부 수반.' }
+      ]}
+    ],
+    defs: [
+      { term: '정치', def: '사회 구성원의 다양한 이해관계를 조정하고 공공의 문제를 해결하는 활동.', ex: '선거, 정책 결정, 시민 운동.' },
+      { term: '민주주의', def: '국민이 주권을 가지고 스스로 통치하는 정치 체제.', ex: '국민 투표로 결정하는 것.' },
+      { term: '국민주권', def: '국가의 주권이 국민에게 있다는 원리.', ex: '헌법 제1조 “대한민국의 주권은 국민에게 있다.”' },
+      { term: '권력분립', def: '국가 권력을 입법·행정·사법으로 나누어 견제하게 하는 원리.', ex: '국회·정부·법원.' },
+      { term: '법치주의', def: '국가 권력도 법에 따라 행사되어야 하며 국민의 권리를 보장해야 한다는 원리.', ex: '행정 처분도 법적 근거가 필요.' },
+      { term: '대통령제', def: '대통령이 국가 원수이자 행정부 수반인 정부 형태.', ex: '미국, 대한민국.' },
+      { term: '의원 내각제', def: '의회에서 다수를 차지한 정당이 내각을 구성하는 정부 형태.', ex: '영국, 일본.' },
+      { term: '직접 민주주의', def: '국민이 직접 정책을 결정하는 방식.', ex: '국민 투표, 주민 투표.' }
+    ],
+    compare: [
+      { title: '대통령제 vs 의원 내각제', left: '대통령제', right: '의원 내각제',
+        rows: [
+          ['행정부 수반', '대통령(국민 직접 선출)', '수상(의회 다수당)'],
+          ['삼권분립', '엄격한 분립', '행정부와 입법부가 융합적'],
+          ['장점', '권력 견제가 뚜렷, 안정적 임기', '의회와 정부의 협조가 원활'],
+          ['단점', '정치적 교착 가능', '내각이 자주 바뀔 수 있음']
+        ]},
+      { title: '직접 민주주의 vs 간접 민주주의', left: '직접', right: '간접(대의)',
+        rows: [
+          ['결정 주체', '국민이 직접', '국민이 뽑은 대표'],
+          ['예', '국민 투표, 주민 소환', '국회의원 선거, 지방 의회'],
+          ['한계', '비용·시간이 많이 든다', '대표가 국민 의사를 왜곡할 수 있다']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '민주주의 이념 3가지: 자유·평등·인권.' },
+      { c: 'y', t: '민주 정치 기본 원리 3가지: 국민주권·권력분립·법치주의.' },
+      { c: 'y', t: '정치는 갈등을 조정해 공공의 이익을 실현하는 활동이다.' },
+      { c: 'g', t: '시험 포인트: 이념(가치)과 기본 원리(제도)를 구분하는 문제가 자주 나온다.' },
+      { c: 'g', t: '시험 포인트: 대통령제=미국·한국, 의원 내각제=영국·일본.' },
+      { c: 'g', t: '시험 포인트: 권력분립의 목적은 권력 남용 방지와 국민 권리 보장.' },
+      { c: 'p', t: '주의: “법치주의=법으로 국민을 통제”가 아니라 권력도 법 아래에 두는 것.' },
+      { c: 'p', t: '주의: 자유는 무제한이 아니라 타인의 자유를 침해하지 않는 범위.' },
+      { c: 'p', t: '암기: 국민주권은 헌법 제1조, 권력분립은 삼권, 법치주의는 “법에 따라”.' }
+    ],
+    lecture: [
+      { title: '1. 정치가 왜 필요할까', text: '사람마다 원하는 게 다르니까 갈등이 생겨. 정치 is 그 갈등을 조정하고 공공의 문제를 푸는 활동이야. 국민, 정당, 시민 단체, 정부가 모두 정치 주체라는 점도 기억해.' },
+      { title: '2. 민주주의의 세 가지 가치', text: '자유, 평등, 인권. 자유는 마음대로가 아니라 다른 사람의 자유를 침해하지 않는 선까지야. 평등은 태어날 때부터 같다는 것, 인권은 인간이면 누구나 가지는 권리. 이 세 단어가 민주주의의 방향을 정해.' },
+      { title: '3. 가치를 제도로 만든 원리', text: '국민주권은 “주권은 국민에게” — 헌법 제1조. 권력분립은 입법·행정·사법을 나눠 서로 견제하게 하는 것. 법치주의는 국가 권력도 법에 따라야 한다는 것. 가치(이념)와 제도(원리)를 구분해서 외우면 시험에서 안 헷갈려.' },
+      { title: '4. 정부 형태 비교', text: '대통령제는 국민이 대통령을 직접 뽑고 삼권분립이 뚜렷해. 의원 내각제는 의회 다수당이 내각을 구성해서 의회와 정부가 협조적이지. 장단점을 표로 정리해 두면 서술형에서 바로 써먹을 수 있어.' }
+    ],
+    quiz: [
+      { q: '민주 정치의 기본 원리가 아닌 것은?', opts: ['국민주권', '권력분립', '법치주의', '자유방임'], a: 3, exp: '기본 원리는 국민주권·권력분립·법치주의이며 자유는 민주주의 이념이다.' },
+      { q: '의원 내각제에 대한 설명으로 옳은 것은?', opts: ['대통령이 행정부 수반이다', '의회 다수당이 내각을 구성한다', '삼권분립이 가장 엄격하다', '국민이 대통령을 직접 선출한다'], a: 1, exp: '의원 내각제는 의회 다수당이 내각을 구성하고 수상이 행정부 수반이 된다.' }
+    ]
+  },
+
+  law: {
+    subject: '사회', unit: 'Ⅺ. 일상생활과 법',
+    keywords: ['법', '공법', '사법', '사회법', '재판', '민사', '형사', '3심', '헌법', '노동법'],
+    center: '일상생활과 법',
+    branches: [
+      { name: '법의 의미와 목적', children: [
+        { name: '법이란', desc: '국가가 정한, 사회 구성원이 지켜야 할 규범.' },
+        { name: '법의 목적', desc: '사회 질서 유지, 정의 실현, 국민의 권리 보장.' },
+        { name: '법의 특징', desc: '강제성이 있다(어기면 제재).' }
+      ]},
+      { name: '법의 종류', children: [
+        { name: '공법', desc: '국가와 국민의 관계. 헌법·행정법·형법.' },
+        { name: '사법', desc: '개인과 개인의 관계. 민법·상법.' },
+        { name: '사회법', desc: '경제적 약자 보호. 노동법·경제법·사회보장법.' }
+      ]},
+      { name: '재판', children: [
+        { name: '민사 재판', desc: '개인 간 권리·의무 다툼. 원고·피고.' },
+        { name: '형사 재판', desc: '범죄에 대한 형벌. 검사·피고인.' },
+        { name: '공정한 재판', desc: '3심제, 재판 공개, 사법부 독립, 변호인 조력.' }
+      ]}
+    ],
+    defs: [
+      { term: '법', def: '국가가 정하고 강제력으로 지키는 사회 규범.', ex: '도로교통법, 민법.' },
+      { term: '공법', def: '국가와 국민, 국가 기관 사이의 관계를 규율하는 법.', ex: '헌법, 행정법, 형법.' },
+      { term: '사법', def: '개인과 개인 사이의 관계를 규율하는 법.', ex: '민법, 상법.' },
+      { term: '사회법', def: '경제적 약자를 보호하기 위해 등장한 법.', ex: '근로기준법, 사회보장법.' },
+      { term: '민사 재판', def: '개인 간 권리·의무 분쟁을 해결하는 재판.', ex: '빌린 돈을 갚으라는 소송.' },
+      { term: '형사 재판', def: '범죄를 저지른 사람에게 형벌을 정하는 재판.', ex: '절도 사건.' },
+      { term: '3심제', def: '한 사건을 세 번까지 재판받을 수 있는 제도.', ex: '1심-2심(항소)-3심(상고).' }
+    ],
+    compare: [
+      { title: '민사 재판 vs 형사 재판', left: '민사 재판', right: '형사 재판',
+        rows: [
+          ['목적', '권리·의무 다툼 해결', '범죄에 대한 형벌'],
+          ['당사자', '원고·피고(개인)', '검사·피고인'],
+          ['결과', '배상, 계약 이행 등', '벌금, 징역 등'],
+          ['예', '손해배상 청구', '폭행 사건']
+        ]},
+      { title: '공법 vs 사법 vs 사회법', left: '공법', right: '사법·사회법',
+        rows: [
+          ['관계', '국가↔국민', '개인↔개인 / 약자 보호'],
+          ['예', '헌법·행정법·형법', '민법·상법 / 노동법·사회보장법'],
+          ['목적', '국가 작용의 적법성', '개인 권리 보장 / 사회적 약자 보호']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '법의 3대 목적: 사회 질서 유지, 정의 실현, 권리 보장.' },
+      { c: 'y', t: '법의 종류: 공법(헌법·행정법·형법), 사법(민법·상법), 사회법(노동법 등).' },
+      { c: 'y', t: '형법은 공법에 들어간다 — 국가가 범죄를 처벌하기 때문.' },
+      { c: 'g', t: '시험 포인트: 형법을 사법으로 착각하는 함정이 가장 많다.' },
+      { c: 'g', t: '시험 포인트: 3심제·재판 공개·사법부 독립은 공정한 재판을 위한 장치.' },
+      { c: 'g', t: '시험 포인트: 민사는 원고·피고, 형사는 검사·피고인.' },
+      { c: 'p', t: '주의: 사회법은 “약자 보호”가 핵심 — 노동법, 사회보장법.' },
+      { c: 'p', t: '주의: 법의 강제성은 국가 권력이 뒷받침한다는 뜻.' },
+      { c: 'p', t: '암기: 공법=국가, 사법=개인, 사회법=약자.' }
+    ],
+    lecture: [
+      { title: '1. 법은 왜 강할까', text: '법은 국가가 정한 규칙이고, 어기면 국가가 제재를 가해. 그래서 도덕이나 관습과 달리 강제성이 있어. 목적은 사회 질서 유지, 정의 실현, 그리고 국민의 권리 보장이야.' },
+      { title: '2. 세 갈래로 나누기', text: '국가와 국민의 관계를 다루면 공법 — 헌법, 행정법, 형법. 개인과 개인의 관계는 사법 — 민법, 상법. 그리고 경제적 약자를 보호하려고 만든 사회법 — 노동법, 경제법, 사회보장법. 형법이 공법이라는 게 포인트야.' },
+      { title: '3. 재판의 두 얼굴', text: '민사 재판은 개인끼리 다투는 것 — 원고와 피고. 형사 재판은 범죄를 처벌하는 것 — 검사와 피고인. 목적과 당사자를 함께 기억하면 표 문제는 쉽게 풀려.' },
+      { title: '4. 공정한 재판의 장치', text: '3심제, 재판 공개, 사법부 독립, 변호인의 조력을 받을 권리. 이 네 가지가 “공정한 재판”을 만드는 장치야. 왜 필요한지 — 한 번의 판단이 틀릴 수 있고, 권력이 재판에 손대면 안 되니까.' }
+    ],
+    quiz: [
+      { q: '다음 중 공법에 해당하는 것은?', opts: ['민법', '형법', '상법', '근로기준법'], a: 1, exp: '형법은 국가가 범죄를 처벌하는 법으로 공법에 속한다.' },
+      { q: '민사 재판의 당사자로 옳은 것은?', opts: ['검사와 피고인', '원고와 피고', '국가와 국민', '법관과 배심원'], a: 1, exp: '민사 재판은 개인 간 분쟁으로 원고와 피고가 당사자다.' }
+    ]
+  },
+
+  change: {
+    subject: '사회', unit: 'Ⅻ. 사회 변동과 사회 문제',
+    keywords: ['사회 변동', '산업화', '정보화', '세계화', '저출산', '고령화', '다문화', '환경', '빈곤', '사회 문제'],
+    center: '사회 변동과 사회 문제',
+    branches: [
+      { name: '현대 사회의 변동', children: [
+        { name: '산업화', desc: '농업 중심에서 공업 중심으로. 도시화·핵가족화.' },
+        { name: '정보화', desc: '정보·지식이 중심. 인터넷·SNS로 시공간 제약 감소.' },
+        { name: '세계화', desc: '국가 간 교류 확대. 문화·경제의 글로벌화.' }
+      ]},
+      { name: '한국 사회의 변동', children: [
+        { name: '빠른 산업화', desc: '짧은 기간에 압축적 성장, 도시 집중.' },
+        { name: '인구 구조 변화', desc: '저출산·고령화로 생산 인구 감소.' },
+        { name: '다문화 사회', desc: '이주민 증가로 문화적 다양성 확대.' }
+      ]},
+      { name: '현대 사회의 문제', children: [
+        { name: '인구 문제', desc: '저출산·고령화, 청년 실업.' },
+        { name: '환경 문제', desc: '기후 변화, 미세먼지, 자원 고갈.' },
+        { name: '불평등', desc: '빈부 격차, 정보 격차, 지역 격차.' }
+      ]},
+      { name: '해결을 위한 노력', children: [
+        { name: '개인', desc: '합리적 소비, 환경 실천, 차별 반대.' },
+        { name: '사회·국가', desc: '복지 정책, 법·제도 개선, 국제 협력.' }
+      ]}
+    ],
+    defs: [
+      { term: '사회 변동', def: '사회 구조나 구성원의 행동 양식이 시간에 따라 바뀌는 것.', ex: '산업화, 정보화.' },
+      { term: '산업화', def: '농업 중심 사회가 공업 중심 사회로 바뀌는 것.', ex: '도시로 인구 집중.' },
+      { term: '정보화', def: '정보와 지식이 사회의 중심 자원이 되는 변화.', ex: '스마트폰, 원격 수업.' },
+      { term: '세계화', def: '국가 간 교류가 확대되어 하나의 생활권처럼 되는 것.', ex: '해외 직구, K-컬처 확산.' },
+      { term: '고령화', def: '전체 인구에서 노인 인구 비율이 높아지는 현상.', ex: '65세 이상 인구 증가.' },
+      { term: '저출산', def: '출생아 수가 줄어 인구가 감소하는 현상.', ex: '학생 수 감소.' },
+      { term: '다문화 사회', def: '서로 다른 문화를 가진 사람들이 함께 사는 사회.', ex: '이주 노동자, 다문화 가정.' }
+    ],
+    compare: [
+      { title: '산업화 vs 정보화', left: '산업화', right: '정보화',
+        rows: [
+          ['중심 자원', '노동력·공장', '정보·지식'],
+          ['생활 변화', '도시화, 핵가족', '시공간 제약 감소, 재택근무'],
+          ['문제', '도시 과밀, 노동 문제', '정보 격차, 개인정보 침해']
+        ]},
+      { title: '저출산 vs 고령화', left: '저출산', right: '고령화',
+        rows: [
+          ['뜻', '출생아 수 감소', '노인 인구 비율 증가'],
+          ['원인', '양육 부담, 일·가정 양립 어려움', '평균 수명 연장, 출생아 감소'],
+          ['영향', '학생 수·생산 인구 감소', '연금·의료비 부담 증가']
+        ]}
+    ],
+    highlights: [
+      { c: 'y', t: '현대 사회 변동의 3축: 산업화·정보화·세계화.' },
+      { c: 'y', t: '저출산과 고령화는 함께 생산 인구를 줄여 사회 부담을 키운다.' },
+      { c: 'y', t: '사회 문제는 개인·사회·국가·국제 사회의 협력으로 해결한다.' },
+      { c: 'g', t: '시험 포인트: 정보화의 문제 — 정보 격차, 개인정보 침해, 가짜 뉴스.' },
+      { c: 'g', t: '시험 포인트: 다문화 사회의 과제 — 편견과 차별 줄이기, 문화 상대주의.' },
+      { c: 'g', t: '시험 포인트: 세계화의 양면 — 문화 교류 확대 vs 문화 획일화 우려.' },
+      { c: 'p', t: '주의: 사회 문제의 원인을 개인 탓으로만 돌리면 안 된다.' },
+      { c: 'p', t: '주의: 산업화의 “도시화”와 정보화의 “탈도시화”를 구분.' },
+      { c: 'p', t: '암기: 저출산 원인 = 양육 부담·주거비·일가정 양립.' }
+    ],
+    lecture: [
+      { title: '1. 사회는 계속 움직인다', text: '사회 변동은 사회 구조와 사람들의 행동이 시간에 따라 바뀌는 거야. 현대의 큰 흐름은 산업화, 정보화, 세계화 — 이 세 단어로 대부분의 현상을 설명할 수 있어.' },
+      { title: '2. 한국 사회는 압축 성장', text: '우리나라는 짧은 시간에 산업화를 겪으면서 도시로 사람이 몰리고 핵가족이 늘었어. 그다음 정보화로 인터넷·스마트폰이 일상이 됐고, 지금은 저출산·고령화로 인구 구조가 크게 바뀌고 있어.' },
+      { title: '3. 문제를 연결해서 보기', text: '저출산은 양육 부담과 주거비, 일·가정 양립의 어려움에서 와. 고령화는 평균 수명이 늘고 출생아가 줄어서 생겨. 둘이 겹치면 생산 인구가 줄고 연금·의료 부담이 커져. 원인과 결과를 연결해 설명하는 연습이 필요해.' },
+      { title: '4. 해결은 여러 층위에서', text: '개인은 차별에 반대하고 환경을 실천하고, 국가는 복지·법·제도를 고치고, 국제 사회는 기후 변화 같은 문제에 함께 대응해. “누가 무엇을 할 수 있는가”로 정리하면 서술형 답안이 깔끔해져.' }
+    ],
+    quiz: [
+      { q: '정보화에 따른 사회 변화로 가장 거리가 먼 것은?', opts: ['시공간 제약 감소', '재택근무 확산', '정보 격차 발생', '농업 인구 증가'], a: 3, exp: '농업 인구 증가는 산업화 이전 또는 산업화 초기의 현상이다.' },
+      { q: '저출산과 고령화가 함께 나타날 때 예상되는 문제는?', opts: ['생산 인구 증가', '연금·의료비 부담 감소', '생산 인구 감소와 복지 부담 증가', '학생 수 증가'], a: 2, exp: '생산 인구가 줄고 노인 인구가 늘어 사회적 부담이 커진다.' }
+    ]
+  }
+};
+
+/* 자료·조언용 범용 템플릿 */
+WZ.studyTemplates = {
+  '과학': {
+    concepts: ['핵심 용어의 정의를 먼저 정확히 익히기', '현상의 원리를 입자·에너지 관점으로 설명하기', '공식은 조건과 함께 외우기', '그래프와 표를 읽는 연습'],
+    exam: ['단원 끝 “정리하기”와 탐구 활동 문제', '실생활 예시를 원리와 연결하는 문항', '그래프 해석·계산 문항', '옳은 것/옳지 않은 것 고르기'],
+    traps: ['비슷한 용어 바꿔 쓰기(융해↔용해, 전도↔대류)', '조건(온도 일정 등)을 빼먹고 공식 적용', '단위 환산(mL↔L, g↔kg)', '“항상·모두” 같은 단정 표현'],
+    order: ['교과서 소단원 읽고 핵심 용어 표시 →', '빈 종이에 원리 그림으로 설명 →', '기출·문제집 10문항 →', '틀린 문제만 오답 노트 →', '다음 날 5분 복습']
+  },
+  '사회': {
+    concepts: ['개념의 정의와 등장 배경', '사례를 개념에 적용해 보기', '표·그래프·지도 읽기', '용어 간 관계(원인-결과) 정리'],
+    exam: ['사례를 보고 개념을 고르는 문항', '옳은 설명 조합 고르기', '표·자료 해석', '서술형: 근거를 들어 설명'],
+    traps: ['이념과 제도(원리) 혼동', '공법·사법·사회법 분류', '비슷한 제도 비교(대통령제↔의원내각제)', '“모두·반드시” 단정'],
+    order: ['교과서 단원 목차로 큰 틀 잡기 →', '핵심 용어 10개 카드 만들기 →', '사례 문제 풀기 →', '서술형 3문장으로 써 보기 →', '표로 비교 정리']
+  },
+  '국어': {
+    concepts: ['갈래(시·소설·수필·설명문)의 특징', '표현법(비유·상징·반어) 구분', '작품의 주제와 상황', '문법 개념(품사·문장 성분)'],
+    exam: ['작품의 표현법·주제 파악', '문법 용어의 정확한 이해', '어휘의 문맥적 의미', '서술형: 근거 문장 인용'],
+    traps: ['비유와 상징 혼동', '주제와 제재 혼동', '문법 용어 정의 암기 부족', '서술형에서 근거 없이 감상만 쓰기'],
+    order: ['작품별 3줄 요약 노트 →', '표현법 표시하며 다시 읽기 →', '문법 개념 문제 →', '서술형 답안 틀 만들기 →', '소리 내어 읽기']
+  },
+  '영어': {
+    concepts: ['본문 핵심 문장 암기', '문법 포인트(시제·관계사 등)', '어휘·숙어', '듣기 유형'],
+    exam: ['본문 변형 문제', '문법 빈칸·오류 찾기', '어휘 의미 추론', '조건 영작'],
+    traps: ['본문만 달달 외우고 변형에 약함', '시제·수 일치 실수', '숙어 전치사 틀리기', '조건(단어 수) 무시'],
+    order: ['본문 3번 소리 내어 읽기 →', '모르는 단어 표시 →', '문법 포인트 정리 →', '변형 문제 풀기 →', '영작 5문장']
+  },
+  '수학': {
+    concepts: ['개념·정의 이해', '공식 유도 과정', '대표 유형 3가지', '계산 실수 줄이기'],
+    exam: ['계산 문제', '서술형 풀이 과정', '도형·그래프 해석', '조건이 있는 활용 문제'],
+    traps: ['부호 실수', '공식 암기만 하고 적용 못함', '풀이 과정 생략', '문제 조건 읽지 않기'],
+    order: ['개념서로 정의 확인 →', '예제 직접 풀기 →', '유형별 5문항 →', '틀린 문제 다시 풀기 →', '서술형 답안 연습']
+  },
+  '역사': {
+    concepts: ['시대 순서와 흐름', '사건의 원인-전개-결과', '인물과 업적', '지도·유물 자료'],
+    exam: ['사건 순서 배열', '인물과 업적 연결', '자료 해석', '원인·결과 서술'],
+    traps: ['시대 순서 혼동', '비슷한 사건 이름 바꾸기', '인물 업적 섞기', '연도 암기만 하기'],
+    order: ['연표 그리기 →', '사건 카드(원인-결과) →', '지도·자료 문제 →', '인물 정리 →', '연표 보고 말로 설명']
+  },
+  '도덕': {
+    concepts: ['가치·덕목의 의미', '상황에 적용하기', '관점 비교', '실천 방안'],
+    exam: ['가치 판단 사례', '용어 정의', '관점 비교', '서술형 실천 방안'],
+    traps: ['가치 용어 혼동', '추상적으로만 쓰기', '사례 적용 없이 암기'],
+    order: ['핵심 가치 5개 정의 →', '사례에 적용 →', '비교표 →', '실천 3가지 적기']
+  },
+  '기타': {
+    concepts: ['핵심 용어 정의', '큰 틀 잡기', '예시와 연결', '암기 카드'],
+    exam: ['용어 정의', '사례 적용', '비교·분류', '서술형'],
+    traps: ['용어 혼동', '조건 무시', '암기만 하고 이해 부족'],
+    order: ['목차로 틀 잡기 →', '핵심 용어 카드 →', '예제 풀기 →', '틀린 것 복습 →', '친구에게 설명']
+  }
+};
+
+/* =========================================================
+   샘플 집중도 히스토리 (결정적 생성)
+   ========================================================= */
+WZ.mulberry32 = function (a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+};
+
+WZ.buildSamples = function (todayKey) {
+  const rnd = WZ.mulberry32(20261208);
+  const out = [];
+  const end = new Date(todayKey + 'T00:00:00');
+  const subjects = [
+    ['과학', 30], ['사회', 17], ['수학', 20], ['영어', 15], ['국어', 12], ['역사', 6]
+  ];
+  const pick = () => {
+    const total = subjects.reduce((s, x) => s + x[1], 0);
+    let r = rnd() * total;
+    for (const [n, w] of subjects) { if ((r -= w) <= 0) return n; }
+    return '과학';
+  };
+  for (let i = 364; i >= 0; i--) {
+    const d = new Date(end); d.setDate(d.getDate() - i);
+    const key = WZ.dateKey(d);
+    const dow = d.getDay();
+    const examBoost = (key >= '2026-12-01' && key <= '2026-12-10') ? .35 : 0;
+    let p = dow === 0 || dow === 6 ? .48 : .14;
+    p = Math.max(.04, p - examBoost);
+    if (rnd() < p) continue;
+    const sessions = rnd() < .38 ? 2 : 1;
+    for (let s = 0; s < sessions; s++) {
+      const minutes = Math.round((35 + rnd() * 95 + examBoost * 60) / 5) * 5;
+      const focus = Math.min(98, Math.round(56 + rnd() * 36 + examBoost * 12));
+      const seated = Math.min(100, Math.round(72 + rnd() * 27));
+      const hh = 16 + s * 3 + Math.floor(rnd() * 2);
+      out.push({
+        id: 's' + key + s,
+        date: key,
+        start: String(hh).padStart(2, '0') + ':' + (rnd() < .5 ? '10' : '40'),
+        minutes, focus, seated,
+        subject: pick(),
+        source: 'sample'
+      });
+    }
+  }
+  return out;
+};
+
+/* ---------- 날짜 유틸 ---------- */
+WZ.dateKey = function (d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+};
+WZ.parseKey = function (k) { return new Date(k + 'T00:00:00'); };
+WZ.addDays = function (k, n) { const d = WZ.parseKey(k); d.setDate(d.getDate() + n); return WZ.dateKey(d); };
+WZ.diffDays = function (a, b) {
+  return Math.round((WZ.parseKey(b) - WZ.parseKey(a)) / 86400000);
+};
+WZ.fmtDate = function (k, withDow) {
+  const d = WZ.parseKey(k);
+  const s = d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
+  if (!withDow) return s;
+  return s + '(' + '일월화수목금토'[d.getDay()] + ')';
+};
+WZ.fmtMinutes = function (m) {
+  m = Math.round(m);
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h === 0) return r + '분';
+  return h + '시간' + (r ? ' ' + r + '분' : '');
+};
+/* ===== app-core.js ===== */
+/* =========================================================
+   원흥중 AI 스터디 — 핵심 (상태·탭·원흥중·캘린더)
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const STORAGE_KEY = 'wonheungStudy.v1';
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const todayKey = () => WZ.dateKey(new Date());
+const uid = p => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+
+function loadState() {
+  const base = {
+    theme: 'dark', geminiKey: '', exams: clone(WZ.exams),
+    plans: [], sessions: [], materials: [], notes: [], calMonth: null
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      Object.assign(base, p);
+      if (!base.exams || !base.exams.final || !Array.isArray(base.exams.final.subjects)) base.exams = clone(WZ.exams);
+      if (!Array.isArray(base.plans)) base.plans = [];
+      if (!Array.isArray(base.sessions)) base.sessions = [];
+      if (!Array.isArray(base.materials)) base.materials = [];
+      if (!Array.isArray(base.notes)) base.notes = [];
+    }
+  } catch (e) { /* 손상된 저장값은 기본값으로 */ }
+  return base;
+}
+let S = loadState();
+
+const ui = {
+  tab: 'school', exam: 'final', calMonth: null, selectedDay: null,
+  period: 'week', mode: 'all', from: null, to: null,
+  noteSources: new Set(), noteUnits: new Set(), note: null,
+  parsing: null, editSubject: null, editPlan: null, helpSubject: null
+};
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+    return true;
+  } catch (e) {
+    toast('저장 공간이 부족해요. 오래된 자료나 노트를 지워 주세요.');
+    return false;
+  }
+}
+
+function toast(msg, ms) {
+  const t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), ms || 2600);
+}
+
+function openModal(id) {
+  const m = $('#' + id);
+  if (!m) return;
+  m.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  const m = $('#' + id);
+  if (!m) return;
+  m.classList.remove('open');
+  if (!$$('.modal-backdrop.open').length) document.body.style.overflow = '';
+}
+
+/* ---------------- theme ---------------- */
+function applyTheme() {
+  document.body.dataset.theme = S.theme === 'light' ? 'light' : 'dark';
+  const b = $('#themeToggle');
+  if (b) b.textContent = S.theme === 'light' ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  S.theme = S.theme === 'light' ? 'dark' : 'light';
+  applyTheme(); save();
+}
+
+/* ---------------- tabs ---------------- */
+function switchTab(name) {
+  ui.tab = name;
+  $$('.tab-btn').forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------------- D-day ---------------- */
+function examStatus(exam) {
+  const t = todayKey();
+  if (t < exam.start) return { text: 'D-' + WZ.diffDays(t, exam.start), label: exam.short + '까지', live: true };
+  if (t <= exam.end) return { text: 'D-DAY', label: exam.short + ' 기간', live: true };
+  return { text: '종료', label: exam.short, live: false };
+}
+
+function renderHero() {
+  const exam = S.exams.final;
+  const st = examStatus(exam);
+  const chip = $('#ddayChip');
+  if (chip) chip.innerHTML = `${exam.short} <b>${esc(st.text)}</b>`;
+  const hd = $('#heroDday');
+  if (hd) hd.textContent = st.text;
+  const hw = $('#heroDdayWhen');
+  if (hw) hw.textContent = WZ.fmtDate(exam.start, true) + ' ~ ' + WZ.fmtDate(exam.end, true);
+
+  const t = todayKey();
+  const upcoming = [
+    { label: '기말고사 시작', date: exam.start },
+    ...WZ.events.filter(e => e.type === 'event' && !/토요휴업/.test(e.label)).map(e => ({ label: e.label, date: e.date }))
+  ].filter(e => WZ.diffDays(t, e.date) >= 0)
+    .sort((a, b) => WZ.diffDays(t, a.date) - WZ.diffDays(t, b.date))
+    .slice(0, 3);
+
+  const box = $('#miniList');
+  if (box) {
+    box.innerHTML = upcoming.map(e => {
+      const d = WZ.diffDays(t, e.date);
+      return `<div class="mini"><b>${d === 0 ? 'D-DAY' : 'D-' + d}</b><span>${esc(e.label)} · ${WZ.fmtDate(e.date).slice(5)}</span></div>`;
+    }).join('');
+  }
+}
+
+/* ---------------- 시험 범위 ---------------- */
+const SUBJECT_COLORS = { '과학': '#35d0ba', '사회': '#ffc65c', '국어': '#6c8cff', '영어': '#ff6fa5', '수학': '#8a6cff', '역사': '#ff9d5c', '도덕': '#63e6a8', '기타': '#9aa8c7' };
+const subjColor = n => SUBJECT_COLORS[n] || '#9aa8c7';
+const subjClass = n => n === '과학' ? 'science' : n === '사회' ? 'social' : '';
+
+function renderExam() {
+  const ex = S.exams[ui.exam];
+  $$('#examSeg button').forEach(b => b.classList.toggle('active', b.dataset.exam === ui.exam));
+  const st = examStatus(ex);
+  const rows = (ex.subjects || []).map((sub, i) => {
+    const chips = (sub.scope || []).filter(Boolean).map(s =>
+      `<span class="chip tag ${subjClass(sub.name)}">${esc(s)}</span>`).join('');
+    return `<div class="subject-row">
+      <div class="subj-name"><span class="dotmark" style="background:${subjColor(sub.name)}"></span>${esc(sub.name)}${sub.book ? `<span class="tiny dim">${esc(sub.book)}</span>` : ''}</div>
+      <div class="scope-chips">${chips || '<span class="hint">범위 미입력 — 오른쪽 ✎로 추가하거나 하이클래스 내용을 붙여넣으세요</span>'}</div>
+      <div class="row-actions">
+        <button class="mini-btn" data-edit-subject="${i}" title="수정" aria-label="${esc(sub.name)} 범위 수정">✎</button>
+        <button class="mini-btn del" data-del-subject="${i}" title="삭제" aria-label="${esc(sub.name)} 삭제">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#examDetail').innerHTML = `
+    <div class="exam-card">
+      <div class="exam-top">
+        <h3>${esc(ex.label)} <span class="dim" style="font-weight:600">(${esc(ex.short)})</span></h3>
+        <span class="chip exam">📅 ${WZ.fmtDate(ex.start, true)} ~ ${WZ.fmtDate(ex.end, true)}</span>
+        <span class="chip">${esc(st.text)}</span>
+        <span class="chip">${ex.subjects ? ex.subjects.length : 0}과목</span>
+      </div>
+      <div class="mt12">${rows || '<div class="empty">과목이 없습니다. ‘＋ 과목 추가’로 넣어 주세요.</div>'}</div>
+    </div>`;
+}
+
+function openSubjectModal(idx) {
+  ui.editSubject = (idx == null ? null : idx);
+  const ex = S.exams[ui.exam];
+  const sub = idx == null ? null : ex.subjects[idx];
+  $('#subjectModalTitle').textContent = idx == null ? '➕ 과목 추가' : '✎ 과목 범위 수정';
+  $('#subjectExamLabel').textContent = ex.label + ' · ' + ex.short;
+  $('#subjectName').value = sub ? sub.name : '';
+  $('#subjectScope').value = sub ? (sub.scope || []).join(', ') : '';
+  openModal('subjectModal');
+  setTimeout(() => $('#subjectName').focus(), 60);
+}
+
+function saveSubject() {
+  const name = $('#subjectName').value.trim();
+  const scope = $('#subjectScope').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+  if (!name) { toast('과목 이름을 입력해 주세요.'); return; }
+  const ex = S.exams[ui.exam];
+  if (ui.editSubject == null) {
+    ex.subjects.push({ name, book: '', scope });
+  } else {
+    ex.subjects[ui.editSubject] = Object.assign({}, ex.subjects[ui.editSubject], { name, scope });
+  }
+  save(); renderExam(); closeModal('subjectModal'); renderNoteChips();
+  toast(name + ' 범위를 저장했어요.');
+}
+
+/* ---------------- 하이클래스 붙여넣기 파싱 ---------------- */
+const SUBJECT_WORDS = ['과학', '사회', '국어', '영어', '수학', '역사', '도덕', '기술·가정', '기가', '음악', '미술', '체육', '한문', '정보', '과학①', '사회①'];
+
+function parseHiClass(text) {
+  const cleaned = text.replace(/\r/g, '').trim();
+  // 1) 줄 단위로 과목 라벨을 찾는다. 단원 이름 속 ‘사회’ 같은 단어는 라벨로 보지 않는다.
+  const names = ['과학', '사회', '국어', '영어', '수학', '역사', '도덕', '기술·가정', '기가', '음악', '미술', '체육', '한문', '정보'];
+  const segs = [];
+  let cur = null;
+  cleaned.split('\n').forEach(raw => {
+    const line = raw.trim();
+    if (!line) return;
+    const cands = [];
+    const re = new RegExp('(' + names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\s*(?:[①②])?', 'g');
+    let m;
+    while ((m = re.exec(line))) {
+      const name = m[1];
+      const start = m.index;
+      const nameEnd = start + name.length;
+      const before = line.slice(0, start);
+      const after = line.slice(nameEnd);
+      const beforeOk = start === 0 || /[\[\(【,;]\s*$/.test(before);
+      const afterOk = /^\s*[\]\)】]/.test(after) || /^\s*[:：\-–]/.test(after) ||
+        /^\s*[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]/.test(after) || /^\s*[\(\[]/.test(after) ||
+        /^\s*\d+\s*단원/.test(after) || /^\s*$/.test(after) || start > 0;
+      if (beforeOk && afterOk) cands.push({ name, start, end: nameEnd });
+    }
+    if (!cands.length) {
+      if (cur) cur.body += ' ' + line;
+      return;
+    }
+    cands.forEach((c, i) => {
+      const end = i + 1 < cands.length ? cands[i + 1].start : line.length;
+      segs.push({ name: c.name, body: line.slice(c.end, end) });
+    });
+  });
+
+  const out = [];
+  segs.forEach(sg => {
+    let body = sg.body.replace(/[\[\]【】]/g, ' ').replace(/\s+/g, ' ').trim();
+    const items = body.split(/[,\n;]+/).map(s => s.replace(/^[-•·\s]+/, '').replace(/[-–\s]+$/, '').trim())
+      .filter(s => s.length > 1)
+      .filter(s => !/^\d{1,2}\s*[.\/]\s*\d{1,2}/.test(s))
+      .filter(s => !/^(기말|중간|시험|범위|안내|공지|고사)/.test(s));
+    if (!items.length) return;
+    const found = out.find(o => o.name === sg.name);
+    if (found) {
+      items.forEach(it => { if (!found.scope.some(x => x.replace(/\s*[-–]\s*/g, '-') === it.replace(/\s*[-–]\s*/g, '-'))) found.scope.push(it); });
+    } else {
+      out.push({ name: sg.name, scope: items });
+    }
+  });
+  if (!out.length) {
+    const items = cleaned.split(/[,\n;]+/).map(s => s.trim()).filter(s => s.length > 1 && !/^\d{1,2}\s*[.\/]\s*\d{1,2}/.test(s));
+    if (items.length) out.push({ name: '기타', scope: items });
+  }
+  // 날짜 범위 추정
+  let dateRange = null;
+  const dm = cleaned.match(/(\d{1,2})\s*[.\/]\s*(\d{1,2})\s*(?:\([^)]*\))?\s*[~\-–]\s*(\d{1,2})\s*[.\/]\s*(\d{1,2})/);
+  if (dm) {
+    const y = Number((S.exams[ui.exam].start || '2026-12-08').slice(0, 4));
+    const mm = Number(dm[1]), dd = Number(dm[2]), mm2 = Number(dm[3]), dd2 = Number(dm[4]);
+    if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31 && mm2 >= 1 && mm2 <= 12 && dd2 >= 1 && dd2 <= 31) {
+      dateRange = {
+        start: `${y}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`,
+        end: `${y}-${String(mm2).padStart(2, '0')}-${String(dd2).padStart(2, '0')}`
+      };
+    }
+  }
+  return { subjects: out, dateRange };
+}
+
+function previewPaste() {
+  const text = $('#pasteText').value;
+  if (!text.trim()) { toast('붙여넣을 내용을 먼저 넣어 주세요.'); return; }
+  const res = parseHiClass(text);
+  ui.parsing = res;
+  const box = $('#pastePreview');
+  if (!res.subjects.length) {
+    box.innerHTML = '<div class="empty">과목·단원을 찾지 못했어요. “과학: Ⅲ. 열, Ⅳ. 물질의 상태 변화”처럼 과목 이름을 넣어 주세요.</div>';
+    $('#pasteApplyBtn').disabled = true;
+    return;
+  }
+  box.innerHTML = `
+    <div class="hint">이렇게 읽었어요 — 확인하고 필요하면 수정한 뒤 추가하세요.</div>
+    <div class="stack mt8">
+      ${res.subjects.map((s, i) => `
+        <div class="exam-card" style="padding:11px 12px">
+          <div class="row"><span class="chip tag ${subjClass(s.name)}">${esc(s.name)}</span>
+            <span class="tiny dim">${s.scope.length}개 단원</span></div>
+          <div class="scope-chips mt8">${s.scope.map(t => `<span class="chip tag">${esc(t)}</span>`).join('')}</div>
+        </div>`).join('')}
+    </div>
+    ${res.dateRange ? `<label class="row mt12 small"><input type="checkbox" id="applyDateChk" checked> 시험 기간도 ${esc(WZ.fmtDate(res.dateRange.start, true))} ~ ${esc(WZ.fmtDate(res.dateRange.end, true))} 로 바꾸기</label>` : ''}`;
+  $('#pasteApplyBtn').disabled = false;
+}
+
+function applyPaste() {
+  if (!ui.parsing) return;
+  const ex = S.exams[ui.exam];
+  let added = 0;
+  ui.parsing.subjects.forEach(s => {
+    let target = ex.subjects.find(x => x.name === s.name);
+    if (!target) {
+      ex.subjects.push({ name: s.name, book: '', scope: [] });
+      target = ex.subjects[ex.subjects.length - 1];
+    }
+    s.scope.forEach(sc => {
+      if (!target.scope.some(x => x.replace(/\s*[-–]\s*/g, '-').replace(/\s+/g, ' ') === sc.replace(/\s*[-–]\s*/g, '-').replace(/\s+/g, ' '))) { target.scope.push(sc); added++; }
+    });
+  });
+  const chk = $('#applyDateChk');
+  if (chk && chk.checked && ui.parsing.dateRange) {
+    ex.start = ui.parsing.dateRange.start;
+    ex.end = ui.parsing.dateRange.end;
+  }
+  save(); renderExam(); renderHero(); renderNoteChips();
+  closeModal('pasteModal');
+  $('#pasteText').value = ''; $('#pastePreview').innerHTML = ''; $('#pasteApplyBtn').disabled = true;
+  ui.parsing = null;
+  toast('범위 ' + added + '개를 추가했어요.');
+}
+
+/* ---------------- 공지 / 학사일정 ---------------- */
+function renderNotices() {
+  const box = $('#noticeList');
+  box.innerHTML = WZ.notices.map(n => `
+    <div class="notice-item">
+      <span class="notice-num">${n.num}</span>
+      <div style="min-width:0">
+        <a href="${WZ.school.bbs}" target="_blank" rel="noopener">${esc(n.title)}</a>
+        <div class="notice-meta">${n.date} · 조회 ${n.views}</div>
+      </div>
+    </div>`).join('') +
+    `<div class="row mt12"><a class="chip" href="${WZ.school.bbs}" target="_blank" rel="noopener">가정통신문 전체 보기 ↗</a></div>`;
+}
+
+function renderEvents() {
+  const box = $('#eventList');
+  const list = WZ.events.filter(e => e.date >= '2026-11-25' && e.date <= '2027-01-10');
+  box.innerHTML = list.map(e => {
+    const d = WZ.parseKey(e.date);
+    const cls = e.type === 'exam' ? 'exam' : '';
+    return `<div class="row" style="padding:7px 0;border-top:1px dashed var(--line)">
+      <span class="chip ${cls}" style="min-width:96px;justify-content:center">${(d.getMonth() + 1)}/${d.getDate()} (${'일월화수목금토'[d.getDay()]})</span>
+      <span class="small">${esc(e.label)}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- 캘린더 ---------------- */
+function initCalMonth() {
+  if (S.calMonth) { ui.calMonth = S.calMonth; return; }
+  const exam = S.exams.final;
+  const t = todayKey();
+  const dd = WZ.diffDays(t, exam.start);
+  const base = (dd >= -3 && dd <= 40) ? WZ.parseKey(exam.start) : WZ.parseKey(t);
+  ui.calMonth = base.getFullYear() + '-' + String(base.getMonth() + 1).padStart(2, '0');
+}
+
+function eventsOn(key) { return WZ.events.filter(e => e.date === key); }
+function plansOn(key) { return S.plans.filter(p => p.date === key); }
+function isExamDate(key) {
+  return Object.values(S.exams).some(e => key >= e.start && key <= e.end) ||
+    WZ.events.some(e => e.date === key && e.type === 'exam');
+}
+
+function eventShort(label) {
+  if (label.includes('지필평가')) return '시험';
+  if (label.includes('축제')) return '축제';
+  if (label.includes('성탄')) return '성탄절';
+  if (label.includes('신정')) return '신정';
+  if (label.includes('졸업') || label.includes('종업')) return '종업';
+  if (label.includes('겨울방학')) return '방학';
+  return label;
+}
+
+function renderCalendar() {
+  const [y, m] = ui.calMonth.split('-').map(Number);
+  $('#calTitle').textContent = y + '년 ' + m + '월';
+  const first = new Date(y, m - 1, 1);
+  const startOffset = first.getDay();
+  const gridStart = new Date(y, m - 1, 1 - startOffset);
+  const today = todayKey();
+  const dows = ['일', '월', '화', '수', '목', '금', '토'];
+  let html = dows.map((d, i) => `<div class="cal-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
+
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(gridStart);
+    d.setDate(gridStart.getDate() + i);
+    const key = WZ.dateKey(d);
+    const other = d.getMonth() !== m - 1;
+    const cls = ['cal-cell'];
+    if (other) cls.push('other');
+    if (key === today) cls.push('today');
+    if (key === ui.selectedDay) cls.push('selected');
+    const examDay = isExamDate(key);
+    if (examDay) cls.push('exam');
+    if (d.getDay() === 0) cls.push('cal-sun');
+    if (d.getDay() === 6) cls.push('cal-sat');
+
+    const evs = eventsOn(key).filter(e => e.type !== 'exam' && !/토요휴업/.test(e.label));
+    const ps = plansOn(key);
+    const tags = [];
+    if (examDay) {
+      const nm = Object.values(S.exams).find(e => key >= e.start && key <= e.end);
+      tags.push(`<span class="cal-tag exam">시험</span>`);
+    }
+    evs.slice(0, 1).forEach(e => tags.push(`<span class="cal-tag event">${esc(eventShort(e.label))}</span>`));
+    if (ps.length && tags.length < 2) tags.push(`<span class="cal-tag">계획 ${ps.length}</span>`);
+
+    const dots = ps.slice(0, 4).map(p => `<i class="dot ${p.done ? 'done' : ''}" style="background:${p.done ? 'var(--accent2)' : subjColor(p.subject)}"></i>`).join('');
+
+    html += `<button class="${cls.join(' ')}" data-day="${key}" aria-label="${key}">
+      <span class="cal-date">${d.getDate()}</span>
+      <span class="cal-tags">${tags.join('')}</span>
+      <span class="dots">${dots}</span>
+    </button>`;
+  }
+  $('#calGrid').innerHTML = html;
+  renderDayPanel();
+}
+
+function renderDayPanel() {
+  const key = ui.selectedDay || todayKey();
+  const d = WZ.parseKey(key);
+  $('#dayTitle').textContent = WZ.fmtDate(key, true) + ' 계획';
+  const ps = plansOn(key).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || a.id.localeCompare(b.id));
+  const evs = eventsOn(key);
+  const box = $('#planList');
+  let html = evs.length ? `<div class="row" style="margin-bottom:10px">${evs.map(e => `<span class="chip ${e.type === 'exam' ? 'exam' : ''}">${esc(e.label)}</span>`).join('')}</div>` : '';
+  if (!ps.length) {
+    html += `<div class="empty">이 날은 아직 계획이 없어요.<br><span class="tiny">‘＋ 이 날 계획’으로 30분짜리 하나부터 시작해 보세요.</span></div>`;
+  } else {
+    html += ps.map(p => `
+      <div class="plan-item ${p.done ? 'done' : ''}" data-plan="${p.id}">
+        <button class="plan-check ${p.done ? 'on' : ''}" data-toggle-plan="${p.id}" aria-label="완료 체크">✓</button>
+        <div class="plan-main" data-open-plan="${p.id}" style="cursor:pointer">
+          <div class="plan-title">${esc(p.task)}</div>
+          <div class="plan-meta">
+            <span class="chip tag ${subjClass(p.subject)}" style="font-size:10.5px;padding:2px 7px">${esc(p.subject)}</span>
+            ${p.time ? `<span>${esc(p.time)}</span>` : ''}
+            <span>${p.minutes || 60}분 목표</span>
+            ${p.auto ? '<span class="dim">자동</span>' : ''}
+          </div>
+        </div>
+        <button class="mini-btn del" data-del-plan="${p.id}" aria-label="계획 삭제">✕</button>
+      </div>`).join('');
+  }
+  const open = ps.filter(p => !p.done).length;
+  html += `<div class="tiny dim mt8">${ps.length ? ps.length + '개 중 ' + open + '개 남음' : ''}</div>`;
+  box.innerHTML = html;
+}
+
+function openPlanModal(key, plan) {
+  ui.editPlan = plan ? plan.id : null;
+  $('#planModalTitle').textContent = plan ? '✎ 계획 수정' : '📅 공부 계획 추가';
+  $('#planDate').value = (plan ? plan.date : key) || todayKey();
+  $('#planTime').value = plan ? (plan.time || '') : '';
+  $('#planSubject').value = plan ? plan.subject : '과학';
+  $('#planTask').value = plan ? plan.task : '';
+  $('#planMinutes').value = plan ? (plan.minutes || 60) : 60;
+  openModal('planModal');
+}
+
+function savePlan() {
+  const date = $('#planDate').value;
+  const task = $('#planTask').value.trim();
+  if (!date) { toast('날짜를 골라 주세요.'); return; }
+  if (!task) { toast('할 일을 적어 주세요.'); return; }
+  const data = {
+    date, time: $('#planTime').value, subject: $('#planSubject').value,
+    task, minutes: Math.max(10, Number($('#planMinutes').value) || 60)
+  };
+  if (ui.editPlan) {
+    const p = S.plans.find(x => x.id === ui.editPlan);
+    if (p) Object.assign(p, data);
+  } else {
+    S.plans.push(Object.assign({ id: uid('p'), done: false, auto: false }, data));
+  }
+  save(); closeModal('planModal'); ui.selectedDay = date; ui.calMonth = date.slice(0, 7); renderCalendar();
+  toast('계획을 저장했어요.');
+}
+
+function autoPlan() {
+  const exam = S.exams.final;
+  const t = todayKey();
+  const last = WZ.addDays(exam.start, -1);
+  let cursor = t;
+  if (cursor > last) cursor = last;
+  const days = [];
+  let d = cursor;
+  while (d <= last && days.length < 21) { days.push(d); d = WZ.addDays(d, 1); }
+
+  const main = [];
+  (S.exams.final.subjects || []).forEach(sub => {
+    if (sub.name !== '과학' && sub.name !== '사회') return;
+    (sub.scope || []).forEach(sc => { if (sc && !sc.startsWith('(')) main.push({ subject: sub.name, unit: sc }); });
+  });
+  const others = [{ subject: '수학', unit: '단원별 유형 문제' }, { subject: '영어', unit: '본문·문법 복습' }, { subject: '국어', unit: '작품·문법 정리' }, { subject: '역사', unit: '연표·사건 정리' }];
+  if (!main.length) main.push({ subject: '과학', unit: '시험 범위 정리' });
+
+  let added = 0;
+  days.forEach((day, di) => {
+    const picks = [];
+    picks.push(main[di % main.length]);
+    picks.push(others[di % others.length]);
+    picks.forEach(p => {
+      const task = `${p.unit} 정리 + 문제 풀기`;
+      if (S.plans.some(x => x.date === day && x.task === task)) return;
+      S.plans.push({
+        id: uid('p'), date: day, time: '', subject: p.subject, task,
+        minutes: 60, done: false, auto: true
+      });
+      added++;
+    });
+  });
+  if (days.length && !S.plans.some(x => x.date === last && x.task.includes('오답'))) {
+    S.plans.push({ id: uid('p'), date: last, time: '', subject: '과학', task: '전 범위 오답·요약 노트 복습', minutes: 90, done: false, auto: true });
+    added++;
+  }
+  save();
+  ui.calMonth = days.length ? days[0].slice(0, 7) : ui.calMonth;
+  renderCalendar();
+  toast(added ? '시험 전까지 계획 ' + added + '개를 짰어요.' : '이미 계획이 가득해요. 캘린더에서 확인해 보세요.');
+}
+
+/* ---------------- 이벤트 연결 ---------------- */
+function bindCore() {
+  $('#themeToggle').addEventListener('click', toggleTheme);
+  $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  $('#examSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-exam]');
+    if (!b) return;
+    ui.exam = b.dataset.exam;
+    renderExam(); renderNoteChips();
+  });
+  $('#addSubjectBtn').addEventListener('click', () => openSubjectModal(null));
+  $('#subjectSaveBtn').addEventListener('click', saveSubject);
+  $('#examDetail').addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit-subject]');
+    const dl = e.target.closest('[data-del-subject]');
+    if (ed) openSubjectModal(Number(ed.dataset.editSubject));
+    if (dl) {
+      const i = Number(dl.dataset.delSubject);
+      const name = S.exams[ui.exam].subjects[i].name;
+      S.exams[ui.exam].subjects.splice(i, 1);
+      save(); renderExam(); renderNoteChips(); toast(name + ' 과목을 삭제했어요.');
+    }
+  });
+  $('#pasteOpenBtn').addEventListener('click', () => openModal('pasteModal'));
+  $('#pasteSampleBtn').addEventListener('click', () => {
+    $('#pasteText').value = `[과학] Ⅲ. 열, Ⅳ. 물질의 상태 변화, Ⅵ. 기체의 성질-(1) 기체의 압력과 부피 관계, Ⅶ. 태양계\n[사회] Ⅸ. 정치 생활과 민주주의, Ⅺ. 일상생활과 법, Ⅻ. 사회 변동과 사회 문제\n기말고사 12.8(화)~12.10(목)`;
+  });
+  $('#parsePasteBtn').addEventListener('click', previewPaste);
+  $('#pasteApplyBtn').addEventListener('click', applyPaste);
+
+  $('#calPrev').addEventListener('click', () => shiftMonth(-1));
+  $('#calNext').addEventListener('click', () => shiftMonth(1));
+  $('#calToday').addEventListener('click', () => {
+    const t = todayKey();
+    ui.calMonth = t.slice(0, 7); ui.selectedDay = t; S.calMonth = ui.calMonth; save(); renderCalendar();
+  });
+  $('#calGrid').addEventListener('click', e => {
+    const b = e.target.closest('[data-day]');
+    if (!b) return;
+    ui.selectedDay = b.dataset.day;
+    S.calMonth = ui.calMonth; save();
+    renderCalendar();
+    if (window.innerWidth < 700) {
+      $('#dayPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+  $('#addPlanBtn').addEventListener('click', () => openPlanModal(ui.selectedDay || todayKey()));
+  $('#dayAddBtn').addEventListener('click', () => openPlanModal(ui.selectedDay || todayKey()));
+  $('#autoPlanBtn').addEventListener('click', autoPlan);
+  $('#planSaveBtn').addEventListener('click', savePlan);
+  $('#planList').addEventListener('click', e => {
+    const tg = e.target.closest('[data-toggle-plan]');
+    const dl = e.target.closest('[data-del-plan]');
+    const op = e.target.closest('[data-open-plan]');
+    if (tg) {
+      const p = S.plans.find(x => x.id === tg.dataset.togglePlan);
+      if (p) { p.done = !p.done; save(); renderCalendar(); }
+    } else if (dl) {
+      const id = dl.dataset.delPlan;
+      S.plans = S.plans.filter(x => x.id !== id);
+      save(); renderCalendar(); toast('계획을 삭제했어요.');
+    } else if (op) {
+      const p = S.plans.find(x => x.id === op.dataset.openPlan);
+      if (p) openPlanModal(p.date, p);
+    }
+  });
+
+  $$('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', e => { if (e.target === bd) closeModal(bd.id); });
+  });
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') $$('.modal-backdrop.open').forEach(m => closeModal(m.id));
+  });
+}
+
+function shiftMonth(n) {
+  const [y, m] = ui.calMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  ui.calMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  S.calMonth = ui.calMonth; save(); renderCalendar();
+}
+/* ===== app-focus.js ===== */
+/* =========================================================
+   원흥중 AI 스터디 — 집중도 모니터 · 분석
+   ========================================================= */
+const cam = {
+  stream: null, live: false, sim: false, loop: null, simTimer: null,
+  video: null, canvas: null, ctx: null, prevLuma: null,
+  score: 0, presence: 0, motion: 0, bright: 0, seated: false,
+  session: null, pending: null, lastTick: 0, simAway: 0
+};
+let sampleCache = null;
+
+/* ---------------- 카메라 ---------------- */
+async function startCamera() {
+  const v = $('#video');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('이 브라우저에서는 카메라를 쓸 수 없어요. 시뮬레이션을 켜 주세요.');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
+    });
+    cam.stream = stream;
+    v.srcObject = stream;
+    v.muted = true;
+    try { await v.play(); } catch (e) { }
+    cam.live = true;
+    cam.sim = false;
+    stopSimTimer();
+    $('#videoPlaceholder').classList.add('hidden');
+    $('#camToggleBtn').textContent = '⏹ 카메라 끄기';
+    $('#camModeLabel').textContent = '실시간 카메라 분석';
+    $('#camNote').textContent = '영상은 브라우저 안에서만 분석됩니다. 세션을 저장하면 기간별 분석에 실제 기록이 더해져요.';
+    cam.canvas = cam.canvas || document.createElement('canvas');
+    cam.canvas.width = 64; cam.canvas.height = 48;
+    cam.ctx = cam.canvas.getContext('2d', { willReadFrequently: true });
+    cam.prevLuma = null;
+    cam.score = 0; cam.lastTick = performance.now();
+    clearInterval(cam.loop);
+    cam.loop = setInterval(analyzeFrame, 500);
+  } catch (err) {
+    cam.live = false;
+    toast('카메라 권한을 얻지 못했어요. 시뮬레이션 모드로도 사용할 수 있어요.');
+    $('#camNote').textContent = '카메라를 켤 수 없어요(권한 거부 또는 장치 없음). 🧪 시뮬레이션으로 모든 기능을 써볼 수 있습니다.';
+  }
+}
+
+function stopCamera() {
+  if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+  cam.stream = null; cam.live = false;
+  clearInterval(cam.loop); cam.loop = null;
+  const v = $('#video');
+  if (v) v.srcObject = null;
+  $('#videoPlaceholder').classList.remove('hidden');
+  $('#camToggleBtn').textContent = '📷 카메라 켜기';
+  $('#camModeLabel').textContent = '카메라 꺼짐';
+  cam.prevLuma = null;
+  if (!cam.sim) { cam.seated = false; cam.score = 0; }
+  updateFocusUI(false);
+}
+
+function toggleCamera() {
+  if (cam.live) stopCamera(); else startCamera();
+}
+
+function toggleSim() {
+  if (cam.sim) { stopSim(); return; }
+  if (cam.live) stopCamera();
+  cam.sim = true;
+  cam.score = 72; cam.seated = true; cam.simAway = 0;
+  $('#videoPlaceholder').classList.add('hidden');
+  $('#camModeLabel').textContent = '🧪 시뮬레이션 모드';
+  $('#simBtn').textContent = '⏹ 시뮬레이션 끄기';
+  $('#camNote').textContent = '가상 인물로 집중도를 만들어 보는 모드예요. 실제 측정은 카메라를 켜면 됩니다.';
+  cam.lastTick = performance.now();
+  stopSimTimer();
+  cam.simTimer = setInterval(simTick, 900);
+  simTick();
+  toast('시뮬레이션을 시작했어요.');
+}
+
+function stopSimTimer() { clearInterval(cam.simTimer); cam.simTimer = null; }
+
+function stopSim() {
+  cam.sim = false;
+  stopSimTimer();
+  $('#simBtn').textContent = '🧪 시뮬레이션';
+  $('#camModeLabel').textContent = '카메라 꺼짐';
+  $('#videoPlaceholder').classList.remove('hidden');
+  cam.seated = false; cam.score = 0;
+  updateFocusUI(false);
+}
+
+function simTick() {
+  const now = performance.now();
+  const dt = Math.max(0, (now - cam.lastTick) / 1000);
+  cam.lastTick = now;
+  if (Math.random() < 0.018) cam.simAway = 2;
+  if (cam.simAway > 0) {
+    cam.simAway--;
+    cam.seated = false;
+    cam.score = cam.score * 0.6 + 10 * 0.4;
+    cam.presence = 0.01; cam.motion = 18 + Math.random() * 12; cam.bright = 62;
+  } else {
+    cam.seated = true;
+    const target = 62 + Math.random() * 33;
+    cam.score = cam.score * 0.62 + target * 0.38;
+    cam.presence = 0.12 + Math.random() * 0.08;
+    cam.motion = 4 + Math.random() * 10;
+    cam.bright = 58 + Math.random() * 16;
+  }
+  accumulate(dt);
+  updateFocusUI(true);
+}
+
+function analyzeFrame() {
+  if (!cam.live || !cam.video || !cam.video.videoWidth) return;
+  const cx = cam.ctx, w = 64, h = 48;
+  cx.drawImage(cam.video, 0, 0, w, h);
+  let data;
+  try { data = cx.getImageData(0, 0, w, h).data; } catch (e) { return; }
+  const luma = new Float32Array(w * h);
+  let sum = 0, skin = 0, count = 0, motionSum = 0;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const l = r * 0.299 + g * 0.587 + b * 0.114;
+      luma[y * w + x] = l;
+      sum += l;
+      if (cam.prevLuma) motionSum += Math.abs(l - cam.prevLuma[y * w + x]);
+      if (x > 10 && x < w - 10 && y > 8 && y < h - 4) {
+        count++;
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        if (r > 70 && g > 30 && b > 20 && r >= g && r >= b && (mx - mn) > 12 && (r - g) > 8 && (r - b) > 6) skin++;
+      }
+    }
+  }
+  const meanDiff = motionSum / (w * h);
+  cam.prevLuma = luma;
+  cam.bright = Math.round(sum / (w * h) / 255 * 100);
+  cam.presence = count ? skin / count : 0;
+  cam.motion = Math.min(100, Math.round(meanDiff / 18 * 100));
+
+  const present = cam.presence > 0.028 && cam.bright > 8;
+  cam.seated = present;
+  const motionNorm = Math.min(1, meanDiff / 18);
+  let f = 42;
+  f += Math.min(32, cam.presence * 330);
+  f += (1 - motionNorm) * 16;
+  f += (cam.bright >= 20 && cam.bright <= 88) ? 7 : -9;
+  f = Math.max(0, Math.min(100, f));
+  cam.score = cam.score > 0 ? cam.score * 0.7 + f * 0.3 : f;
+
+  const now = performance.now();
+  const dt = Math.min(2, Math.max(0, (now - cam.lastTick) / 1000));
+  cam.lastTick = now;
+  accumulate(dt);
+  updateFocusUI(true);
+}
+
+function accumulate(dt) {
+  if (!cam.session) return;
+  cam.session.seconds += dt;
+  cam.session.focusW += cam.score * dt;
+  if (cam.seated) cam.session.seatedS += dt;
+  const s = cam.session;
+  $('#sessionInfo').textContent = '세션 ' + Math.floor(s.seconds / 60) + '분 · 집중 ' + Math.round(s.focusW / Math.max(1, s.seconds)) + '%';
+}
+
+function updateFocusUI(active) {
+  const score = cam.score || 0;
+  const C = 414.69;
+  const arc = $('#gaugeArc');
+  if (arc) arc.style.strokeDashoffset = String(C * (1 - score / 100));
+  const gv = $('#gaugeVal');
+  if (gv) gv.textContent = Math.round(score) + '%';
+
+  const badge = $('#statusBadge');
+  if (badge) {
+    badge.classList.toggle('seated', !!active && cam.seated);
+    badge.classList.toggle('away', !!active && !cam.seated);
+  }
+  const st = $('#statusText');
+  if (st) st.textContent = active ? (cam.seated ? '착석 중' : '자리 비움') : '대기 중';
+
+  const m1 = $('#mMotion'); if (m1) m1.textContent = Math.round(cam.motion);
+  const m2 = $('#mPresence'); if (m2) m2.textContent = Math.round(cam.presence * 100) + '%';
+  const m3 = $('#mBright'); if (m3) m3.textContent = Math.round(cam.bright);
+}
+
+/* ---------------- 세션 ---------------- */
+function toggleSession() {
+  if (cam.session) {
+    cam.pending = cam.session;
+    cam.session = null;
+    $('#sessionBtn').textContent = '▶ 측정 시작';
+    $('#saveSessionBtn').disabled = false;
+    const m = Math.max(1, Math.round(cam.pending.seconds / 60));
+    toast('측정을 멈췄어요 · ' + m + '분. 💾 세션 저장을 눌러 기록에 더하세요.');
+    return;
+  }
+  if (!cam.live && !cam.sim) {
+    toast('먼저 카메라를 켜거나 🧪 시뮬레이션을 시작해 주세요.');
+    return;
+  }
+  cam.session = { seconds: 0, focusW: 0, seatedS: 0 };
+  cam.pending = null;
+  cam.lastTick = performance.now();
+  $('#sessionBtn').textContent = '⏸ 측정 정지';
+  $('#saveSessionBtn').disabled = true;
+  $('#sessionInfo').textContent = '세션 0분';
+  toast('측정을 시작했어요. 집중해서 공부해 보세요!');
+}
+
+function saveSession() {
+  const s = cam.session || cam.pending;
+  if (!s || s.seconds < 5) { toast('5초 이상 측정한 뒤 저장할 수 있어요.'); return; }
+  const minutes = Math.max(1, Math.round(s.seconds / 60));
+  const focus = Math.round(s.focusW / Math.max(1, s.seconds));
+  const seated = Math.round(s.seatedS / Math.max(1, s.seconds) * 100);
+  const d = new Date();
+  S.sessions.push({
+    id: uid('r'), date: todayKey(),
+    start: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+    minutes, focus, seated,
+    subject: ($('#sessionSubject') && $('#sessionSubject').value) || '기타',
+    source: 'real'
+  });
+  save();
+  cam.pending = null;
+  if (cam.session) { cam.session = null; $('#sessionBtn').textContent = '▶ 측정 시작'; }
+  $('#saveSessionBtn').disabled = true;
+  $('#sessionInfo').textContent = '세션 ' + minutes + '분 저장됨';
+  renderAnalysis();
+  toast('세션 ' + minutes + '분(집중 ' + focus + '%)을 기록에 저장했어요.');
+}
+
+/* ---------------- Gemini ---------------- */
+async function geminiCall(parts, maxTokens) {
+  const key = (S.geminiKey || '').trim();
+  if (!key) throw new Error('NO_KEY');
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 32000);
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.45, maxOutputTokens: maxTokens || 900 } }),
+      signal: ctrl.signal
+    });
+    const txt = await res.text();
+    if (!res.ok) {
+      let msg = txt.slice(0, 180);
+      try { const j = JSON.parse(txt); if (j.error && j.error.message) msg = j.error.message; } catch (e) { }
+      throw new Error('HTTP ' + res.status + ' · ' + msg);
+    }
+    const j = JSON.parse(txt);
+    const cand = (j.candidates || [])[0];
+    const out = ((cand && cand.content && cand.content.parts) || []).map(p => p.text || '').join('\n').trim();
+    if (!out) throw new Error('Gemini가 빈 응답을 보냈어요.');
+    return out;
+  } finally {
+    clearTimeout(to);
+  }
+}
+
+function grabFrame(maxW) {
+  const v = $('#video');
+  if (!cam.live || !v || !v.videoWidth) return null;
+  const c = document.createElement('canvas');
+  const scale = Math.min(1, (maxW || 640) / v.videoWidth);
+  c.width = Math.round(v.videoWidth * scale);
+  c.height = Math.round(v.videoHeight * scale);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.72).split(',')[1];
+}
+
+function parseJsonLoose(text) {
+  if (!text) return null;
+  const clean = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+  try { return JSON.parse(clean); } catch (e) { }
+  const m = clean.match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch (e) { } }
+  return null;
+}
+
+async function aiPrecisionCheck() {
+  const box = $('#aiCheckResult');
+  if (!S.geminiKey) {
+    toast('먼저 🔑 Gemini API 키를 저장해 주세요.');
+    $('#geminiKey').focus();
+    return;
+  }
+  if (!cam.live) {
+    toast('카메라를 먼저 켜 주세요. (시뮬레이션에는 실제 화면이 없어요)');
+    return;
+  }
+  const b64 = grabFrame(640);
+  if (!b64) { toast('화면을 아직 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return; }
+  box.classList.remove('ok');
+  box.textContent = '🔍 Gemini가 화면을 읽고 있어요…';
+  try {
+    const text = await geminiCall([
+      { text: '너는 중학생의 공부 집중을 돕는 코치다. 이 웹캠 화면을 보고 학생이 책상에 앉아 공부 중인지 판단해라. 반드시 아래 형식의 JSON만 출력해라. 다른 말은 쓰지 마라.\n{"seated": true 또는 false, "focus": 0~100 정수, "posture": "자세 한 줄", "environment": "책상·조명 한 줄", "feedback": "따뜻하고 구체적인 조언 두 문장"}' },
+      { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+    ], 500);
+    const j = parseJsonLoose(text);
+    if (j && typeof j === 'object') {
+      const seated = j.seated === true || j.seated === 'true';
+      box.innerHTML = `<b style="color:${seated ? 'var(--accent2)' : 'var(--pink)'}">${seated ? '🪑 착석 중' : '🚶 자리 비움'}</b>` +
+        (typeof j.focus === 'number' ? ` · 집중도 <b>${Math.max(0, Math.min(100, Math.round(j.focus)))}%</b>` : '') +
+        (j.posture ? `\n자세: ${esc(String(j.posture))}` : '') +
+        (j.environment ? `\n환경: ${esc(String(j.environment))}` : '') +
+        (j.feedback ? `\n\n💬 ${esc(String(j.feedback))}` : '');
+      box.classList.add('ok');
+    } else {
+      box.textContent = text.slice(0, 700);
+      box.classList.add('ok');
+    }
+    if (cam.session) { /* 세션에는 로컬 점수만 반영 */ }
+  } catch (e) {
+    const msg = e && e.name === 'AbortError' ? '응답이 늦어 취소했어요. 다시 시도해 주세요.' : (e.message || String(e));
+    box.innerHTML = `⚠️ AI 정밀 체크에 실패했어요.\n${esc(msg)}\n\n키가 올바른지, 네트워크가 되는지 확인해 주세요.`;
+  }
+}
+
+function saveKey() {
+  const v = $('#geminiKey').value.trim();
+  if (!v) { toast('키를 입력해 주세요.'); return; }
+  S.geminiKey = v;
+  save();
+  updateKeyStatus();
+  toast('Gemini 키를 저장했어요. 이제 이미지 분석이 가능합니다.');
+}
+function clearKey() {
+  S.geminiKey = '';
+  $('#geminiKey').value = '';
+  save();
+  updateKeyStatus();
+  toast('키를 삭제했어요.');
+}
+function updateKeyStatus() {
+  const st = $('#keyStatus');
+  if (!st) return;
+  st.textContent = S.geminiKey ? '연결됨' : '키 없음';
+  st.classList.toggle('science', !!S.geminiKey);
+  if (S.geminiKey) $('#geminiKey').value = S.geminiKey;
+}
+
+/* ---------------- 분석 ---------------- */
+function allSessions() {
+  if (!sampleCache) sampleCache = WZ.buildSamples(todayKey());
+  const real = S.sessions.slice();
+  return ui.mode === 'real' ? real : sampleCache.concat(real);
+}
+
+function periodRange() {
+  const t = todayKey();
+  if (ui.period === 'week') return { start: WZ.addDays(t, -6), end: t, label: '최근 7일' };
+  if (ui.period === 'month') return { start: WZ.addDays(t, -29), end: t, label: '최근 30일' };
+  if (ui.period === 'year') return { start: WZ.addDays(t, -364), end: t, label: '최근 1년' };
+  const s = ui.from || WZ.addDays(t, -13);
+  const e = ui.to || t;
+  return { start: s <= e ? s : e, end: s <= e ? e : s, label: WZ.fmtDate(s <= e ? s : e) + ' ~ ' + WZ.fmtDate(s <= e ? e : s) };
+}
+
+function aggregate() {
+  const range = periodRange();
+  const list = allSessions().filter(s => s.date >= range.start && s.date <= range.end && s.minutes > 0);
+  let total = 0, focusW = 0, seatW = 0, seatTot = 0;
+  const bySub = {}; const byDay = {};
+  list.forEach(s => {
+    total += s.minutes;
+    focusW += s.focus * s.minutes;
+    seatW += s.seated * s.minutes;
+    seatTot += s.minutes;
+    bySub[s.subject] = (bySub[s.subject] || 0) + s.minutes;
+    byDay[s.date] = byDay[s.date] || { minutes: 0, focusW: 0 };
+    byDay[s.date].minutes += s.minutes;
+    byDay[s.date].focusW += s.focus * s.minutes;
+  });
+  const days = Object.keys(byDay).length;
+  const realCount = list.filter(s => s.source === 'real').length;
+  const sampleCount = list.filter(s => s.source === 'sample').length;
+  return {
+    range, total, list, bySub, byDay, days,
+    focus: total ? Math.round(focusW / total) : 0,
+    seated: seatTot ? Math.round(seatW / seatTot) : 0,
+    dayAvg: days ? Math.round(total / days) : 0,
+    realCount, sampleCount
+  };
+}
+
+function bucketsFor(agg) {
+  const { start, end } = agg.range;
+  const span = WZ.diffDays(start, end) + 1;
+  const buckets = [];
+  if (ui.period === 'year' || span > 62) {
+    let d = WZ.parseKey(start);
+    const endD = WZ.parseKey(end);
+    while (d <= endD) {
+      const y = d.getFullYear(), m = d.getMonth();
+      const key = y + '-' + String(m + 1).padStart(2, '0');
+      const last = new Date(y, m + 1, 0).getDate();
+      let minutes = 0, focusW = 0, has = 0;
+      for (let dd = 1; dd <= last; dd++) {
+        const k = key + '-' + String(dd).padStart(2, '0');
+        const day = agg.byDay[k];
+        if (day) { minutes += day.minutes; focusW += day.focusW; has += day.minutes; }
+      }
+      buckets.push({ label: (m + 1) + '월', minutes, focus: has ? Math.round(focusW / has) : 0 });
+      d = new Date(y, m + 1, 1);
+    }
+    return buckets;
+  }
+  for (let i = 0; i < span; i++) {
+    const k = WZ.addDays(start, i);
+    const day = agg.byDay[k];
+    const d = WZ.parseKey(k);
+    const label = span > 20 ? String(d.getMonth() + 1) + '/' + d.getDate() : (d.getMonth() + 1) + '/' + d.getDate();
+    buckets.push({ label, minutes: day ? day.minutes : 0, focus: day ? Math.round(day.focusW / day.minutes) : 0, key: k });
+  }
+  return buckets;
+}
+
+function barChart(buckets) {
+  const W = 780, H = 250, padL = 40, padR = 16, padT = 16, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  if (!buckets.length) return '<div class="empty">표시할 데이터가 없어요.</div>';
+  const max = Math.max(60, ...buckets.map(b => b.minutes));
+  const step = plotW / buckets.length;
+  const bw = Math.max(4, Math.min(30, step * 0.58));
+  const labelEvery = buckets.length > 24 ? 5 : buckets.length > 14 ? 3 : 1;
+
+  let grid = '', bars = '', labels = '', pts = [];
+  [0, .25, .5, .75, 1].forEach(f => {
+    const y = padT + plotH * (1 - f);
+    grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,170,220,.15)" stroke-dasharray="3 5"/>`;
+    grid += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--muted)">${Math.round(max * f)}</text>`;
+  });
+  buckets.forEach((b, i) => {
+    const cx = padL + step * i + step / 2;
+    const h = b.minutes ? Math.max(2, plotH * b.minutes / max) : 0;
+    const y = padT + plotH - h;
+    bars += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="url(#barGrad)" opacity="${b.minutes ? 1 : .18}"><title>${esc(b.label)} · ${b.minutes}분 · 집중 ${b.focus}%</title></rect>`;
+    if (b.minutes > 0 && b.focus > 0) pts.push([cx, padT + plotH * (1 - b.focus / 100)]);
+    if (i % labelEvery === 0 || buckets.length <= 12) {
+      labels += `<text x="${cx.toFixed(1)}" y="${H - padB + 16}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${esc(b.label)}</text>`;
+    }
+  });
+  const line = pts.length ? `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+    pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--accent2)"/>`).join('') : '';
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="기간별 공부 시간과 집중도 그래프">
+    <defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8a6cff"/><stop offset="100%" stop-color="#6c8cff" stop-opacity=".55"/>
+    </linearGradient></defs>
+    ${grid}${bars}${line}${labels}
+    <text x="${padL}" y="11" font-size="9" fill="var(--dim)">분</text>
+  </svg>`;
+}
+
+function adviceFor(agg) {
+  const lines = [];
+  const recs = [];
+  if (!agg.total) {
+    return {
+      summary: ['이 기간에는 공부 기록이 없어요. 카메라 세션을 저장하거나 ‘샘플+실측’으로 바꿔 보세요.'],
+      recs: ['오늘 25분 한 세션을 저장해 보면 분석이 시작됩니다.']
+    };
+  }
+  const h = WZ.fmtMinutes(agg.total);
+  let focusWord = agg.focus >= 85 ? '아주 좋아요' : agg.focus >= 70 ? '안정적이에요' : agg.focus >= 55 ? '조금 흔들려요' : '많이 끊겨요';
+  lines.push(`이 기간 총 ${h} 공부했고, 평균 집중도 ${agg.focus}%(${focusWord})·착석률 ${agg.seated}%예요.`);
+  lines.push(`공부한 날은 ${agg.days}일, 하루 평균 ${WZ.fmtMinutes(agg.dayAvg)}씩 했어요.`);
+
+  const bks = bucketsFor(agg);
+  const half = Math.ceil(bks.length / 2);
+  const avg = arr => arr.length ? arr.reduce((s, b) => s + b.minutes, 0) / arr.length : 0;
+  const first = avg(bks.slice(0, half)), second = avg(bks.slice(half));
+  if (first > 0 && second > 0) {
+    if (second > first * 1.12) lines.push('최근으로 올수록 공부량이 늘고 있어요 — 흐름이 좋습니다.');
+    else if (second < first * 0.88) lines.push('후반부에 공부량이 줄었어요. 마무리 루틴을 다시 잡아 보세요.');
+    else lines.push('기간 전체에 걸쳐 공부량이 고르게 유지되고 있어요.');
+  } else if (first > 0 && second === 0) {
+    lines.push('최근 며칠은 기록이 비어 있어요. 짧게라도 다시 시작해 보세요.');
+  }
+
+  const best = Object.entries(agg.byDay).sort((a, b) => b[1].minutes - a[1].minutes)[0];
+  if (best) {
+    const d = WZ.parseKey(best[0]);
+    lines.push(`가장 많이 공부한 날은 ${d.getMonth() + 1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) — ${WZ.fmtMinutes(best[1].minutes)}였어요.`);
+  }
+
+  const subs = Object.entries(agg.bySub).sort((a, b) => b[1] - a[1]);
+  if (subs.length) {
+    const top = subs[0];
+    const topPct = Math.round(top[1] / agg.total * 100);
+    if (topPct >= 45 && subs.length > 1) lines.push(`${top[0]}에 ${topPct}%가 몰려 있어요. 다른 과목도 20분씩은 챙겨 주세요.`);
+    const sci = (agg.bySub['과학'] || 0) / agg.total * 100;
+    const soc = (agg.bySub['사회'] || 0) / agg.total * 100;
+    if (sci < 25) recs.push(`기말 과학 비중이 ${Math.round(sci)}%로 낮아요. Ⅲ. 열·Ⅳ. 상태 변화·Ⅵ. 기체·Ⅶ. 태양계를 하루 30~40분씩 돌아가며 보세요.`);
+    if (soc < 15) recs.push(`사회(Ⅸ·Ⅺ·Ⅻ) 비중이 ${Math.round(soc)}%예요. 용어 카드 10개씩 짧게 반복해 보세요.`);
+  }
+
+  if (agg.focus < 70) recs.push('집중이 끊기는 구간에는 25분 공부 + 5분 휴식(뽀모도로)으로 세션을 나눠 보세요.');
+  if (agg.seated < 88) recs.push(`자리 비움 시간이 ${100 - agg.seated}% 있어요. 물·화장실은 세션과 세션 사이에 몰아서 다녀오세요.`);
+  if (agg.dayAvg > 180) recs.push('하루 공부량이 많은 편이에요. 10분 산책과 눈 운동으로 회복 시간을 꼭 넣어 주세요.');
+  if (!recs.length) recs.push('지금 페이스가 좋아요. 다음 주에는 취약 단원 1개만 골라 30분씩 보강해 보세요.');
+
+  const dday = WZ.diffDays(todayKey(), S.exams.final.start);
+  if (dday >= 0 && dday <= 21) recs.unshift(`기말까지 ${dday === 0 ? '오늘' : 'D-' + dday}이에요. 남은 날짜에 맞춰 캘린더 계획을 다시 점검해 보세요.`);
+
+  return { summary: lines, recs };
+}
+
+function renderAnalysis() {
+  const seg = $('#periodSeg');
+  if (seg) $$('#periodSeg button').forEach(b => b.classList.toggle('active', b.dataset.period === ui.period));
+  const cr = $('#customRange');
+  if (cr) cr.classList.toggle('hidden', ui.period !== 'custom');
+  $$('#dataModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === ui.mode));
+
+  const agg = aggregate();
+  const range = agg.range;
+
+  $('#kpiGrid').innerHTML = `
+    <div class="kpi"><span>총 공부 시간</span><b>${WZ.fmtMinutes(agg.total)}</b><small>${range.label}</small></div>
+    <div class="kpi"><span>평균 집중도</span><b>${agg.focus}%</b><small>${agg.focus >= 80 ? '좋음' : agg.focus >= 60 ? '보통' : '낮음'}</small></div>
+    <div class="kpi"><span>착석률</span><b>${agg.seated}%</b><small>자리에 있던 시간 비율</small></div>
+    <div class="kpi"><span>공부한 날</span><b>${agg.days}일</b><small>하루 평균 ${WZ.fmtMinutes(agg.dayAvg)}</small></div>`;
+
+  const bks = bucketsFor(agg);
+  $('#chartWrap').innerHTML = barChart(bks);
+  $('#chartTitle').textContent = range.label + ' 공부 시간 · 집중도';
+  $('#analysisMeta').textContent = `실측 ${agg.realCount}건 · 샘플 ${agg.sampleCount}건`;
+
+  const subs = Object.entries(agg.bySub).sort((a, b) => b[1] - a[1]);
+  const maxSub = subs.length ? subs[0][1] : 1;
+  $('#shareList').innerHTML = subs.length ? subs.map(([name, min]) => {
+    const pct = min / agg.total * 100;
+    return `
+    <div class="share-row">
+      <span class="nm">${esc(name)}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${Math.round(min / maxSub * 100)}%;background:linear-gradient(90deg,${subjColor(name)},var(--accent2))"></span></span>
+      <span class="pc">${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%</span>
+    </div>`;
+  }).join('') : '<div class="empty">이 기간에 기록된 과목이 없어요.</div>';
+
+  const a = adviceFor(agg);
+  $('#adviceBox').innerHTML = `<h4>🤖 AI 분석 결과 & 조언</h4>
+    <ul class="advice-list">${a.summary.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="divider" style="margin:10px 0"></div>
+    <h4 style="font-size:12.5px;color:var(--accent2)">🎯 이렇게 해 보세요</h4>
+    <ul class="advice-list">${a.recs.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+
+/* ---------------- 바인딩 ---------------- */
+function bindFocus() {
+  cam.video = $('#video');
+  $('#camToggleBtn').addEventListener('click', toggleCamera);
+  $('#simBtn').addEventListener('click', toggleSim);
+  $('#sessionBtn').addEventListener('click', toggleSession);
+  $('#saveSessionBtn').addEventListener('click', saveSession);
+  $('#aiCheckBtn').addEventListener('click', aiPrecisionCheck);
+  $('#saveKeyBtn').addEventListener('click', saveKey);
+  $('#clearKeyBtn').addEventListener('click', clearKey);
+  updateKeyStatus();
+  updateFocusUI(false);
+}
+
+function bindAnalysis() {
+  $('#periodSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-period]');
+    if (!b) return;
+    ui.period = b.dataset.period;
+    if (ui.period !== 'custom') { ui.from = null; ui.to = null; }
+    if (ui.period === 'custom') {
+      if (!$('#dateFrom').value) $('#dateFrom').value = ui.from || WZ.addDays(todayKey(), -13);
+      if (!$('#dateTo').value) $('#dateTo').value = ui.to || todayKey();
+    }
+    renderAnalysis();
+  });
+  $('#applyRange').addEventListener('click', () => {
+    ui.from = $('#dateFrom').value || null;
+    ui.to = $('#dateTo').value || null;
+    if (!ui.from || !ui.to) { toast('시작일과 종료일을 모두 골라 주세요.'); return; }
+    ui.period = 'custom';
+    renderAnalysis();
+  });
+  $('#dataModeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-mode]');
+    if (!b) return;
+    ui.mode = b.dataset.mode;
+    renderAnalysis();
+  });
+  $('#resetDataBtn').addEventListener('click', () => {
+    if (!S.sessions.length) { toast('지울 실측 기록이 없어요.'); return; }
+    if (!confirm('저장한 실측 측정 기록 ' + S.sessions.length + '건을 모두 지울까요? (샘플 데이터는 유지)')) return;
+    S.sessions = [];
+    save(); renderAnalysis();
+    toast('실측 기록을 초기화했어요.');
+  });
+}
+/* ===== app-study.js ===== */
+/* =========================================================
+   원흥중 AI 스터디 — 자료·조언 · 강의 노트 · 초기화
+   ========================================================= */
+
+/* ---------------- 이미지 압축 ---------------- */
+function compressImage(file, maxW) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)) { reject(new Error('이미지 파일이 아니에요')); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const limit = maxW || 900;
+        const scale = Math.min(1, limit / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const data = c.toDataURL('image/jpeg', 0.72);
+        URL.revokeObjectURL(url);
+        resolve({ data, w: c.width, h: c.height });
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('이미지를 읽지 못했어요')); };
+    img.src = url;
+  });
+}
+
+async function addFiles(files) {
+  const arr = Array.from(files || []).filter(f => /^image\//.test(f.type));
+  if (!arr.length) { toast('이미지 파일을 골라 주세요.'); return; }
+  if (S.materials.length + arr.length > 10) {
+    toast('자료는 최대 10개까지 보관할 수 있어요. 먼저 오래된 자료를 지워 주세요.');
+    return;
+  }
+  const subject = $('#matSubject').value || '기타';
+  const baseTitle = $('#matTitle').value.trim();
+  let added = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const f = arr[i];
+    try {
+      const { data, w, h } = await compressImage(f, 900);
+      const base = f.name.replace(/\.[^.]+$/, '') || '자료';
+      const title = baseTitle
+        ? (arr.length > 1 ? baseTitle + ' ' + (i + 1) : baseTitle)
+        : base;
+      S.materials.unshift({
+        id: uid('m'), title, subject, text: $('#matText').value.trim() || '',
+        img: data, w, h, createdAt: todayKey(), advice: null
+      });
+      added++;
+    } catch (e) {
+      toast(e.message || '이미지를 처리하지 못했어요.');
+    }
+  }
+  if (!save()) { renderMaterials(); return; }
+  renderMaterials();
+  renderNoteChips();
+  $('#matTitle').value = '';
+  $('#matText').value = '';
+  $('#matHint').textContent = added + '개 자료를 추가하고 조언을 붙였어요.';
+  toast('자료 ' + added + '개를 올렸어요. 카드 아래 💡 조언을 확인하세요.');
+}
+
+function addTextMaterial() {
+  const title = $('#matTitle').value.trim();
+  const text = $('#matText').value.trim();
+  if (!title && !text) { toast('자료 제목이나 내용을 먼저 적어 주세요.'); return; }
+  S.materials.unshift({
+    id: uid('m'), title: title || '텍스트 자료', subject: $('#matSubject').value,
+    text, img: '', createdAt: todayKey(), advice: null
+  });
+  if (!save()) return;
+  renderMaterials(); renderNoteChips();
+  $('#matTitle').value = ''; $('#matText').value = '';
+  toast('텍스트 자료를 추가했어요.');
+}
+
+/* ---------------- KB 매칭 & 로컬 조언 ---------------- */
+function matchKb(subject, text) {
+  const t = String(text || '').replace(/\s+/g, '');
+  let best = null, bestScore = 0;
+  Object.keys(WZ.kb).forEach(id => {
+    const kb = WZ.kb[id];
+    let score = 0;
+    if (kb.subject === subject) score += 3;
+    kb.keywords.forEach(k => {
+      const kk = k.replace(/\s+/g, '');
+      if (kk && t.includes(kk)) score += 2;
+    });
+    const unitHead = (kb.unit.split('.')[1] || '').trim().slice(0, 3);
+    if (unitHead && t.includes(unitHead)) score += 2;
+    if (score > bestScore) { bestScore = score; best = id; }
+  });
+  return bestScore >= 4 ? best : null;
+}
+
+function localAdvice(mat) {
+  const blob = ((mat.title || '') + ' ' + (mat.text || '')).trim();
+  const kbId = matchKb(mat.subject, blob);
+  const tpl = WZ.studyTemplates[mat.subject] || WZ.studyTemplates['기타'];
+  let concepts = [], exam = [], traps = [], order = [];
+  if (kbId) {
+    const kb = WZ.kb[kbId];
+    concepts = kb.highlights.filter(h => h.c === 'y').map(h => h.t.replace(/^\[[^\]]+\]\s*/, '')).slice(0, 3);
+    if (!concepts.length) concepts = kb.defs.slice(0, 3).map(d => `${d.term} — ${d.def}`);
+    exam = kb.highlights.filter(h => h.c === 'g').map(h => h.t.replace(/^시험 포인트:\s*/, '')).slice(0, 3);
+    traps = kb.highlights.filter(h => h.c === 'p').map(h => h.t.replace(/^(주의|암기|계산):\s*/, '')).slice(0, 3);
+    order = kb.lecture.map(l => l.title.replace(/^\d+\.\s*/, ''));
+    concepts = concepts.map(c => `[${kb.unit.replace(/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+\.\s*/, '')}] ${c}`);
+  }
+  if (!concepts.length) concepts = tpl.concepts.slice(0, 3);
+  if (!exam.length) exam = tpl.exam.slice(0, 3);
+  if (!traps.length) traps = tpl.traps.slice(0, 3);
+  if (!order.length) order = tpl.order.slice(0, 5);
+  if (mat.text) {
+    const lines = mat.text.split(/[\n.。!?]/).map(s => s.trim()).filter(s => s.length > 8).slice(0, 2);
+    lines.forEach(l => concepts.push('자료에서: ' + (l.length > 48 ? l.slice(0, 48) + '…' : l)));
+  }
+  return { concepts: concepts.slice(0, 4), exam: exam.slice(0, 3), traps: traps.slice(0, 3), order: order.slice(0, 5), kb: kbId, source: 'local' };
+}
+
+function helpBoxHtml(mat) {
+  const a = (mat.advice && mat.advice.source === 'gemini') ? mat.advice : localAdvice(mat);
+  const srcNote = (mat.advice && mat.advice.source === 'gemini')
+    ? 'Gemini Vision이 사진을 직접 읽고 만든 조언이에요.'
+    : '과목·키워드 기반 조언이에요. 🔑 Gemini 키를 넣고 ‘Gemini 정밀 분석’을 누르면 사진을 직접 읽어 더 정확해집니다.';
+  return `<div class="help-box">
+    <div class="help-title">💡 AI 도움말 & 공부 조언</div>
+    <div class="help-sec"><b>핵심 개념</b><ul>${a.concepts.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="help-sec"><b>시험에 나올 포인트</b><ul>${a.exam.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="help-sec"><b>헷갈리기 쉬운 함정</b><ul>${a.traps.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="help-sec"><b>공부 순서</b><ul>${a.order.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>
+    <div class="help-note">${srcNote}</div>
+  </div>`;
+}
+
+function renderMaterials() {
+  const box = $('#materialList');
+  const n = S.materials.length;
+  $('#matCount').textContent = n + '개';
+  if (!n) {
+    box.innerHTML = '<div class="empty">아직 올린 자료가 없어요.<br><span class="tiny">프린트나 교과서를 찍어 올리면 카드 아래에 💡 공부 조언이 붙습니다.</span></div>';
+    return;
+  }
+  box.innerHTML = `<div class="gallery">${S.materials.map(m => `
+    <div class="mat-card" data-mat="${m.id}">
+      ${m.img
+        ? `<img class="mat-img" src="${m.img}" alt="${esc(m.title)}" data-zoom="${m.id}">`
+        : `<div class="mat-img placeholder-img">📝</div>`}
+      <div class="mat-body">
+        <div class="mat-title">${esc(m.title)}</div>
+        <div class="mat-meta"><span class="chip tag ${subjClass(m.subject)}">${esc(m.subject)}</span><span>${esc(m.createdAt)}</span>${m.w ? `<span>${m.w}×${m.h}</span>` : ''}</div>
+        ${m.text ? `<div class="mat-text">${esc(m.text)}</div>` : ''}
+        <div class="mat-actions">
+          <button class="btn tiny" data-analyze="${m.id}">🔍 Gemini 정밀 분석</button>
+          <button class="btn tiny" data-note-from="${m.id}">🧠 이 자료로 노트</button>
+          <button class="btn tiny danger" data-del-mat="${m.id}">삭제</button>
+        </div>
+        ${helpBoxHtml(m)}
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+async function analyzeMaterialGemini(id) {
+  const m = S.materials.find(x => x.id === id);
+  if (!m) return;
+  if (!S.geminiKey) { toast('🔑 Gemini API 키를 먼저 저장해 주세요. (집중도 탭)'); return; }
+  if (!m.img) { toast('사진이 있는 자료만 이미지 분석을 할 수 있어요. 텍스트 자료는 기본 조언을 사용해요.'); return; }
+  const card = $(`[data-mat="${id}"]`);
+  const btn = card ? card.querySelector(`[data-analyze="${id}"]`) : null;
+  if (btn) { btn.disabled = true; btn.textContent = '분석 중…'; }
+  try {
+    const b64 = m.img.split(',')[1];
+    const mime = m.img.slice(5, m.img.indexOf(';')) || 'image/jpeg';
+    const text = await geminiCall([
+      { text: '너는 중학생의 시험 공부를 돕는 코치다. 이 사진은 학생이 올린 프린트나 교과서 페이지다. 사진에 실제로 보이는 내용만 근거로, 한국어로 아래 JSON만 출력해라. 다른 말은 쓰지 마라.\n{"concepts":["핵심 개념 3~4개, 각 한 문장"],"exam":["시험에 나올 포인트 2~3개"],"traps":["헷갈리기 쉬운 함정 2~3개"],"order":["공부 순서 3~5단계"]}' },
+      { inline_data: { mime_type: mime, data: b64 } }
+    ], 900);
+    const j = parseJsonLoose(text);
+    const arr = v => Array.isArray(v) ? v.map(x => String(x)).filter(Boolean) : [];
+    if (!j || (!arr(j.concepts).length && !arr(j.exam).length)) throw new Error('사진에서 내용을 충분히 읽지 못했어요. 더 밝고 선명하게 다시 찍어 주세요.');
+    m.advice = { concepts: arr(j.concepts), exam: arr(j.exam), traps: arr(j.traps), order: arr(j.order), source: 'gemini', at: new Date().toISOString() };
+    save(); renderMaterials();
+    toast('Gemini가 사진을 읽고 조언을 다시 만들었어요.');
+  } catch (e) {
+    toast((e && e.message ? e.message : 'AI 분석에 실패했어요.') + '');
+    if (btn) { btn.disabled = false; btn.textContent = '🔍 Gemini 정밀 분석'; }
+  }
+}
+
+/* ---------------- 노트: 범위·자료 칩 ---------------- */
+function getScopeUnits() {
+  const ex = S.exams.final;
+  const out = [];
+  (ex.subjects || []).forEach(sub => {
+    (sub.scope || []).forEach(sc => {
+      if (!sc || sc.startsWith('(')) return;
+      out.push({ subject: sub.name, unit: sc, key: sub.name + '|' + sc });
+    });
+  });
+  return out;
+}
+
+function renderNoteChips() {
+  const mBox = $('#noteSourceChips');
+  const sBox = $('#noteScopeChips');
+  if (!mBox || !sBox) return;
+  const validMat = new Set(S.materials.map(m => m.id));
+  ui.noteSources = new Set([...ui.noteSources].filter(id => validMat.has(id)));
+
+  mBox.innerHTML = S.materials.length
+    ? S.materials.map(m => `<button data-src="${m.id}" class="${ui.noteSources.has(m.id) ? 'on' : ''}">${esc(m.title.length > 18 ? m.title.slice(0, 18) + '…' : m.title)}</button>`).join('')
+    : '<span class="hint">올린 자료가 없어요 — ‘📷 자료·조언’ 탭에서 추가할 수 있어요.</span>';
+
+  const units = getScopeUnits();
+  const validUnits = new Set(units.map(u => u.key));
+  ui.noteUnits = new Set([...ui.noteUnits].filter(k => validUnits.has(k)));
+  sBox.innerHTML = units.length
+    ? units.map(u => `<button data-unit="${esc(u.key)}" class="${ui.noteUnits.has(u.key) ? 'on' : ''}">${esc(u.subject)} · ${esc(u.unit.replace(/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+\.\s*/, '').slice(0, 22))}</button>`).join('')
+    : '<span class="hint">기말 범위가 비어 있어요 — 원흥중 탭에서 범위를 추가하세요.</span>';
+}
+
+/* ---------------- 노트 생성 ---------------- */
+function pseudoKb(pick) {
+  const tpl = WZ.studyTemplates[pick.subject] || WZ.studyTemplates['기타'];
+  const short = s => s.length > 13 ? s.slice(0, 13) + '…' : s;
+  return {
+    subject: pick.subject,
+    unit: pick.unit || '내 자료',
+    center: pick.unit || pick.subject + ' 자료',
+    branches: [
+      { name: '핵심 개념', children: tpl.concepts.map(c => ({ name: short(c), desc: c })) },
+      { name: '시험 포인트', children: tpl.exam.map(c => ({ name: short(c), desc: c })) },
+      { name: '주의할 함정', children: tpl.traps.map(c => ({ name: short(c), desc: c })) }
+    ],
+    defs: tpl.concepts.slice(0, 4).map((c, i) => ({ term: '개념 ' + (i + 1), def: c, ex: '이 개념을 예시 하나로 설명해 보세요.' })),
+    compare: [{
+      title: '이 단원에서 할 일 vs 피해야 할 실수', left: '할 일', right: '피할 실수',
+      rows: [['개념', '예시로 설명하기', '용어만 외우기'], ['문제', '유형별로 풀기', '답만 보고 넘기기'], ['마무리', '틀린 문제 다시 풀기', '오답 방치']]
+    }],
+    highlights: [
+      { c: 'y', t: `${pick.subject} ${pick.unit || ''}: ${tpl.concepts[0]}` },
+      { c: 'y', t: `${pick.subject} ${pick.unit || ''}: ${tpl.concepts[1] || tpl.concepts[0]}` },
+      { c: 'g', t: `시험 포인트: ${tpl.exam[0]}` },
+      { c: 'g', t: `시험 포인트: ${tpl.exam[1] || tpl.exam[0]}` },
+      { c: 'p', t: `주의: ${tpl.traps[0]}` },
+      { c: 'p', t: `주의: ${tpl.traps[1] || tpl.traps[0]}` }
+    ],
+    lecture: tpl.order.map((o, i) => ({ title: (i + 1) + '. 단계', text: o })),
+    quiz: [{
+      q: `${pick.subject} ${pick.unit || '자료'} 공부 순서로 가장 알맞은 것은?`,
+      opts: [tpl.order[0], '문제만 먼저 풀기', '교과서는 읽지 않기', '시험 전날 밤에 몰아서'],
+      a: 0, exp: '개념 → 예 → 문제 → 오답 → 복습 순서가 가장 효과적이에요.'
+    }],
+    pseudo: true
+  };
+}
+
+function noteKbs(note) {
+  const real = (note.units || []).map(id => WZ.kb[id]).filter(Boolean);
+  const gen = (note.generic || []).map(pseudoKb);
+  return real.concat(gen);
+}
+
+function defaultSummary(note) {
+  return noteKbs(note).map(kb =>
+    `<span class="unit-h">${esc(kb.unit)}</span>` +
+    (kb.highlights || []).map(h => `<mark class="${h.c}">${esc(h.t)}</mark>`).join('<br>')
+  ).join('');
+}
+
+function generateNote() {
+  const sources = S.materials.filter(m => ui.noteSources.has(m.id));
+  let picks = [];
+  getScopeUnits().forEach(u => { if (ui.noteUnits.has(u.key)) picks.push(u); });
+  sources.forEach(m => picks.push({ subject: m.subject, unit: m.title, material: m, key: 'm:' + m.id }));
+  if (!picks.length) {
+    picks = getScopeUnits().filter(u => u.subject === '과학' || u.subject === '사회');
+  }
+  if (!picks.length) picks = getScopeUnits();
+  if (!picks.length) picks = [{ subject: '과학', unit: 'Ⅲ. 열' }];
+
+  const units = [], generic = [], seenKb = new Set(), seenG = new Set();
+  picks.forEach(p => {
+    const blob = (p.unit || '') + ' ' + (p.material ? (p.material.title + ' ' + p.material.text) : '');
+    const id = matchKb(p.subject, blob);
+    if (id) {
+      if (!seenKb.has(id)) { seenKb.add(id); units.push(id); }
+    } else {
+      const gk = p.subject + '|' + p.unit;
+      if (!seenG.has(gk)) { seenG.add(gk); generic.push({ subject: p.subject, unit: p.unit }); }
+    }
+  });
+  if (!units.length && !generic.length) { toast('노트로 만들 범위를 찾지 못했어요. 범위나 자료를 골라 주세요.'); return; }
+
+  const note = {
+    id: uid('n'),
+    title: (ui.exam === 'final' ? '기말고사' : '중간고사') + ' 강의 노트',
+    createdAt: new Date().toISOString(),
+    exam: ui.exam,
+    units, generic,
+    sources: sources.map(m => m.id),
+    summaryHtml: '',
+    answers: {}
+  };
+  note.summaryHtml = defaultSummary(note);
+  S.notes.unshift(note);
+  if (S.notes.length > 20) S.notes.length = 20;
+  save();
+  ui.note = note;
+  renderNote(note);
+  renderSavedNotes();
+  toast('강의 노트를 만들었어요. 형광펜은 직접 칠할 수도 있어요!');
+  $('#noteSheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------------- 노트 렌더 ---------------- */
+function compactMindmap(kb) {
+  const branches = kb.branches || [];
+  const childLine = 20, brH = 24, rowPad = 8;
+  let y = 58;
+  const rows = branches.map(b => {
+    const h = Math.max(brH, b.children.length * childLine) + rowPad;
+    const item = { b, y, h, c: y + h / 2 };
+    y += h + 5;
+    return item;
+  });
+  const H = Math.max(150, y + 8), W = 366;
+  let paths = `<path d="M 18 48 L 18 ${(H - 18).toFixed(1)}" stroke="rgba(108,140,255,.35)" stroke-width="1.5" fill="none"/>`;
+  const center = kb.center.length > 16 ? kb.center.slice(0, 16) + '…' : kb.center;
+  let nodes = `<g class="mm-node" data-mm-title="${esc(kb.center)}" data-mm-desc="${esc(kb.subject + ' · ' + kb.unit)}">
+    <rect x="8" y="8" width="350" height="40" rx="12" style="fill:rgba(108,140,255,.18);stroke:rgba(108,140,255,.6)"/>
+    <text x="183" y="24" text-anchor="middle" font-size="9.5" style="fill:var(--muted)">${esc(kb.subject)}</text>
+    <text x="183" y="39" text-anchor="middle" font-size="12" font-weight="800" style="fill:var(--text)">${esc(center)}</text>
+  </g>`;
+  rows.forEach(r => {
+    paths += `<path d="M 18 ${r.c.toFixed(1)} L 30 ${r.c.toFixed(1)}" stroke="rgba(108,140,255,.35)" stroke-width="1.4"/>`;
+    const bn = r.b.name.length > 7 ? r.b.name.slice(0, 7) + '…' : r.b.name;
+    nodes += `<g class="mm-node" data-mm-title="${esc(r.b.name)}" data-mm-desc="${esc(r.b.children.map(c => c.desc).join(' '))}">
+      <rect x="30" y="${(r.c - 12).toFixed(1)}" width="112" height="24" rx="8" style="fill:var(--card);stroke:rgba(108,140,255,.5)"/>
+      <text x="86" y="${(r.c + 4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:var(--text)">${esc(bn)}</text>
+    </g>`;
+    r.b.children.forEach((c, i) => {
+      const chy = r.y + 14 + childLine * i;
+      const cn = c.name.length > 22 ? c.name.slice(0, 22) + '…' : c.name;
+      nodes += `<g class="mm-node" data-mm-title="${esc(c.name)}" data-mm-desc="${esc(c.desc || '')}">
+        <circle cx="152" cy="${chy.toFixed(1)}" r="2.6" style="fill:var(--accent2)"/>
+        <text x="160" y="${(chy + 3.5).toFixed(1)}" font-size="9.8" style="fill:var(--muted)">${esc(cn)}</text>
+      </g>`;
+    });
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:0" role="img" aria-label="${esc(kb.unit)} 마인드맵">${paths}${nodes}</svg>`;
+}
+
+function mindmapSVG(kb) {
+  if (window.innerWidth < 700) return compactMindmap(kb);
+  const branches = kb.branches || [];
+  const childH = 25, gap = 15, top = 20;
+  let y = top;
+  const layout = branches.map(b => {
+    const h = Math.max(1, b.children.length) * childH;
+    const item = { b, y: y + h / 2, h };
+    y += h + gap;
+    return item;
+  });
+  const height = Math.max(240, y + 6);
+  const W = 720, rootX = 8, rootW = 150, brX = 212, brW = 150, childX = 388;
+  const midY = height / 2;
+  let paths = '', nodes = '';
+
+  layout.forEach(item => {
+    const by = item.y;
+    paths += `<path d="M ${rootX + rootW} ${midY} C ${rootX + rootW + 34} ${midY}, ${brX - 34} ${by}, ${brX} ${by}" fill="none" stroke="rgba(108,140,255,.42)" stroke-width="1.6"/>`;
+    const nm = item.b.name.length > 12 ? item.b.name.slice(0, 12) + '…' : item.b.name;
+    const desc = item.b.children.map(c => c.desc).join(' ');
+    nodes += `<g class="mm-node" data-mm-title="${esc(item.b.name)}" data-mm-desc="${esc(desc)}">
+      <rect x="${brX}" y="${(by - 15).toFixed(1)}" width="${brW}" height="30" rx="9" style="fill:var(--card);stroke:rgba(108,140,255,.5)"/>
+      <text x="${brX + brW / 2}" y="${(by + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:var(--text)">${esc(nm)}</text>
+    </g>`;
+    item.b.children.forEach((c, ci) => {
+      const cy = by - item.h / 2 + childH * ci + childH / 2;
+      paths += `<path d="M ${brX + brW} ${by} C ${brX + brW + 18} ${by}, ${childX - 18} ${cy}, ${childX} ${cy}" fill="none" stroke="rgba(148,170,220,.28)" stroke-width="1.2"/>`;
+      const cn = c.name.length > 16 ? c.name.slice(0, 16) + '…' : c.name;
+      nodes += `<g class="mm-node" data-mm-title="${esc(c.name)}" data-mm-desc="${esc(c.desc || '')}">
+        <circle cx="${childX - 7}" cy="${cy.toFixed(1)}" r="3" style="fill:var(--accent2)"/>
+        <text x="${childX}" y="${(cy + 4).toFixed(1)}" font-size="11" style="fill:var(--muted)">${esc(cn)}</text>
+      </g>`;
+    });
+  });
+
+  const center = kb.center.length > 10 ? kb.center.slice(0, 10) + '…' : kb.center;
+  return `<svg viewBox="0 0 ${W} ${height}" style="min-width:640px" role="img" aria-label="${esc(kb.unit)} 마인드맵">
+    ${paths}
+    <g class="mm-node" data-mm-title="${esc(kb.center)}" data-mm-desc="${esc(kb.subject + ' · ' + kb.unit)}">
+      <rect x="${rootX}" y="${(midY - 30).toFixed(1)}" width="${rootW}" height="60" rx="14" style="fill:rgba(108,140,255,.18);stroke:rgba(108,140,255,.65)"/>
+      <text x="${rootX + rootW / 2}" y="${(midY - 4).toFixed(1)}" text-anchor="middle" font-size="10" style="fill:var(--muted)">${esc(kb.subject)}</text>
+      <text x="${rootX + rootW / 2}" y="${(midY + 13).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="800" style="fill:var(--text)">${esc(center)}</text>
+    </g>
+    ${nodes}
+  </svg>`;
+}
+
+function renderNote(note) {
+  const box = $('#noteSheet');
+  if (!note) { box.innerHTML = ''; return; }
+  const kbs = noteKbs(note);
+  if (!kbs.length) { box.innerHTML = '<div class="empty mt16">노트 내용이 비어 있어요.</div>'; return; }
+  if (!note.summaryHtml) note.summaryHtml = defaultSummary(note);
+
+  const mind = kbs.map(kb => `
+    <div class="mt12">
+      <div class="spread" style="margin-bottom:4px"><b style="font-size:12.5px">${esc(kb.unit)}</b><span class="tiny dim">${esc(kb.subject)}${kb.pseudo ? ' · 자료 기반 기본 틀' : ''}</span></div>
+      <div class="mindmap-wrap">${mindmapSVG(kb)}</div>
+    </div>`).join('');
+
+  const defs = kbs.flatMap(kb => (kb.defs || []).map(d => ({ ...d, unit: kb.unit })));
+  const compares = kbs.flatMap(kb => (kb.compare || []).map(c => ({ ...c, unit: kb.unit })));
+
+  const lecture = kbs.map(kb => `
+    <div class="mt12">
+      <div class="tiny dim" style="font-weight:700">${esc(kb.unit)}</div>
+      ${(kb.lecture || []).map((l, i) => `<div class="lecture-step">
+        <div class="step-no">${i + 1}</div>
+        <div class="step-body"><b>${esc(l.title)}</b><p>${esc(l.text)}</p></div>
+      </div>`).join('')}
+    </div>`).join('');
+
+  let qIdx = 0;
+  const quiz = kbs.map(kb => (kb.quiz || []).map(q => {
+    const qid = 'q' + (qIdx++);
+    const ans = note.answers ? note.answers[qid] : undefined;
+    return `<div class="quiz-card" data-qid="${qid}">
+      <h5>${esc(kb.unit)} · ${esc(q.q)}</h5>
+      ${q.opts.map((o, i) => {
+        let cls = 'quiz-opt';
+        if (ans !== undefined) {
+          if (i === q.a) cls += ' correct';
+          else if (i === ans) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-opt="${i}" data-correct="${i === q.a ? '1' : '0'}" data-exp="${esc(q.exp || '')}">${String.fromCharCode(65 + i)}. ${esc(o)}</button>`;
+      }).join('')}
+      <div class="quiz-exp ${ans !== undefined ? 'show' : ''}">✅ 정답: ${String.fromCharCode(65 + q.a)} · ${esc(q.exp || '')}</div>
+    </div>`;
+  }).join('')).join('');
+
+  const srcNames = (note.sources || []).map(id => {
+    const m = S.materials.find(x => x.id === id);
+    return m ? m.title : null;
+  }).filter(Boolean);
+
+  box.innerHTML = `
+  <div class="note-sheet">
+    <div class="note-head">
+      <div class="spread">
+        <div>
+          <h3>🧠 ${esc(note.title)}</h3>
+          <div class="meta">
+            <span>${esc(new Date(note.createdAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</span>
+            <span>${kbs.length}개 단원</span>
+            ${srcNames.length ? `<span>자료 ${srcNames.length}개</span>` : ''}
+            <span>${S.exams[note.exam] ? esc(S.exams[note.exam].short) : ''} 범위</span>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn tiny" id="saveNoteBtn">💾 저장</button>
+          <button class="btn tiny danger" id="delNoteBtn">삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-sec">
+      <h4>🧠 마인드맵 <span class="badge">노드를 누르면 설명</span></h4>
+      ${mind}
+      <div class="mm-detail" id="mmDetail">가지나 세부 키워드를 눌러 핵심 설명을 확인해 보세요.</div>
+    </div>
+
+    <div class="note-sec">
+      <h4>🖍️ 형광펜 핵심 요약 <span class="badge">노랑=핵심 개념 · 초록=시험 포인트 · 분홍=주의/암기</span></h4>
+      <div class="hl-filters">
+        <button class="hl-btn" data-hl-filter="y">노랑</button>
+        <button class="hl-btn" data-hl-filter="g">초록</button>
+        <button class="hl-btn" data-hl-filter="p">분홍</button>
+        <span class="dim tiny" style="margin-left:6px">칠할 부분을 드래그 →</span>
+        <button class="hl-btn" data-hl-color="y">🖍 노랑</button>
+        <button class="hl-btn" data-hl-color="g">🖍 초록</button>
+        <button class="hl-btn" data-hl-color="p">🖍 분홍</button>
+        <button class="hl-btn" data-hl-color="clear">🧽 지우기</button>
+      </div>
+      <div class="note-summary" id="noteSummary" contenteditable="true" spellcheck="false">${note.summaryHtml}</div>
+      <p class="hint mt8">요약을 직접 고치거나, 문장을 선택해 형광펜 색을 입힐 수 있어요. 수정 내용은 자동 저장됩니다.</p>
+    </div>
+
+    <div class="note-sec">
+      <h4>📖 핵심 정의 <span class="badge">${defs.length}개 용어</span></h4>
+      ${defs.length ? `<div class="def-grid">${defs.map(d => `
+        <div class="def-card"><b>${esc(d.term)}</b><p>${esc(d.def)}</p>${d.ex ? `<span class="ex">예: ${esc(d.ex)}</span>` : ''}</div>`).join('')}</div>`
+      : '<div class="empty">정의 카드가 없어요. 자료 사진 속 용어를 직접 정리해 보세요.</div>'}
+    </div>
+
+    <div class="note-sec">
+      <h4>⚖️ 차이점 & 공통점 비교표</h4>
+      ${compares.length ? compares.map(c => `
+        <div class="mt8">
+          <div class="tiny dim" style="margin-bottom:5px">${esc(c.unit)} · <b>${esc(c.title)}</b></div>
+          <div class="table-wrap"><table class="cmp">
+            <thead><tr><th>구분</th><th>${esc(c.left)}</th><th>${esc(c.right)}</th></tr></thead>
+            <tbody>${c.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>`).join('') : '<div class="empty">비교표가 없어요.</div>'}
+    </div>
+
+    <div class="note-sec">
+      <h4>🎓 1:1 강의 스크립트 <span class="badge">선생님 말투로 단계별</span></h4>
+      ${lecture}
+    </div>
+
+    <div class="note-sec">
+      <h4>✅ 미니 체크 퀴즈 <span class="badge">${qIdx}문제</span></h4>
+      ${quiz}
+      <p class="hint mt8">정답을 누르면 해설이 나와요. 틀린 문제는 노트 아래 ‘핵심 정의’로 돌아가 확인해 보세요.</p>
+    </div>
+  </div>`;
+}
+
+function renderSavedNotes() {
+  const box = $('#savedNotes');
+  if (!box) return;
+  if (!S.notes.length) {
+    box.innerHTML = '<div class="empty">저장된 노트가 없어요. 위에서 ‘✨ AI 강의 노트 만들기’를 눌러 보세요.</div>';
+    return;
+  }
+  box.innerHTML = `<div class="saved-notes">${S.notes.map(n => `
+    <div class="saved-note">
+      <span class="t">🧠 ${esc(n.title)}</span>
+      <span class="d">${esc(new Date(n.createdAt).toLocaleDateString('ko-KR'))} · ${(n.units || []).length + (n.generic || []).length}단원</span>
+      <span class="row" style="gap:5px">
+        <button class="btn tiny" data-open-note="${n.id}">열기</button>
+        <button class="btn tiny danger" data-del-note="${n.id}">삭제</button>
+      </span>
+    </div>`).join('')}</div>`;
+}
+
+/* ---------------- 노트 상호작용 ---------------- */
+function persistSummary() {
+  if (!ui.note) return;
+  const sum = $('#noteSummary');
+  if (!sum) return;
+  ui.note.summaryHtml = sum.innerHTML;
+  const i = S.notes.findIndex(n => n.id === ui.note.id);
+  if (i >= 0) S.notes[i].summaryHtml = ui.note.summaryHtml;
+  save();
+}
+
+function applyHighlighter(color) {
+  const sel = window.getSelection();
+  const sum = $('#noteSummary');
+  if (!sel || !sel.rangeCount || !sum) { toast('요약에서 칠할 부분을 먼저 선택해 주세요.'); return; }
+  const range = sel.getRangeAt(0);
+  if (!sum.contains(range.commonAncestorContainer)) { toast('형광펜 요약 영역 안에서 선택해 주세요.'); return; }
+  if (range.collapsed) { toast('칠할 문장을 드래그해서 선택해 주세요.'); return; }
+  if (color === 'clear') {
+    const node = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+    const mark = node && node.closest ? node.closest('mark') : null;
+    if (mark) {
+      const parent = mark.parentNode;
+      while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+      parent.removeChild(mark);
+      persistSummary();
+      toast('형광펜을 지웠어요.');
+    } else {
+      toast('선택한 부분에 형광펜이 없어요.');
+    }
+    return;
+  }
+  const mark = document.createElement('mark');
+  mark.className = color;
+  const startEl = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  const inside = startEl && startEl.closest ? startEl.closest('mark') : null;
+  if (inside && inside.contains(range.endContainer)) {
+    inside.className = color;
+    sel.removeAllRanges();
+    persistSummary();
+    toast('형광펜 색을 바꿨어요.');
+    return;
+  }
+  try {
+    range.surroundContents(mark);
+  } catch (e) {
+    const frag = range.extractContents();
+    mark.appendChild(frag);
+    range.insertNode(mark);
+  }
+  sel.removeAllRanges();
+  persistSummary();
+  toast('형광펜을 칠했어요.');
+}
+
+function bindMaterials() {
+  $('#cameraPickBtn').addEventListener('click', () => $('#matFileCamera').click());
+  $('#filePickBtn').addEventListener('click', () => $('#matFileGallery').click());
+  $('#matFileCamera').addEventListener('change', async e => { await addFiles(e.target.files); e.target.value = ''; });
+  $('#matFileGallery').addEventListener('change', async e => { await addFiles(e.target.files); e.target.value = ''; });
+  $('#addTextBtn').addEventListener('click', addTextMaterial);
+  $('#matSubject').addEventListener('change', () => {
+    const m = S.materials[0];
+    if (m) { /* 새 과목은 다음 업로드에 적용 */ }
+  });
+
+  $('#materialList').addEventListener('click', e => {
+    const z = e.target.closest('[data-zoom]');
+    const an = e.target.closest('[data-analyze]');
+    const dm = e.target.closest('[data-del-mat]');
+    const nf = e.target.closest('[data-note-from]');
+    if (z) {
+      const m = S.materials.find(x => x.id === z.dataset.zoom);
+      if (m && m.img) { $('#zoomImg').src = m.img; $('#zoomImg').alt = m.title; openModal('zoomModal'); }
+    } else if (an) {
+      analyzeMaterialGemini(an.dataset.analyze);
+    } else if (dm) {
+      const id = dm.dataset.delMat;
+      S.materials = S.materials.filter(x => x.id !== id);
+      save(); renderMaterials(); renderNoteChips();
+      toast('자료를 삭제했어요.');
+    } else if (nf) {
+      const id = nf.dataset.noteFrom;
+      ui.noteSources = new Set([id]);
+      ui.noteUnits = new Set();
+      renderNoteChips();
+      switchTab('note');
+      generateNote();
+    }
+  });
+}
+
+function bindNotes() {
+  $('#noteSourceChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-src]');
+    if (!b) return;
+    const id = b.dataset.src;
+    if (ui.noteSources.has(id)) ui.noteSources.delete(id); else ui.noteSources.add(id);
+    b.classList.toggle('on');
+  });
+  $('#noteScopeChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-unit]');
+    if (!b) return;
+    const k = b.dataset.unit;
+    if (ui.noteUnits.has(k)) ui.noteUnits.delete(k); else ui.noteUnits.add(k);
+    b.classList.toggle('on');
+  });
+  $('#genNoteBtn').addEventListener('click', generateNote);
+
+  $('#noteSheet').addEventListener('click', e => {
+    const mm = e.target.closest('[data-mm-desc]');
+    const qo = e.target.closest('.quiz-opt');
+    const hf = e.target.closest('[data-hl-filter]');
+    const hc = e.target.closest('[data-hl-color]');
+    const sv = e.target.closest('#saveNoteBtn');
+    const dl = e.target.closest('#delNoteBtn');
+    const card = e.target.closest('.quiz-card');
+
+    if (mm) {
+      $('#mmDetail').innerHTML = `<b>${esc(mm.dataset.mmTitle || '')}</b> — ${esc(mm.dataset.mmDesc || '')}`;
+    } else if (qo && card) {
+      const qid = card.dataset.qid;
+      const opt = Number(qo.dataset.opt);
+      card.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('correct', 'wrong'));
+      card.querySelectorAll('.quiz-opt').forEach(o => {
+        if (o.dataset.correct === '1') o.classList.add('correct');
+        else if (Number(o.dataset.opt) === opt) o.classList.add('wrong');
+      });
+      const exp = card.querySelector('.quiz-exp');
+      if (exp) exp.classList.add('show');
+      if (ui.note) {
+        ui.note.answers = ui.note.answers || {};
+        ui.note.answers[qid] = opt;
+        const i = S.notes.findIndex(n => n.id === ui.note.id);
+        if (i >= 0) S.notes[i].answers = ui.note.answers;
+        save();
+      }
+    } else if (hf) {
+      hf.classList.toggle('off');
+      const sum = $('#noteSummary');
+      if (sum) sum.classList.toggle('hide-' + hf.dataset.hlFilter, hf.classList.contains('off'));
+    } else if (hc) {
+      applyHighlighter(hc.dataset.hlColor);
+    } else if (sv) {
+      persistSummary();
+      toast('노트를 저장했어요.');
+    } else if (dl) {
+      if (!ui.note) return;
+      if (!confirm('이 노트를 삭제할까요?')) return;
+      S.notes = S.notes.filter(n => n.id !== ui.note.id);
+      save(); ui.note = null; $('#noteSheet').innerHTML = ''; renderSavedNotes();
+      toast('노트를 삭제했어요.');
+    }
+  });
+
+  $('#noteSheet').addEventListener('input', e => {
+    if (e.target && e.target.id === 'noteSummary') {
+      clearTimeout(bindNotes._t);
+      bindNotes._t = setTimeout(persistSummary, 500);
+    }
+  });
+
+  $('#savedNotes').addEventListener('click', e => {
+    const op = e.target.closest('[data-open-note]');
+    const dl = e.target.closest('[data-del-note]');
+    if (op) {
+      const n = S.notes.find(x => x.id === op.dataset.openNote);
+      if (n) { ui.note = n; renderNote(n); $('#noteSheet').scrollIntoView({ behavior: 'smooth' }); }
+    } else if (dl) {
+      if (!confirm('이 노트를 삭제할까요?')) return;
+      const id = dl.dataset.delNote;
+      S.notes = S.notes.filter(n => n.id !== id);
+      if (ui.note && ui.note.id === id) { ui.note = null; $('#noteSheet').innerHTML = ''; }
+      save(); renderSavedNotes(); toast('노트를 삭제했어요.');
+    }
+  });
+}
+
+/* ---------------- 초기화 ---------------- */
+function initApp() {
+  applyTheme();
+  initCalMonth();
+  ui.selectedDay = todayKey();
+  renderHero();
+  renderExam();
+  renderNotices();
+  renderEvents();
+  renderCalendar();
+  bindCore();
+  bindFocus();
+  bindAnalysis();
+  bindMaterials();
+  bindNotes();
+
+  renderAnalysis();
+  renderMaterials();
+  renderNoteChips();
+  renderSavedNotes();
+  if (S.geminiKey) $('#geminiKey').value = S.geminiKey;
+  if (S.notes.length) { ui.note = S.notes[0]; renderNote(S.notes[0]); }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
+else initApp();
+</script>
+</body>
+</html>
